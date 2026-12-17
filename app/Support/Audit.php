@@ -15,9 +15,9 @@ class Audit
      * @param  string|null  $target  What it was done to, e.g. "LN-011" or "All Records"
      * @param  Employee|null  $about  The person the entry is about (they can see it too)
      */
-    public static function record(string $action, ?string $target = null, ?string $detail = null, ?Employee $about = null, ?array $old = null, ?array $new = null, ?Employee $actor = null): AuditLog
+    public static function record(string $action, ?string $target = null, ?string $detail = null, ?Employee $about = null, ?array $old = null, ?array $new = null, ?Employee $actor = null, bool $asSystem = false): AuditLog
     {
-        $actor ??= Auth::user()?->employee;
+        $actor ??= $asSystem ? null : Auth::user()?->employee;
 
         return AuditLog::create([
             'actor_id' => $actor?->id,

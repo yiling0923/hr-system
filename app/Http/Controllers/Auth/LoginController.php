@@ -32,16 +32,22 @@ class LoginController extends Controller
     {
         $cred = $request->validate(['email' => ['required', 'email'], 'password' => ['required']]);
 
-        if (! Auth::attempt($cred, $request->boolean('remember'))) {
+        if (! Auth::attempt($cred, $request->boolean('remember')) || $this->hasLeft()) {
+            Auth::logout();
             return back()->withErrors(['email' => 'These details do not match our records.'])->onlyInput('email');
         }
 
         return $this->signedIn($request);
     }
 
+    private function hasLeft(): bool
+    {
+        return Auth::user()?->employee?->status === \App\Enums\EmploymentStatus::Exited;
+    }
+
     public function demo(Request $request, Employee $employee): RedirectResponse
     {
-        abort_unless(config('hr.demo') && $employee->user, 404);
+        abort_unless(config('hr.demo') && $employee->user && $employee->status !== \App\Enums\EmploymentStatus::Exited, 404);
         Auth::login($employee->user);
 
         return $this->signedIn($request, 'Signed In (Demo)');

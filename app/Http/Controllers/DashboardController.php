@@ -11,6 +11,7 @@ class DashboardController extends Controller
 {
     public function __invoke(): View
     {
+        \App\Support\Lifecycle::processExits();
         $me = Auth::user()->employee->load('department', 'manager');
         $hour = (int) now()->format('G');
 

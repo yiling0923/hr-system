@@ -80,3 +80,16 @@ Taken from the data the mockup uses (people, candidates, jobs, interviews, leave
 ## 7. Access in one line
 
 Every table above is read and written only through Laravel Policies (see `BUILD-PLAN.md`, section 3). Sensitive columns (salary, id number, bank, tax and statutory numbers) are shown only to HR, GM, CEO and the person themselves. The GM never sees the CEO's salary or pay line.
+
+
+## 8. Added in Step 2b
+
+| Table | Main columns | Notes |
+|---|---|---|
+| `employee_details` | one row per employee: address, marital status, spouse works, children, available on, employment desired, work status and permit, worked before, convicted, highest qualification, armed forces fields, emergency contact, EPF no, tax no, bank, bank account, signed form path | Form sections I, II, III, VI, VII, VIII, IX. EPF, tax and bank account are encrypted. |
+| `employee_education` | employee_id, kind (secondary, college, other), school, location, from, to, graduated, certificate | Form section III. |
+| `employee_previous_jobs` | employee_id, sort, employer, title, e-mail, phone, address, start and end pay (sen), from, to, duties, reason left | Form section IV. |
+| `employee_references` | employee_id, sort, name, relationship, company, title, e-mail, phone | Form section V. |
+| `probation_extensions` | employee_id, from_on, to_on, months, reason, decided_by | |
+| `exits`, `exit_tasks` | exit: employee_id (unique), reason, last_working_day, status (Open, Completed, Cancelled), started_by. Tasks: title, done_at, done_by | Six tasks per exit. |
+| `employees` (new columns) | prev_level, promotion_snapshot (JSON), prev_status | Let a failed promotion or a cancelled exit be put back exactly. |

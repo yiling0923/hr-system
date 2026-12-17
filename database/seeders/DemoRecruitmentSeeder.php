@@ -6,6 +6,8 @@ use App\Enums\CandidateStage;
 use App\Models\Candidate;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\EmployeeExit;
+use App\Models\ProbationExtension;
 use App\Models\Interview;
 use App\Models\InterviewScorecard;
 use App\Models\JobOpening;
@@ -63,6 +65,23 @@ class DemoRecruitmentSeeder extends Seeder
             foreach (Onboarding::TASKS as $key => $title) {
                 $i++;
                 $onb->tasks()->create(['sort' => $i, 'key' => $key, 'title' => $title, 'done_at' => $i <= $done ? now()->subDays(20 - $i) : null, 'done_by' => $i <= $done ? $hr?->id : null]);
+            }
+        }
+
+        // people already leaving get an exit checklist; one probation has been extended once (as in the mockup)
+        foreach (Employee::where('status', 'Exiting')->get() as $e) {
+            if ($e->exit()->exists()) {
+                continue;
+            }
+            $e->update(['last_working_day' => $e->last_working_day ?? today()->addDays(10), 'prev_status' => 'Active']);
+            $x = EmployeeExit::create(['employee_id' => $e->id, 'reason' => 'Resignation', 'last_working_day' => $e->last_working_day, 'status' => 'Open', 'started_by' => $hr?->id]);
+            foreach (EmployeeExit::TASKS as $i => $title) {
+                $x->tasks()->create(['sort' => $i + 1, 'title' => $title, 'done_at' => $i < 2 ? now()->subDays(3) : null, 'done_by' => $i < 2 ? $hr?->id : null]);
+            }
+        }
+        if ($cat = $emp('LN-050')) {
+            if (! $cat->extensions()->exists() && $cat->period_end) {
+                ProbationExtension::create(['employee_id' => $cat->id, 'from_on' => $cat->period_end->copy()->subMonth(), 'to_on' => $cat->period_end, 'months' => 1, 'reason' => 'Needs more time on the customer queue', 'decided_by' => $hr?->id]);
             }
         }
     }

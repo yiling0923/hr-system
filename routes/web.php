@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InformationFormController;
 use App\Http\Controllers\OrgChartController;
 use App\Livewire\AuditHistory;
 use App\Http\Controllers\ResumeController;
+use App\Livewire\Lifecycle;
 use App\Livewire\Onboarding;
 use App\Livewire\People;
 use App\Livewire\Recruitment;
@@ -17,17 +19,20 @@ Route::middleware('guest')->group(function () {
     Route::post('/demo-login/{employee}', [LoginController::class, 'demo'])->name('demo-login');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/org-chart', OrgChartController::class)->name('org');
     Route::get('/people', People\Index::class)->name('people');
     Route::get('/people/{employee:code}', People\Show::class)->name('people.show');
+    Route::get('/people/{employee:code}/information', People\InformationForm::class)->name('people.information');
+    Route::get('/people/{employee:code}/form', InformationFormController::class)->name('people.form');
     Route::get('/people/{employee:code}/edit', People\Edit::class)->name('people.edit');
     Route::get('/recruitment', Recruitment\Index::class)->name('recruitment');
     Route::get('/recruitment/candidates/create', Recruitment\CandidateForm::class)->name('candidates.create');
     Route::get('/recruitment/candidates/{candidate:code}', Recruitment\CandidateShow::class)->name('candidates.show');
     Route::get('/recruitment/candidates/{candidate:code}/edit', Recruitment\CandidateForm::class)->name('candidates.edit');
     Route::get('/recruitment/candidates/{candidate:code}/resume', ResumeController::class)->name('candidates.resume');
+    Route::get('/probation', Lifecycle\Index::class)->name('probation');
     Route::get('/onboarding', Onboarding\Index::class)->name('onboarding');
     Route::get('/audit-history', AuditHistory::class)->name('audit');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

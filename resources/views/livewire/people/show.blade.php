@@ -12,11 +12,17 @@
                 @if ($e->is_hr)<span class="badge b-teal">HR Admin</span>@endif
             </div>
         </div>
-        @if ($editMode)
-            <a class="btn pri" href="{{ route('people.edit', $e) }}"><x-ic name="edit" :size="15" />Edit Details</a>
-        @endif
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            @if ($canPromote)<button type="button" class="btn" wire:click="openPromote"><x-ic name="trend" :size="15" />Promote</button>@endif
+            @if ($canCancelExit)<button type="button" class="btn" wire:click="cancelExit" wire:confirm="Cancel the exit and keep {{ $e->name }}?"><x-ic name="redo" :size="15" />Cancel Exit</button>@endif
+            @if ($canExit)<button type="button" class="btn danger" wire:click="openExit"><x-ic name="logout" :size="15" />Start Exit</button>@endif
+            @if ($editMode)<a class="btn pri" href="{{ route('people.edit', $e) }}"><x-ic name="edit" :size="15" />Edit Details</a>@endif
+        </div>
     </div>
 
+    @if ($e->status === \App\Enums\EmploymentStatus::Exiting && $e->last_working_day)
+        <div class="note" style="margin-bottom:16px"><b>Leaving:</b> last working day {{ $e->last_working_day->format('j M Y') }}@if ($e->exit) · {{ $e->exit->reason }}@endif</div>
+    @endif
     @if ($period)
         <div class="note blue" style="margin-bottom:16px">
             <b>{{ $e->status->value === 'Intern' ? "Internship ({$e->intern_months} months)" : ($e->status->value === 'Promotion probation' ? 'Promotion probation' : 'Probation') }}</b>:
@@ -28,6 +34,7 @@
     <div class="tabs">
         <a class="{{ $tab === 'ov' ? 'on' : '' }}" wire:click="setTab('ov')">Overview</a>
         <a class="{{ $tab === 'hist' ? 'on' : '' }}" wire:click="setTab('hist')">Job History</a>
+        @if ($canApp)<a class="{{ $tab === 'app' ? 'on' : '' }}" wire:click="setTab('app')">Application</a>@endif
         @if ($canAudit)<a class="{{ $tab === 'au' ? 'on' : '' }}" wire:click="setTab('au')">Audit</a>@endif
     </div>
 
@@ -88,6 +95,54 @@
                 @endforelse
             </div>
         </div>
+    @elseif ($tab === 'app' && $canApp)
+        @if (! $detail)
+            <div class="card"><div class="empty"><x-ic name="file" :size="28" /><br>The employee information form has not been filled in yet.
+                @if ($canForm)<br><a class="btn pri sm" style="margin-top:10px" href="{{ route('people.information', $e) }}">Fill In The Form</a>@endif</div></div>
+        @else
+            <div class="grid g2">
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center"><h3>Personal &amp; Eligibility</h3>@if ($canForm)<a class="btn sm" href="{{ route('people.information', $e) }}"><x-ic name="edit" :size="14" />Edit Form</a>@endif</div>
+                    <dl class="kv">
+                        <dt>Address</dt><dd>{{ $detail->address }}</dd>
+                        <dt>Marital Status</dt><dd>{{ $detail->marital_status }}@if ($detail->marital_status === 'Married') · {{ $detail->children }} children · spouse {{ $detail->spouse_works ? 'working' : 'not working' }}@endif</dd>
+                        <dt>Employment Desired</dt><dd>{{ $detail->employment_desired }}</dd>
+                        <dt>Date Available</dt><dd>{{ $detail->available_on?->format('j M Y') ?? '—' }}</dd>
+                        <dt>Work Status</dt><dd>{{ $detail->work_status }}@if ($detail->permit_no) · permit {{ $detail->permit_no }}, expires {{ $detail->permit_expires_on?->format('j M Y') }}@endif</dd>
+                        <dt>Worked Here Before</dt><dd>{{ $detail->worked_before ? 'Yes' : 'No' }}</dd>
+                        <dt>Criminal Conviction</dt><dd>{{ $detail->convicted ? 'Yes — '.$detail->conviction_explanation : 'No' }}</dd>
+                        <dt>Highest Qualification</dt><dd>{{ $detail->highest_qualification }}</dd>
+                    </dl>
+                </div>
+                <div class="card">
+                    <h3>Emergency, Statutory &amp; Bank</h3>
+                    <dl class="kv">
+                        <dt>Emergency Contact</dt><dd>{{ $detail->emergency_name }} <span class="muted small">({{ $detail->emergency_relation }}) · {{ $detail->emergency_phone }}</span></dd>
+                        <dt>EPF No.</dt><dd>{{ $detail->epf_no ?: ($detail->epf_pending ? 'Not yet registered' : '—') }}</dd>
+                        <dt>SOCSO No.</dt><dd>{{ $e->id_number ?: '—' }} <span class="muted small">(the ID number)</span></dd>
+                        <dt>Income Tax No.</dt><dd>{{ $detail->tax_no ?: ($detail->tax_pending ? 'Not yet registered' : '—') }}</dd>
+                        <dt>Bank</dt><dd>{{ $detail->bank }} · {{ \App\Support\IdNumber::mask($detail->bank_account) }}</dd>
+                        <dt>Signed Form</dt><dd>@if ($detail->form_path)<a class="btn sm" href="{{ route('people.form', $e) }}"><x-ic name="download" :size="14" />{{ $detail->form_name }}</a> <span class="muted small">received {{ $detail->form_received_at?->format('j M y') }}</span>@else — @endif</dd>
+                    </dl>
+                </div>
+            </div>
+            @if ($e->education->isNotEmpty() || $e->previousJobs->isNotEmpty() || $e->references->isNotEmpty())
+                <div class="grid g2" style="margin-top:16px">
+                    @if ($e->education->isNotEmpty())
+                        <div class="card"><h3>Education</h3>
+                            @foreach ($e->education as $ed)<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>{{ $ed->school }}</b> <span class="muted small">{{ $ed->location }}</span><div class="small muted">{{ $ed->certificate }} · {{ $ed->from_month }} → {{ $ed->to_month }} · {{ $ed->graduated ? 'graduated' : 'not graduated' }}</div></div>@endforeach</div>
+                    @endif
+                    @if ($e->previousJobs->isNotEmpty())
+                        <div class="card"><h3>Previous Employment</h3>
+                            @foreach ($e->previousJobs as $j)<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>{{ $j->employer }}</b> <span class="muted small">{{ $j->title }}</span><div class="small muted">{{ $j->from_month }} → {{ $j->to_month }}@if ($j->reason_left) · left: {{ $j->reason_left }}@endif</div></div>@endforeach</div>
+                    @endif
+                    @if ($e->references->isNotEmpty())
+                        <div class="card"><h3>References</h3>
+                            @foreach ($e->references as $r)<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>{{ $r->name }}</b> <span class="muted small">{{ $r->relationship }} · {{ $r->company }}</span><div class="small muted">{{ $r->email }} {{ $r->phone }}</div></div>@endforeach</div>
+                    @endif
+                </div>
+            @endif
+        @endif
     @elseif ($tab === 'au' && $canAudit)
         <div class="card">
             <h3>Audit History</h3>
@@ -110,5 +165,30 @@
                 </table>
             </div>
         </div>
+    @endif
+
+    @if ($modal === 'promote')
+        <div class="ov"><form class="mdl" wire:submit="savePromote">
+            <div class="mh"><div class="mt"><h3>Promote — {{ $e->name }}</h3></div><button type="button" class="ibtn" wire:click="closeModal"><x-ic name="x" /></button></div>
+            <div class="mb">
+                <p class="small muted" style="margin-top:0">Now {{ $e->level->value }}. A promotion starts a probation period; if not passed they stay in the company at the current level.</p>
+                <div class="fld"><label>New Level</label><select wire:model.live="newLevel">@foreach ($promoOptions as $o)<option value="{{ $o->value }}">{{ $o->value }}</option>@endforeach</select>@error('newLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
+                @if ($newLevel === 'GM')
+                    <div class="note blue" style="margin:4px 0 12px"><x-ic name="alert" :size="14" /> <span>Promoting to <b>GM</b>: {{ $e->name }} joins the Executive team under the CEO and gets GM access straight away. Their direct reports move to {{ $e->manager?->name ?? 'the GM' }}. If the promotion is not passed, the department, manager and team are put back.</span></div>
+                @endif
+                <div class="fld"><label>Probation After Promotion</label><select wire:model="promoMonths"><option value="2">2 months</option><option value="3">3 months</option></select>@error('promoMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
+            </div>
+            <div class="mf"><button type="button" class="btn" wire:click="closeModal">Cancel</button><button class="btn pri">Promote</button></div>
+        </form></div>
+    @elseif ($modal === 'exit')
+        <div class="ov"><form class="mdl" wire:submit="saveExit">
+            <div class="mh"><div class="mt"><h3>Start Exit — {{ $e->name }}</h3></div><button type="button" class="ibtn" wire:click="closeModal"><x-ic name="x" /></button></div>
+            <div class="mb">
+                <div class="fld"><label>Reason</label><select wire:model="exitReason">@foreach (\App\Models\EmployeeExit::REASONS as $r)<option>{{ $r }}</option>@endforeach</select>@error('exitReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Last Working Day</label><input type="date" wire:model="exitDay" min="{{ today()->format('Y-m-d') }}">@error('exitDay')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <p class="small muted" style="margin:0">An exit checklist is created. After the last working day the person drops off the org chart and their direct reports move to their manager. The record is kept.</p>
+            </div>
+            <div class="mf"><button type="button" class="btn" wire:click="closeModal">Cancel</button><button class="btn pri danger">Start Exit</button></div>
+        </form></div>
     @endif
 </div>

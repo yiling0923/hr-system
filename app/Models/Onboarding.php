@@ -26,6 +26,23 @@ class Onboarding extends Model
         return ['completed_at' => 'datetime'];
     }
 
+    /** Completes the onboarding when every task is done (and reopens it if one is un-ticked). Returns true when it just completed. */
+    public function refreshStatus(): bool
+    {
+        $left = $this->tasks()->whereNull('done_at')->count();
+        if ($left === 0 && $this->status !== 'Completed') {
+            $this->update(['status' => 'Completed', 'completed_at' => now()]);
+            \App\Support\Audit::record('Onboarding Completed', $this->employee->name, 'All tasks done', $this->employee);
+
+            return true;
+        }
+        if ($left > 0 && $this->status === 'Completed') {
+            $this->update(['status' => 'Open', 'completed_at' => null]);
+        }
+
+        return false;
+    }
+
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);

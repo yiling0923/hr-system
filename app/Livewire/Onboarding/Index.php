@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Onboarding;
 
+use App\Models\EmployeeExit;
+use App\Models\ExitTask;
 use App\Models\Onboarding;
 use App\Models\OnboardingTask;
 use App\Support\Audit;
@@ -14,6 +16,9 @@ class Index extends Component
 {
     #[Url(except: '')]
     public string $focus = '';
+
+    #[Url(except: 'onboarding')]
+    public string $tab = 'onboarding';
 
     public function mount(): void
     {
@@ -35,13 +40,42 @@ class Index extends Component
             Audit::record('Onboarding Task Done', $onb->employee->name, $task->title, $onb->employee);
         }
 
-        $left = $onb->tasks()->whereNull('done_at')->count();
-        if ($left === 0 && $onb->status !== 'Completed') {
-            $onb->update(['status' => 'Completed', 'completed_at' => now()]);
-            Audit::record('Onboarding Completed', $onb->employee->name, 'All tasks done', $onb->employee);
+        if ($onb->refreshStatus()) {
             $this->dispatch('toast', message: "{$onb->employee->name}: onboarding completed");
-        } elseif ($left > 0 && $onb->status === 'Completed') {
-            $onb->update(['status' => 'Open', 'completed_at' => null]);
+        }
+    }
+
+    /** Step 1 of the new-joiner guide: the blank form has been sent. */
+    public function markFormSent(int $onboardingId): void
+    {
+        $me = Auth::user()->employee;
+        abort_unless($me->isHr(), 403);
+        $onb = Onboarding::with('employee')->findOrFail($onboardingId);
+        $task = $onb->tasks()->where('key', 'form_sent')->first();
+        if ($task && ! $task->done_at) {
+            $this->toggle($task->id);
+        }
+    }
+
+    public function toggleExit(int $taskId): void
+    {
+        $me = Auth::user()->employee;
+        abort_unless($me->isHr(), 403, 'Only HR can tick exit tasks.');
+        $task = ExitTask::findOrFail($taskId);
+        $exit = EmployeeExit::with('employee')->findOrFail($task->exit_id);
+        abort_unless($exit->status === 'Open', 403);
+
+        if ($task->done_at) {
+            $task->update(['done_at' => null, 'done_by' => null]);
+            Audit::record('Exit Task Undone', $exit->employee->name, $task->title, $exit->employee);
+        } else {
+            $task->update(['done_at' => now(), 'done_by' => $me->id]);
+            Audit::record('Exit Task Done', $exit->employee->name, $task->title, $exit->employee);
+        }
+        if ($exit->tasks()->whereNull('done_at')->count() === 0) {
+            $exit->update(['status' => 'Completed', 'completed_at' => now()]);
+            Audit::record('Exit Completed', $exit->employee->name, 'All exit tasks done', $exit->employee);
+            $this->dispatch('toast', message: $exit->employee->name.': exit checklist completed');
         }
     }
 
@@ -57,6 +91,10 @@ class Index extends Component
             'open' => $all->where('status', 'Open')->values(),
             'done' => $all->where('status', 'Completed')->values(),
             'canTick' => $me->isHr(),
+            'exitsOpen' => EmployeeExit::with(['employee.department', 'tasks'])->where('status', 'Open')
+                ->whereHas('employee', fn ($q) => $me->seesAll() ? $q : $q->where('department_id', $me->department_id))->orderBy('last_working_day')->get(),
+            'exitsDone' => EmployeeExit::with('employee.department')->where('status', 'Completed')
+                ->whereHas('employee', fn ($q) => $me->seesAll() ? $q : $q->where('department_id', $me->department_id))->orderByDesc('completed_at')->limit(30)->get(),
         ]);
     }
 }

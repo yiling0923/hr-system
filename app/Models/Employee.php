@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable([
     'code', 'name', 'department_id', 'team', 'level', 'status', 'manager_id', 'is_hr', 'work_email', 'personal_email',
     'phone', 'id_type', 'id_number', 'nationality', 'date_of_birth', 'salary_sen', 'joined_on', 'last_working_day',
-    'probation_months', 'period_start', 'period_end', 'intern_months',
+    'probation_months', 'period_start', 'period_end', 'intern_months', 'prev_level', 'promotion_snapshot', 'prev_status',
 ])]
 class Employee extends Model
 {
@@ -30,6 +30,7 @@ class Employee extends Model
             'date_of_birth' => 'date',
             'joined_on' => 'date',
             'last_working_day' => 'date',
+            'promotion_snapshot' => 'array',
             'period_start' => 'date',
             'period_end' => 'date',
         ];
@@ -73,6 +74,36 @@ class Employee extends Model
     public function onboarding(): HasOne
     {
         return $this->hasOne(Onboarding::class);
+    }
+
+    public function details(): HasOne
+    {
+        return $this->hasOne(EmployeeDetail::class);
+    }
+
+    public function education(): HasMany
+    {
+        return $this->hasMany(EmployeeEducation::class);
+    }
+
+    public function previousJobs(): HasMany
+    {
+        return $this->hasMany(EmployeePreviousJob::class)->orderBy('sort');
+    }
+
+    public function references(): HasMany
+    {
+        return $this->hasMany(EmployeeReference::class)->orderBy('sort');
+    }
+
+    public function extensions(): HasMany
+    {
+        return $this->hasMany(ProbationExtension::class);
+    }
+
+    public function exit(): HasOne
+    {
+        return $this->hasOne(EmployeeExit::class);
     }
 
     public function history(): HasMany
@@ -182,6 +213,36 @@ class Employee extends Model
     public function canDecideOpening(): bool
     {
         return $this->isGm() || $this->isCeo();
+    }
+
+    // ---- probation, promotion and exits (docs/FLOW.md sections 3 and 9) ----
+
+    /** Decide probation / internship: HR, GM, CEO, and the Head of the person's department. Never about oneself. */
+    public function canDecideLifecycle(Employee $target): bool
+    {
+        if ($this->is($target)) {
+            return false;
+        }
+
+        return $this->seesAll() || ($this->isHead() && $this->department_id === $target->department_id);
+    }
+
+    /** Promote: HR, GM, CEO. */
+    public function canPromote(Employee $target): bool
+    {
+        return $this->seesAll() && ! $this->is($target);
+    }
+
+    /** Start an exit: HR, GM, CEO, or the Head for their own department. */
+    public function canStartExit(Employee $target): bool
+    {
+        return $this->canDecideLifecycle($target);
+    }
+
+    /** Only HR keys in the employee information form; HR, GM and CEO can read it (the GM not for the CEO's record). */
+    public function canFillInformationForm(): bool
+    {
+        return $this->isHr();
     }
 
     // ---- who is who (the permission rules in docs/FLOW.md section 0) ----
