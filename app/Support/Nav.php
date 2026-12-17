@@ -23,6 +23,7 @@ class Nav
             ]],
             ['group' => 'People', 'items' => array_values(array_filter([$people, $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null]))],
             $time,
+            ['group' => 'Pay', 'items' => [['route' => 'claims', 'label' => 'Claims', 'icon' => 'receipt'], ['route' => 'benefits', 'label' => 'Medical Benefits', 'icon' => 'heart']]],
             ...($me->canRecruit() ? [['group' => 'Hiring', 'items' => [['route' => 'recruitment', 'label' => 'Recruitment', 'icon' => 'briefcase']]]] : []),
             ['group' => 'Admin', 'items' => [
                 ['route' => 'audit', 'label' => 'Audit History', 'icon' => 'shield'],

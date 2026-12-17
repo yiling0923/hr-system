@@ -20,4 +20,11 @@ return [
         'latest' => '10:00',            // arriving after this is Late
         'required_minutes' => 480,
     ],
+
+    // Values HR can change on the Benefits page (amounts in whole sen). Saved changes are kept in the settings table.
+    'settings' => [
+        'panel_limit_sen' => 70000,         // panel clinics: RM700 a year, the company pays the clinic
+        'dental_limit_sen' => 50000,        // dental and optical: RM500 a year, pay and claim
+        'claim_window_days' => 60,          // a claim must be sent within this many days of the receipt
+    ],
 ];
