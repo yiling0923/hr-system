@@ -13,6 +13,7 @@ use App\Livewire\Claims as ClaimsLw;
 use App\Http\Controllers\ClaimFileController;
 use App\Http\Controllers\PayrollFileController;
 use App\Livewire\Payroll as PayrollLw;
+use App\Livewire\Approvals as ApprovalsLw;
 use App\Livewire\Holidays;
 use App\Livewire\Leave as LeaveLw;
 use App\Livewire\Lifecycle;
@@ -39,6 +40,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])-
     Route::get('/leave', LeaveLw\Index::class)->name('leave');
     Route::get('/leave/{leave}/mc', LeaveMcController::class)->name('leave.mc');
     Route::get('/holidays', Holidays::class)->name('holidays');
+    Route::get('/approvals', ApprovalsLw\Index::class)->name('approvals');
     Route::get('/claims', ClaimsLw\Index::class)->name('claims');
     Route::get('/claims/{claim}/receipt', [ClaimFileController::class, 'receipt'])->name('claims.receipt');
     Route::get('/payroll', PayrollLw\Index::class)->name('payroll');

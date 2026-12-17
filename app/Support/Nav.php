@@ -19,6 +19,7 @@ class Nav
         return [
             ['group' => 'Overview', 'items' => [
                 ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home'],
+                ['route' => 'approvals', 'label' => 'Approvals', 'icon' => 'inbox'],
                 ['route' => 'org', 'label' => 'Org Chart', 'icon' => 'org'],
             ]],
             ['group' => 'People', 'items' => array_values(array_filter([$people, $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null]))],
