@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ ($title ?? null) ? $title.' · ' : '' }}LN HR</title>
+    <script>try{var t=localStorage.getItem('ln-hr-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('ln-hr-rail')==='1')document.documentElement.dataset.rail='1'}catch(e){}</script>
+    <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
+    @livewireStyles
+</head>
+<body>
+@php $me = auth()->user()->employee; @endphp
+<div class="layout" id="layout">
+    <aside class="side" id="side">
+        <div class="logo"><i>LN</i><div>LN HR<small>Worldwide Resources</small></div></div>
+        <nav class="nav">
+            @foreach (config('hr.nav') as $group)
+                @php $items = array_filter($group['items'], fn ($i) => $i['built']); @endphp
+                @if ($items)
+                    <div class="ng">{{ $group['group'] }}</div>
+                    @foreach ($items as $i)
+                        <a href="{{ route($i['route']) }}" class="{{ request()->routeIs($i['route']) ? 'on' : '' }}" title="{{ $i['label'] }}"><x-ic :name="$i['icon']" /><span>{{ $i['label'] }}</span></a>
+                    @endforeach
+                @endif
+            @endforeach
+        </nav>
+    </aside>
+    <div class="mainwrap">
+        <header class="bar">
+            <button type="button" class="ibtn" id="railBtn" data-tip="Collapse Sidebar"><x-ic name="menu" /></button>
+            <div style="flex:1"></div>
+            <button type="button" class="ibtn" id="themeBtn" data-tip="Switch Theme"><x-ic name="moon" /></button>
+            <div class="me" id="meBtn">
+                <x-avatar :employee="$me" />
+                <div><b>{{ $me->name }}</b><small>{{ $me->roleLabel() }}</small></div>
+            </div>
+            <div class="pop" id="mePop" style="display:none;width:300px">
+                <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+                    <x-avatar :employee="$me" />
+                    <div><b>{{ $me->name }}</b><div class="small muted">{{ $me->roleLabel() }} · {{ $me->department->name }}</div></div>
+                </div>
+                <form method="post" action="{{ route('logout') }}">@csrf
+                    <button class="pm" style="width:100%;text-align:left"><x-ic name="logout" /> Sign Out</button>
+                </form>
+            </div>
+        </header>
+        <main class="main">
+            {{ $slot }}
+        </main>
+    </div>
+</div>
+<script src="{{ asset('js/hr.js') }}"></script>
+@livewireScripts
+</body>
+</html>

@@ -13,8 +13,8 @@ Not in version 1: the link to the PM system (built only when asked), performance
 | Part | Choice |
 |---|---|
 | Language and framework | PHP 8.3, Laravel (same major version as the PM project) |
-| Screens | Livewire and Flux, written in the mockup's compact style (CSS copied from the mockup, sized like the PM system at about 80%) |
-| Login | Laravel Fortify (same as PM): e-mail and password, optional two-factor |
+| Screens | Blade and Livewire (Flux if needed later), written in the mockup's compact style (plain CSS copied from the mockup, sized like the PM system at about 80%, no front-end build step) |
+| Login | Laravel's built-in session login with e-mail and password (Step 0). Fortify is added later for two-factor, as in the PM system |
 | Database | SQLite for development, MySQL for the server **(confirm that the PM server uses MySQL)** |
 | Files | Local storage for development, a private disk for the server (resumes, MCs, receipts, payslips, documents) |
 | PDF | One PDF library for payslips and forms (the mockup uses a hand-made writer; the real app should use a library) |

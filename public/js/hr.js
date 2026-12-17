@@ -1,0 +1,111 @@
+/* LN HR: small browser helpers (no build step).
+   1. Theme (light / dark) and the collapsible sidebar, remembered in the browser.
+   2. The account menu.
+   3. Sort arrows on every table: click a heading for A to Z / newest or biggest first, click again to reverse. */
+(function () {
+  var root = document.documentElement;
+
+  /* ---- theme and sidebar ---- */
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function theme() { return root.dataset.theme === 'dark' ? 'dark' : 'light'; }
+  function setTheme(t) { root.dataset.theme = t; store('ln-hr-theme', t); paintTheme(); }
+  function paintTheme() {
+    var b = document.getElementById('themeBtn'); if (!b) return;
+    b.setAttribute('data-tip', theme() === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode');
+  }
+  function setRail(on) {
+    var s = document.getElementById('side'); if (!s) return;
+    s.classList.toggle('rail', on); store('ln-hr-rail', on ? '1' : '0');
+    var b = document.getElementById('railBtn'); if (b) b.setAttribute('data-tip', on ? 'Expand Sidebar' : 'Collapse Sidebar');
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    paintTheme();
+    var s = document.getElementById('side');
+    if (s && root.dataset.rail === '1') setRail(true);
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('#themeBtn')) { setTheme(theme() === 'dark' ? 'light' : 'dark'); return; }
+    if (t.closest('#railBtn')) { setRail(!document.getElementById('side').classList.contains('rail')); return; }
+    var pop = document.getElementById('mePop');
+    if (pop) {
+      if (t.closest('#meBtn')) { pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; return; }
+      if (!t.closest('#mePop')) pop.style.display = 'none';
+    }
+  });
+
+  /* ---- sort arrows on tables ---- */
+  var GS = {}, MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  function cellText(td) { if (!td) return ''; var w = td.querySelector('.who b,.who .nm,.who strong'); return (w ? w.textContent : td.textContent).replace(/\s+/g, ' ').trim(); }
+  function kind(v) {
+    if (/^\d{1,2}:\d{2}$/.test(v)) return 'time';
+    if (/\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{2}\b/i.test(v)) return 'date';
+    if (/^[+-]?(RM ?)?[\d,]+(\.\d+)?( ?(days?|h|hrs?|%))?$/i.test(v)) return 'num';
+    return 'txt';
+  }
+  function val(v, k) {
+    if (k === 'time') { var t = /^(\d{1,2}):(\d{2})$/.exec(v); return t ? +t[1] * 60 + +t[2] : 0; }
+    if (k === 'date') { var m = /\b(\d{1,2}) ([A-Za-z]{3}) (\d{2})\b/.exec(v); return m ? new Date(2000 + +m[3], MON[m[2].toLowerCase()], +m[1]).getTime() : 0; }
+    if (k === 'num') return parseFloat(v.replace(/[^0-9.\-]/g, '')) || 0;
+    return v;
+  }
+  function sig(t) { return location.pathname + '|' + [].map.call(t.tHead.rows[0].cells, function (c) { return c.textContent.trim(); }).join(','); }
+  function dataRows(t) { var b = t.tBodies[0]; if (!b) return []; return [].filter.call(b.rows, function (r) { return !r.querySelector('td[colspan]') && !/\b(tot|total|sum|foot)\b/i.test(r.className); }); }
+  function colKind(rows, i) {
+    var ks = rows.map(function (r) { return cellText(r.cells[i]); }).filter(function (x) { return x !== '' && x !== '—'; });
+    if (!ks.length) return 'txt';
+    return ['time', 'date', 'num'].filter(function (k) { return ks.every(function (x) { return kind(x) === k; }); })[0] || 'txt';
+  }
+  function applySort(t) {
+    var st = GS[sig(t)]; if (!st) return;
+    var rows = dataRows(t); if (rows.length < 2) return;
+    var k = colKind(rows, st.col);
+    var sorted = rows.map(function (r, i) { var tx = cellText(r.cells[st.col]); return { r: r, i: i, v: val(tx, k), e: tx === '' || tx === '—' }; })
+      .sort(function (a, b) {
+        if (a.e !== b.e) return a.e ? 1 : -1;
+        var c = k === 'txt' ? String(a.v).localeCompare(String(b.v), undefined, { numeric: true, sensitivity: 'base' }) : a.v - b.v;
+        return c * st.d || a.i - b.i;
+      });
+    if (sorted.every(function (x, i) { return x.r === rows[i]; })) return;
+    var body = t.tBodies[0], anchor = rows[rows.length - 1].nextSibling;
+    sorted.forEach(function (x) { body.insertBefore(x.r, anchor); });
+  }
+  function decorate(t) {
+    var hr = t.tHead.rows[0]; if (dataRows(t).length < 2 && !GS[sig(t)]) return;
+    [].forEach.call(hr.cells, function (th) {
+      if (th.dataset.gs || th.querySelector('input,button,[data-act]') || !th.textContent.trim()) return;
+      th.dataset.gs = '1'; th.classList.add('sth');
+      th.insertAdjacentHTML('beforeend', '<span class="srt"><i></i><i></i></span>');
+    });
+  }
+  function paint(t) {
+    var k = GS[sig(t)];
+    [].forEach.call(t.tHead.rows[0].cells, function (th, i) {
+      if (!th.dataset.gs) return;
+      var on = k && k.col === i, s = th.querySelector('.srt');
+      th.classList.toggle('on', !!on);
+      if (s) { s.children[0].className = on && k.d === 1 ? 'a' : ''; s.children[1].className = on && k.d === -1 ? 'a' : ''; }
+      var L = k && k.k === 'time' ? ['Earliest First', 'Latest First'] : k && k.k === 'date' ? ['Oldest First', 'Newest First'] : k && k.k === 'num' ? ['Lowest First', 'Highest First'] : ['A To Z', 'Z To A'];
+      th.setAttribute('data-tip', on ? 'Now: ' + (k.d === 1 ? L[0] : L[1]) + '. Click For ' + (k.d === 1 ? L[1] : L[0]) : 'Click To Sort');
+    });
+  }
+  function run() {
+    [].forEach.call(document.querySelectorAll('.tw table'), function (t) {
+      if (!t.tHead || !t.tHead.rows[0]) return;
+      decorate(t); applySort(t); paint(t);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var th = e.target.closest && e.target.closest('th[data-gs]'); if (!th) return;
+    var t = th.closest('table'), i = [].indexOf.call(th.parentNode.cells, th), key = sig(t), cur = GS[key];
+    var k = colKind(dataRows(t), i);
+    GS[key] = cur && cur.col === i ? { col: i, d: -cur.d, k: k } : { col: i, d: (k === 'txt' || k === 'time') ? 1 : -1, k: k };
+    run();
+  }, true);
+  var queued = false;
+  var obs = new MutationObserver(function () {
+    if (queued) return; queued = true;
+    Promise.resolve().then(function () { queued = false; obs.disconnect(); try { run(); } finally { obs.observe(document.body, { childList: true, subtree: true }); } });
+  });
+  document.addEventListener('DOMContentLoaded', function () { run(); obs.observe(document.body, { childList: true, subtree: true }); });
+})();
