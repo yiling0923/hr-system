@@ -87,7 +87,7 @@ class DemoRecruitmentSeeder extends Seeder
     }
 
     /** A one-page PDF so the demo resume links open something. */
-    private static function tinyPdf(string $text): string
+    public static function tinyPdf(string $text): string
     {
         $text = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
         $stream = "BT /F1 18 Tf 72 720 Td ({$text}) Tj ET";

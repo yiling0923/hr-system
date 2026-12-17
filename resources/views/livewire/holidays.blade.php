@@ -1,0 +1,48 @@
+<div>
+    <div class="top">
+        <div><h1>Public Holidays</h1><p class="sub">Weekends and public holidays are not counted as leave.</p></div>
+        @if ($canManage)<div><button type="button" class="btn pri" wire:click="create"><x-ic name="plus" :size="15" />Add Holiday</button></div>@endif
+    </div>
+
+    <div class="tabs">
+        @foreach ($years as $y)<a class="{{ (string) $y === $year ? 'on' : '' }}" wire:click="$set('year', '{{ $y }}')">{{ $y }}</a>@endforeach
+    </div>
+
+    <div class="card">
+        <div class="tw">
+            <table>
+                <thead><tr><th>Date</th><th>Day</th><th>Holiday</th><th>When</th>@if ($canManage)<th></th>@endif</tr></thead>
+                <tbody>
+                @forelse ($rows as $h)
+                    @php $d = (int) today()->diffInDays($h->date, false); @endphp
+                    <tr wire:key="h{{ $h->id }}">
+                        <td style="white-space:nowrap" data-sort="{{ $h->date->format('Y-m-d') }}">{{ $h->date->format('j M y') }}</td>
+                        <td>{{ $h->date->format('l') }}@if ($h->date->isWeekend()) <span class="badge b-grey">Weekend</span>@endif</td>
+                        <td><b>{{ $h->name }}</b></td>
+                        <td data-sort="{{ $d }}"><span class="badge {{ $d < 0 ? 'b-grey' : ($d <= 30 ? 'b-orange' : 'b-blue') }}">{{ $d < 0 ? 'Passed' : ($d === 0 ? 'Today' : 'In '.$d.' days') }}</span></td>
+                        @if ($canManage)
+                            <td><div class="acts">
+                                <button type="button" class="ibtn" wire:click="edit({{ $h->id }})" data-tip="Edit"><x-ic name="edit" :size="15" /></button>
+                                <button type="button" class="ibtn no" wire:click="remove({{ $h->id }})" wire:confirm="Remove {{ $h->name }}?" data-tip="Remove"><x-ic name="trash" :size="15" /></button>
+                            </div></td>
+                        @endif
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="empty">No holidays for {{ $year }}</td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if ($form)
+        <div class="ov"><form class="mdl" wire:submit="save">
+            <div class="mh"><div class="mt"><h3>{{ $editingId ? 'Edit Holiday' : 'Add Holiday' }}</h3></div><button type="button" class="ibtn" wire:click="$set('form', false)"><x-ic name="x" /></button></div>
+            <div class="mb">
+                <div class="fld"><label>Date</label><input type="date" wire:model="date">@error('date')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Holiday Name</label><input wire:model="name" maxlength="80">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
+            </div>
+            <div class="mf"><button type="button" class="btn" wire:click="$set('form', false)">Cancel</button><button class="btn pri">Save</button></div>
+        </form></div>
+    @endif
+</div>

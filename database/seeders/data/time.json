@@ -1,0 +1,181 @@
+{
+ "ENT": {
+  "Annual": 14,
+  "Sick": 14,
+  "Other": 3
+ },
+ "hol": [
+  {
+   "date": "2026-12-25",
+   "name": "Christmas Day"
+  },
+  {
+   "date": "2027-01-01",
+   "name": "New Year's Day"
+  },
+  {
+   "date": "2027-02-06",
+   "name": "Chinese New Year"
+  },
+  {
+   "date": "2027-02-07",
+   "name": "Chinese New Year (day 2)"
+  }
+ ],
+ "leave": [
+  {
+   "id": "LV-001",
+   "emp": "LN-011",
+   "type": "Annual",
+   "fromOff": 6,
+   "toOff": 8,
+   "days": 2,
+   "reason": "Family trip",
+   "status": "Pending",
+   "by": null,
+   "auto": false,
+   "half": null,
+   "mc": null
+  },
+  {
+   "id": "LV-002",
+   "emp": "LN-013",
+   "type": "Sick",
+   "fromOff": -2,
+   "toOff": -2,
+   "days": 1,
+   "reason": "Fever",
+   "status": "Approved",
+   "by": "Gan Siong Yi",
+   "auto": false,
+   "half": null,
+   "mc": null
+  },
+  {
+   "id": "LV-003",
+   "emp": "LN-017",
+   "type": "Annual",
+   "fromOff": 14,
+   "toOff": 20,
+   "days": 4,
+   "reason": "Holiday",
+   "status": "Pending",
+   "by": null,
+   "auto": false,
+   "half": null,
+   "mc": null
+  },
+  {
+   "id": "LV-004",
+   "emp": "LN-022",
+   "type": "Annual",
+   "fromOff": 1,
+   "toOff": 1,
+   "days": 1,
+   "reason": "Personal errand",
+   "status": "Approved",
+   "by": "Gan Siong Yi",
+   "auto": false,
+   "half": null,
+   "mc": null
+  },
+  {
+   "id": "LV-005",
+   "emp": "LN-044",
+   "type": "Annual",
+   "fromOff": 0,
+   "toOff": 1,
+   "days": 2,
+   "reason": "Wedding",
+   "status": "Approved",
+   "by": "Angie",
+   "auto": false,
+   "half": null,
+   "mc": null
+  },
+  {
+   "id": "LV-006",
+   "emp": "LN-038",
+   "type": "Other",
+   "fromOff": 21,
+   "toOff": 22,
+   "days": 2,
+   "reason": "Moving house",
+   "status": "Pending",
+   "by": null,
+   "auto": false,
+   "half": null,
+   "mc": null
+  },
+  {
+   "id": "LV-007",
+   "emp": "LN-043",
+   "type": "Annual",
+   "fromOff": 28,
+   "toOff": 34,
+   "days": 5,
+   "reason": "Rest",
+   "status": "Pending",
+   "by": null,
+   "auto": false,
+   "half": null,
+   "mc": null
+  },
+  {
+   "id": "LV-008",
+   "emp": "LN-001",
+   "type": "Annual",
+   "fromOff": 12,
+   "toOff": 13,
+   "days": 2,
+   "reason": "Family event",
+   "status": "Approved",
+   "by": "Auto (no approver)",
+   "auto": true,
+   "half": null,
+   "mc": null
+  },
+  {
+   "id": "LV-009",
+   "emp": "LN-012",
+   "type": "Annual",
+   "fromOff": 5,
+   "toOff": 5,
+   "days": 0.5,
+   "reason": "Dentist appointment",
+   "status": "Pending",
+   "by": null,
+   "auto": false,
+   "half": "AM",
+   "mc": null
+  },
+  {
+   "id": "LV-010",
+   "emp": "LN-039",
+   "type": "Unpaid",
+   "fromOff": -10,
+   "toOff": -9,
+   "days": 2,
+   "reason": "Personal",
+   "status": "Approved",
+   "by": "Leon Ong",
+   "auto": false,
+   "half": null,
+   "mc": null
+  },
+  {
+   "id": "LV-011",
+   "emp": "LN-013",
+   "type": "Birthday",
+   "fromOff": -30,
+   "toOff": -30,
+   "days": 1,
+   "reason": "Birthday leave",
+   "status": "Approved",
+   "by": "Gan Siong Yi",
+   "auto": false,
+   "half": null,
+   "mc": null
+  }
+ ]
+}

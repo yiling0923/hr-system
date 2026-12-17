@@ -14,12 +14,15 @@ class Nav
             ? ['route' => 'people', 'label' => 'People', 'icon' => 'users']
             : ['route' => 'people.show', 'label' => 'My Profile', 'icon' => 'users', 'params' => ['employee' => $me->code]];
 
+        $time = ['group' => 'Time', 'items' => [['route' => 'leave', 'label' => 'Leave', 'icon' => 'calendar'], ['route' => 'holidays', 'label' => 'Public Holidays', 'icon' => 'sun']]];
+
         return [
             ['group' => 'Overview', 'items' => [
                 ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home'],
                 ['route' => 'org', 'label' => 'Org Chart', 'icon' => 'org'],
             ]],
             ['group' => 'People', 'items' => array_values(array_filter([$people, $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null]))],
+            $time,
             ...($me->canRecruit() ? [['group' => 'Hiring', 'items' => [['route' => 'recruitment', 'label' => 'Recruitment', 'icon' => 'briefcase']]]] : []),
             ['group' => 'Admin', 'items' => [
                 ['route' => 'audit', 'label' => 'Audit History', 'icon' => 'shield'],

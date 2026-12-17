@@ -245,6 +245,24 @@ class Employee extends Model
         return $this->isHr();
     }
 
+    // ---- leave and time ----
+
+    /** Approve or reject someone's leave: their manager, the Head of their department, the GM or the CEO. Never your own. */
+    public function canApproveLeave(Employee $requester): bool
+    {
+        if ($this->is($requester)) {
+            return false;
+        }
+
+        return $this->id === $requester->manager_id || $this->isGm() || $this->isCeo() || ($this->isHead() && $this->department_id === $requester->department_id);
+    }
+
+    /** Public holidays are managed by HR, the GM and the CEO. */
+    public function canManageHolidays(): bool
+    {
+        return $this->seesAll();
+    }
+
     // ---- who is who (the permission rules in docs/FLOW.md section 0) ----
 
     public function isCeo(): bool

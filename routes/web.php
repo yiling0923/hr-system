@@ -3,9 +3,12 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InformationFormController;
+use App\Http\Controllers\LeaveMcController;
 use App\Http\Controllers\OrgChartController;
 use App\Livewire\AuditHistory;
 use App\Http\Controllers\ResumeController;
+use App\Livewire\Holidays;
+use App\Livewire\Leave as LeaveLw;
 use App\Livewire\Lifecycle;
 use App\Livewire\Onboarding;
 use App\Livewire\People;
@@ -27,6 +30,9 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])-
     Route::get('/people/{employee:code}/information', People\InformationForm::class)->name('people.information');
     Route::get('/people/{employee:code}/form', InformationFormController::class)->name('people.form');
     Route::get('/people/{employee:code}/edit', People\Edit::class)->name('people.edit');
+    Route::get('/leave', LeaveLw\Index::class)->name('leave');
+    Route::get('/leave/{leave}/mc', LeaveMcController::class)->name('leave.mc');
+    Route::get('/holidays', Holidays::class)->name('holidays');
     Route::get('/recruitment', Recruitment\Index::class)->name('recruitment');
     Route::get('/recruitment/candidates/create', Recruitment\CandidateForm::class)->name('candidates.create');
     Route::get('/recruitment/candidates/{candidate:code}', Recruitment\CandidateShow::class)->name('candidates.show');

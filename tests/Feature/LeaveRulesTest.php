@@ -1,0 +1,316 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AuditLog;
+use App\Models\BirthdayGift;
+use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\PublicHoliday;
+use App\Support\Leave;
+use App\Support\WorkCalendar;
+use Carbon\CarbonImmutable;
+use Database\Seeders\DemoCompanySeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+/** Fixed "today": Monday 16 March 2026. Friday 20 March is a public holiday. */
+class LeaveRulesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        CarbonImmutable::setTestNow('2026-03-16 09:00:00');
+        \Illuminate\Support\Carbon::setTestNow('2026-03-16 09:00:00');
+        Storage::fake('local');
+        $this->seed(DemoCompanySeeder::class);
+        PublicHoliday::create(['date' => '2026-03-20', 'name' => 'Test Holiday']);
+        WorkCalendar::forget();
+    }
+
+    protected function tearDown(): void
+    {
+        CarbonImmutable::setTestNow();
+        \Illuminate\Support\Carbon::setTestNow();
+        WorkCalendar::forget();
+        parent::tearDown();
+    }
+
+    private function emp(string $n): Employee
+    {
+        return Employee::where('name', $n)->firstOrFail();
+    }
+
+    private function req(Employee $e, array $d, ?UploadedFile $mc = null): LeaveRequest
+    {
+        return Leave::request($e, $d + ['type' => 'Annual', 'reason' => 'Family trip'], $mc);
+    }
+
+    private function refuses(callable $fn, string $field): void
+    {
+        try {
+            $fn();
+            $this->fail("expected a refusal on {$field}");
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey($field, $e->errors());
+        }
+    }
+
+    // ---- working days ----
+
+    public function test_weekends_and_public_holidays_are_not_counted(): void
+    {
+        $this->assertSame(4.0, WorkCalendar::countDays('2026-03-16', '2026-03-22'));   // Mon-Sun with Friday a holiday
+        $this->assertSame(0.0, WorkCalendar::countDays('2026-03-21', '2026-03-22'));   // a weekend
+        $this->assertSame(0.5, WorkCalendar::countDays('2026-03-17', '2026-03-17', 'AM'));
+        $this->assertSame(0.0, WorkCalendar::countDays('2026-03-20', '2026-03-20', 'AM'));
+        $this->assertSame('Test Holiday', WorkCalendar::holidayName('2026-03-20'));
+    }
+
+    // ---- requesting ----
+
+    public function test_a_request_is_pending_with_the_working_days_counted_and_audited(): void
+    {
+        $r = $this->req($this->emp('Rex'), ['from' => '2026-03-17', 'to' => '2026-03-23']);   // Tue to Mon: 17,18,19,23 (20 holiday)
+
+        $this->assertSame('Pending', $r->status);
+        $this->assertSame(4.0, $r->days);
+        $this->assertSame('LV-001', $r->code);
+        $this->assertTrue(AuditLog::where('action', 'Leave Requested')->exists());
+    }
+
+    public function test_the_basic_checks(): void
+    {
+        $rex = $this->emp('Rex');
+        $this->refuses(fn () => $this->req($rex, ['type' => 'Holiday', 'from' => '2026-03-17']), 'type');
+        $this->refuses(fn () => $this->req($rex, ['from' => '']), 'from');
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-03-18', 'to' => '2026-03-17']), 'to');
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-03-13']), 'from');                          // the past
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-03-21', 'to' => '2026-03-22']), 'from');    // only a weekend
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-03-17', 'reason' => 'x']), 'reason');
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-03-17', 'to' => '2026-03-18', 'half' => 'AM']), 'half');
+        $this->assertSame(0, LeaveRequest::count());
+    }
+
+    public function test_overlapping_requests_are_refused_but_the_two_halves_of_a_day_are_fine(): void
+    {
+        $rex = $this->emp('Rex');
+        $this->req($rex, ['from' => '2026-03-17', 'half' => 'AM']);
+
+        $this->req($rex, ['from' => '2026-03-17', 'half' => 'PM']);                                          // the other half
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-03-17', 'half' => 'AM']), 'from');        // same half
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-03-17']), 'from');                        // whole day
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-03-16', 'to' => '2026-03-18']), 'from');  // a range over it
+        $this->assertSame(2, LeaveRequest::count());
+    }
+
+    public function test_a_cancelled_or_rejected_request_frees_the_dates(): void
+    {
+        $rex = $this->emp('Rex');
+        $r = $this->req($rex, ['from' => '2026-03-17']);
+        Leave::cancel($r, $rex);
+
+        $this->req($rex, ['from' => '2026-03-17'])->save();
+        $this->assertSame(1, LeaveRequest::where('status', 'Pending')->count());
+    }
+
+    public function test_the_yearly_balance_is_enforced_and_unpaid_leave_is_not_limited(): void
+    {
+        $rex = $this->emp('Rex');
+        $this->req($rex, ['from' => '2026-03-23', 'to' => '2026-04-03']);                       // 10 working days of 14
+        $this->assertSame(4.0, Leave::left($rex, 'Annual'));
+
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-04-06', 'to' => '2026-04-10']), 'from');   // 5 > 4 left
+        $this->req($rex, ['from' => '2026-04-06', 'to' => '2026-04-09']);                       // exactly 4
+        $this->assertSame(0.0, Leave::left($rex, 'Annual'));
+        $this->req($rex, ['type' => 'Unpaid', 'from' => '2026-05-04', 'to' => '2026-05-29']);   // unpaid: no limit
+        $this->assertNull(Leave::left($rex, 'Unpaid'));
+    }
+
+    public function test_the_balance_counts_pending_and_approved_but_not_rejected_requests(): void
+    {
+        $rex = $this->emp('Rex');
+        $r = $this->req($rex, ['type' => 'Other', 'from' => '2026-03-17', 'to' => '2026-03-19']);     // 3 of 3
+        $this->assertSame(0.0, Leave::left($rex, 'Other'));
+
+        Leave::reject($r, $this->emp('Gan Siong Yi'), 'Busy week');
+        $this->assertSame(3.0, Leave::left($rex, 'Other'));
+    }
+
+    public function test_sick_leave_needs_an_mc_and_can_be_a_few_days_back(): void
+    {
+        $rex = $this->emp('Rex');
+        $this->refuses(fn () => $this->req($rex, ['type' => 'Sick', 'from' => '2026-03-16', 'reason' => 'Fever']), 'mc');
+        $this->refuses(fn () => $this->req($rex, ['type' => 'Sick', 'from' => '2026-03-02', 'reason' => 'Fever'], UploadedFile::fake()->create('mc.pdf', 50)), 'from');   // 14 days back
+
+        $r = $this->req($rex, ['type' => 'Sick', 'from' => '2026-03-12', 'reason' => 'Fever', 'mc_panel' => true, 'mc_bears_name' => true], UploadedFile::fake()->create('mc.pdf', 50, 'application/pdf'));
+        $this->assertSame('Pending check', $r->mc_status);
+        $this->assertTrue($r->mc_panel);
+        Storage::disk('local')->assertExists($r->mc_path);
+    }
+
+    public function test_the_ceos_leave_is_recorded_automatically(): void
+    {
+        $r = $this->req($this->emp('Ah Fa'), ['from' => '2026-03-17']);
+
+        $this->assertSame('Approved', $r->status);
+        $this->assertTrue($r->auto_recorded);
+        $this->assertNull($r->decided_by);
+        $this->assertTrue(AuditLog::where('action', 'Leave Recorded')->exists());
+    }
+
+    // ---- birthday leave ----
+
+    public function test_birthday_leave_is_only_in_the_birthday_month_and_one_day_set_automatically(): void
+    {
+        $rex = $this->emp('Rex');           // born 28 March 1993: Saturday 28 March 2026
+        $this->assertSame(1.0, Leave::birthdayLeft($rex));
+        $this->assertSame('2026-03-30', Leave::birthdayLeaveDate($rex)->format('Y-m-d'), 'the birthday is a Saturday, so the next working day');
+
+        $r = Leave::request($rex, ['type' => 'Birthday', 'from' => '2026-03-02']);   // the date typed is ignored
+        $this->assertSame('2026-03-30', $r->from_on->format('Y-m-d'));
+        $this->assertSame(1.0, $r->days);
+        $this->assertSame(0.0, Leave::birthdayLeft($rex));
+    }
+
+    public function test_birthday_leave_in_another_month_is_refused(): void
+    {
+        $this->refuses(fn () => Leave::request($this->emp('Chris'), ['type' => 'Birthday', 'from' => '2026-03-17']), 'type');   // Chris: July
+    }
+
+    public function test_a_birthday_that_has_already_passed_this_month_uses_the_next_working_day(): void
+    {
+        $e = $this->emp('Rex');
+        $e->update(['date_of_birth' => '1993-03-05']);
+
+        $this->assertSame('2026-03-16', Leave::birthdayLeaveDate($e->fresh())->format('Y-m-d'));
+    }
+
+    public function test_birthday_leave_can_be_two_half_days_but_no_more_than_one_day(): void
+    {
+        $rex = $this->emp('Rex');
+        Leave::request($rex, ['type' => 'Birthday', 'half' => 'AM']);
+        Leave::request($rex, ['type' => 'Birthday', 'half' => 'PM']);
+
+        $this->assertSame(0.0, Leave::birthdayLeft($rex));
+        $this->refuses(fn () => Leave::request($rex, ['type' => 'Birthday', 'half' => 'AM']), 'from');   // that day is already taken
+    }
+
+    public function test_birthday_leave_cannot_be_used_twice_in_a_year_even_on_another_day(): void
+    {
+        $rex = $this->emp('Rex');
+        Leave::request($rex, ['type' => 'Birthday']);   // the whole day
+        \Illuminate\Support\Carbon::setTestNow('2026-03-31 09:00:00');
+        CarbonImmutable::setTestNow('2026-03-31 09:00:00');
+
+        $this->refuses(fn () => Leave::request($rex, ['type' => 'Birthday']), 'type');
+    }
+
+    public function test_birthday_leave_needs_a_date_of_birth(): void
+    {
+        $e = $this->emp('Rex');
+        $e->update(['date_of_birth' => null]);
+
+        $this->refuses(fn () => Leave::request($e->fresh(), ['type' => 'Birthday']), 'type');
+    }
+
+    public function test_the_29_february_birthday_falls_on_the_28th_in_other_years(): void
+    {
+        $e = $this->emp('Rex');
+        $e->update(['date_of_birth' => '1992-02-29']);
+
+        $this->assertSame('2026-02-28', Leave::birthday($e->fresh(), 2026)->format('Y-m-d'));
+        $this->assertSame('2028-02-29', Leave::birthday($e->fresh(), 2028)->format('Y-m-d'));
+    }
+
+    // ---- deciding ----
+
+    public function test_who_may_approve(): void
+    {
+        $rex = $this->emp('Rex');             // reports to Gan Siong Yi (Head, Back End)
+        $this->assertTrue($this->emp('Gan Siong Yi')->canApproveLeave($rex));
+        $this->assertTrue($this->emp('Leon Ong')->canApproveLeave($rex));
+        $this->assertTrue($this->emp('Ah Fa')->canApproveLeave($rex));
+        $this->assertFalse($this->emp('Ellie')->canApproveLeave($rex), 'HR does not approve leave');
+        $this->assertFalse($this->emp('Angie')->canApproveLeave($rex), 'a Head of another department');
+        $this->assertFalse($this->emp('Chris')->canApproveLeave($rex));
+        $this->assertFalse($rex->canApproveLeave($rex), 'never your own');
+    }
+
+    public function test_approve_reject_and_cancel_rules(): void
+    {
+        $rex = $this->emp('Rex');
+        $head = $this->emp('Gan Siong Yi');
+        $a = $this->req($rex, ['from' => '2026-03-17']);
+        $b = $this->req($rex, ['from' => '2026-03-18']);
+        $c = $this->req($rex, ['from' => '2026-03-19']);
+
+        Leave::approve($a, $head);
+        $this->assertSame('Approved', $a->fresh()->status);
+        $this->assertSame($head->id, $a->fresh()->decided_by);
+
+        $this->refuses(fn () => Leave::reject($b, $head, ''), 'note');
+        Leave::reject($b, $head, 'Deadline week');
+        $this->assertSame('Rejected', $b->fresh()->status);
+
+        Leave::cancel($c, $rex);
+        $this->assertSame('Cancelled', $c->fresh()->status);
+
+        $this->refuses(fn () => Leave::approve($a->fresh(), $head), 'status');   // already decided
+        $this->refuses(fn () => Leave::cancel($a->fresh(), $rex), 'status');     // only pending can be cancelled
+    }
+
+    // ---- medical certificates ----
+
+    private function sick(Employee $e): LeaveRequest
+    {
+        return $this->req($e, ['type' => 'Sick', 'from' => '2026-03-17', 'reason' => 'Fever', 'mc_panel' => true, 'mc_bears_name' => true], UploadedFile::fake()->create('mc.pdf', 40, 'application/pdf'));
+    }
+
+    public function test_hr_verifies_an_mc(): void
+    {
+        $r = $this->sick($this->emp('Rex'));
+
+        Leave::verifyMc($r, $this->emp('Ellie'));
+
+        $this->assertSame('Verified', $r->fresh()->mc_status);
+        $this->assertSame('Sick', $r->fresh()->type);
+        $this->refuses(fn () => Leave::verifyMc($r->fresh(), $this->emp('Ellie')), 'mc');   // only once
+    }
+
+    public function test_an_mc_that_is_not_acceptable_turns_the_sick_leave_into_unpaid_leave(): void
+    {
+        $rex = $this->emp('Rex');
+        $r = $this->sick($rex);
+        $this->assertSame(13.0, Leave::left($rex, 'Sick'));
+
+        Leave::rejectMc($r, $this->emp('Ellie'));
+
+        $r->refresh();
+        $this->assertSame('Unpaid', $r->type);
+        $this->assertSame('Sick', $r->converted_from);
+        $this->assertSame('Not acceptable', $r->mc_status);
+        $this->assertSame(14.0, Leave::left($rex, 'Sick'), 'the sick day is given back');
+        $this->assertTrue(AuditLog::where('action', 'MC Not Acceptable')->exists());
+    }
+
+    // ---- birthday gift ----
+
+    public function test_the_birthday_gift_is_marked_once_and_can_be_undone(): void
+    {
+        $rex = $this->emp('Rex');
+        $hr = $this->emp('Ellie');
+
+        Leave::giveGift($rex, $hr, 'Handed over');
+        $this->assertSame(1, BirthdayGift::count());
+        $this->refuses(fn () => Leave::giveGift($rex, $hr), 'gift');
+
+        Leave::undoGift($rex, $hr);
+        $this->assertSame(0, BirthdayGift::count());
+    }
+}
