@@ -1,0 +1,82 @@
+# LN HR System: database tables (draft)
+
+Taken from the data the mockup uses (people, candidates, jobs, interviews, leave, claims, holidays, documents, audit, pay runs, onboarding, attendance). For the owner to review. Changes after this go through Laravel migrations.
+
+**Conventions**
+- Primary keys are big integers, plus a readable code where people see one (`LN-011`, `CAN-004`, `LV-007`, `CLM-003`).
+- **Money is stored as whole sen** (RM 3,500.00 = 350000), column names end in `_sen`.
+- Status columns are strings; the allowed values are checked in PHP and listed below.
+- `created_at` and `updated_at` exist on every table except `audit_logs` (append-only, `created_at` only).
+- Personal data (IC or passport, bank account, tax and EPF numbers) is encrypted at rest.
+- Arrow `→` means a foreign key.
+
+## 1. People and structure
+
+| Table | Main columns | Notes |
+|---|---|---|
+| `users` | id, employee_id → employees (unique), email, password, two_factor fields | Login only. One per employee. |
+| `departments` | id, code, name, head_employee_id → employees (nullable) | The 9 departments, including Executive. |
+| `teams` | id, department_id → departments, name | e.g. Team 1, Team 2, Full Stack. |
+| `employees` | id, code (`LN-001`), name, department_id, team_id (nullable), level, status, manager_id → employees, is_hr (bool), work_email (nullable), personal_email, phone, id_type (`ic` / `passport`), id_number (encrypted, unique), nationality, date_of_birth, salary_sen, joined_on, last_working_day, probation_months, period_start, period_end, intern_months, prev_status, form_done (bool) | `level`: CEO, GM, Head of Dept, Senior 2, Senior 1, Junior 2, Junior 1, Intern. `status`: Active, Intern, Probation, Promotion probation, Exiting, Exited. |
+| `employee_details` | employee_id (unique) → employees, address, marital_status, spouse_works, children, epf_no, epf_pending, tax_no, tax_pending, socso_no, bank, bank_account, emergency_name, emergency_relation, emergency_phone, work_status, eligibility fields, desired_pay_sen, available_on | The Employee Information Form sections I, II, VII, VIII. Kept apart so access can be limited to HR, GM and CEO. |
+| `employee_education` | id, employee_id, kind (highest, secondary, college, other), school, place, from_year, to_year, graduated, qualification | Form section III. |
+| `employee_previous_jobs` | id, employee_id, sort (1 to 3), employer, title, email, phone, address, start_pay_sen, end_pay_sen, from_on, to_on, duties, reason_left | Form section IV. |
+| `employee_references` | id, employee_id, sort (1 to 3), name, relationship, company, title, email, phone | Form section V. |
+| `employee_history` | id, employee_id, kind (hire, confirm, extend, promote, demote, transfer, exit), from_value, to_value, effective_on, decided_by → employees, note | Drives the profile timeline and promotion rollback. |
+| `probation_extensions` | id, employee_id, extended_on, from_on, to_on, months, decided_by | |
+
+## 2. Recruitment and onboarding
+
+| Table | Main columns | Notes |
+|---|---|---|
+| `job_openings` | id, code (`JOB-001`), title, department_id, level, headcount, manager_id, status, requested_by, approved_by, approved_at | `status`: Pending approval, Open, Filled, Closed. Candidates can only be added to Open ones. |
+| `candidates` | id, code (`CAN-004`), job_opening_id, name, email (unique), phone, id_type, id_number (encrypted, unique), nationality, source, expected_salary_sen, notice_period, resume_path, stage, applied_on, reject_reason | `stage`: Applied, Interview 1, Interview 2, Hire decision, Offer, Hired, Rejected. |
+| `interviews` | id, candidate_id, round, starts_at, mode, link, place, result, result_by, result_note | |
+| `interview_interviewers` | interview_id, employee_id | Who must attend and score. |
+| `interview_scorecards` | id, interview_id, employee_id, score, recommendation, comment | |
+| `offers` | id, candidate_id, kind (Probation, Intern), intern_months, start_on, salary_sen, decided_by → employees, decided_at | The hire decision. Saving it creates the employee. |
+| `onboardings` | id, employee_id, status (Open, Completed), started_at, completed_at | Created by the hire. |
+| `onboarding_tasks` | id, onboarding_id, sort, title, done_at, done_by | Seven tasks, including the form sent and signed. |
+| `exits` | id, employee_id, kind (Resignation, End of internship, Other), last_working_day, status, started_by | |
+| `exit_tasks` | id, exit_id, sort, title, done_at, done_by | |
+
+## 3. Time
+
+| Table | Main columns | Notes |
+|---|---|---|
+| `public_holidays` | id, date (unique), name | Managed by HR, GM, CEO. |
+| `leave_requests` | id, code (`LV-007`), employee_id, type, from_on, to_on, days (decimal), half (AM, PM, null), reason, status, decided_by, decided_at, auto_recorded (bool), acknowledged_by, mc_path, mc_panel_clinic (bool), mc_bears_name (bool), mc_status (Pending check, Verified, Not acceptable) | `type`: Annual, Sick, Unpaid, Other, Birthday. `status`: Pending, Approved, Rejected, Cancelled. |
+| `birthday_gifts` | id, employee_id, year, given_on, given_by, note | One per person per year; RM100, outside payroll. |
+| `attendance_records` | id, employee_id, work_date, status, check_in, check_out, worked_minutes, required_minutes, corrected_by, correction_reason | One row per working day. Unique on employee and date. |
+| `attendance_decisions` | id, attendance_record_id, decision (Open, Accepted as full day, Deducted), deduct_minutes, reason, decided_by | HR decision on a short day. |
+
+## 4. Claims and benefits
+
+| Table | Main columns | Notes |
+|---|---|---|
+| `claims` | id, code (`CLM-003`), employee_id, type, expense_on, amount_sen, description, receipt_path, status, original_receipt_received (bool), paid_on, payment_ref, reject_reason | `type`: Travel & transport, Meals & entertainment, Dental & optical, Office & other. `status`: Pending approval, Pending HR check, Approved, Paid, Rejected, Withdrawn. |
+| `claim_history` | id, claim_id, action, actor_id, note, created_at | Every step of the claim. |
+| `panel_visits` | id, employee_id, visited_on, clinic, kind, bill_sen, company_paid_sen, employee_paid_sen, letter_path, recorded_by | Recorded by HR from the clinic statement. |
+| `benefit_settings` | id, key, value | Yearly limits (RM700, RM500), the 60-day window. HR only. |
+
+## 5. Payroll
+
+| Table | Main columns | Notes |
+|---|---|---|
+| `pay_runs` | id, code, month (unique), status, prepared_by, approved_by, approved_at, paid_on | `status`: Draft, Pending approval, Approved, Paid. Paid is locked. |
+| `pay_run_lines` | id, pay_run_id, employee_id, days_worked, days_in_month, salary_sen, basic_sen, unpaid_days, absent_days, short_hours_deduct_sen, allowance_sen, bonus_sen, other_sen, other_description, gross_sen, epf_employee_sen, epf_employer_sen, socso_employee_sen, socso_employer_sen, eis_employee_sen, eis_employer_sen, pcb_estimate_sen, pcb_sen, total_deduction_sen, net_sen, note | A frozen copy of the numbers at the time of the run. Payslips are made from it. |
+| `pay_run_history` | id, pay_run_id, action, actor_id, note, created_at | |
+| `payroll_settings` | id, key, value, changed_by | EPF, SOCSO, EIS rates and ceilings, intern rules. Every change is audited. |
+
+## 6. Documents and system
+
+| Table | Main columns | Notes |
+|---|---|---|
+| `documents` | id, employee_id, type, file_path, expires_on, added_by | Added by HR only. Never replaced or deleted. |
+| `document_templates` | id, name, version, file_path, uploaded_by | Employee information form, offer letter, NDA. A new upload makes a new version. |
+| `audit_logs` | id, created_at, actor_id, actor_role, action, target_type, target_id, employee_id (the person it is about), detail, old_values (JSON), new_values (JSON) | **Append-only.** No update or delete in the app, and the database user has no UPDATE or DELETE permission on it. |
+| `notifications` | id, user_id, kind, title, link, read_at | The bell and the Approvals inbox are built from current records; this table is for notices (CEO leave, acknowledgements). |
+
+## 7. Access in one line
+
+Every table above is read and written only through Laravel Policies (see `BUILD-PLAN.md`, section 3). Sensitive columns (salary, id number, bank, tax and statutory numbers) are shown only to HR, GM, CEO and the person themselves. The GM never sees the CEO's salary or pay line.
