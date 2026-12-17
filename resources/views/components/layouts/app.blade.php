@@ -15,14 +15,11 @@
     <aside class="side" id="side">
         <div class="logo"><i>LN</i><div>LN HR<small>Worldwide Resources</small></div></div>
         <nav class="nav">
-            @foreach (config('hr.nav') as $group)
-                @php $items = array_filter($group['items'], fn ($i) => $i['built']); @endphp
-                @if ($items)
-                    <div class="ng">{{ $group['group'] }}</div>
-                    @foreach ($items as $i)
-                        <a href="{{ route($i['route']) }}" class="{{ request()->routeIs($i['route']) ? 'on' : '' }}" title="{{ $i['label'] }}"><x-ic :name="$i['icon']" /><span>{{ $i['label'] }}</span></a>
-                    @endforeach
-                @endif
+            @foreach (\App\Support\Nav::for($me) as $group)
+                <div class="ng">{{ $group['group'] }}</div>
+                @foreach ($group['items'] as $i)
+                    <a href="{{ route($i['route'], $i['params'] ?? []) }}" class="{{ \App\Support\Nav::active($i) ? 'on' : '' }}" title="{{ $i['label'] }}"><x-ic :name="$i['icon']" /><span>{{ $i['label'] }}</span></a>
+                @endforeach
             @endforeach
         </nav>
     </aside>
@@ -50,6 +47,7 @@
         </main>
     </div>
 </div>
+<div id="toasts">@if (session('status'))<div class="toast" role="status"><x-ic name="check" :size="16" />{{ session('status') }}</div>@endif</div>
 <script src="{{ asset('js/hr.js') }}"></script>
 @livewireScripts
 </body>

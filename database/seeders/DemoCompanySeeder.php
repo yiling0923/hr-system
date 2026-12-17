@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\Level;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\EmployeeHistory;
 use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Database\Seeder;
@@ -50,6 +51,9 @@ class DemoCompanySeeder extends Seeder
                 'intern_months' => $e['intern_months'],
             ]);
             $byCode[$e['code']] = $emp;
+            if (! $emp->history()->exists()) {
+                EmployeeHistory::create(['employee_id' => $emp->id, 'kind' => 'hire', 'text' => "Joined as {$e['level']} in {$depts[$e['dept']]->name}", 'effective_on' => $e['joined']]);
+            }
         }
 
         // second pass: managers and department heads

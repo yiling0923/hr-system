@@ -2,7 +2,7 @@
 
 HR system for LN Worldwide Resources (51 people, 9 departments). Laravel 13, Livewire 4, PHP 8.3.
 
-**Status: Step 0 (foundation) done.** Login, demo accounts for every position, the sidebar and top bar, dashboard, and the append-only audit history. See `docs/BUILD-PLAN.md` for the next steps. The clickable mockup of the finished system is in `docs/mockup/LN-HR-mockup.html` (open it in a browser).
+**Status: Steps 0 and 1 done.** Login and demo accounts, the audit history, and People: list with search, filters, sort arrows, bulk edit and CSV export; profile with job history; edit details (with format checks, IC or passport); org chart. See `docs/BUILD-PLAN.md` for the next steps. The clickable mockup of the finished system is in `docs/mockup/LN-HR-mockup.html` (open it in a browser).
 
 ## Run it
 

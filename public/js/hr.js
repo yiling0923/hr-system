@@ -34,17 +34,28 @@
     }
   });
 
+  /* ---- toasts: from the server (flash) or from Livewire (dispatch 'toast') ---- */
+  function toast(msg, err) {
+    var box = document.getElementById('toasts'); if (!box) return;
+    var t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.setAttribute('role', 'status'); t.textContent = msg;
+    box.appendChild(t); setTimeout(function () { t.remove(); }, 4500);
+  }
+  document.addEventListener('livewire:init', function () { Livewire.on('toast', function (e) { var d = Array.isArray(e) ? e[0] : e; toast(d.message, d.error); }); });
+  document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('#toasts .toast'), function (t) { setTimeout(function () { t.remove(); }, 4500); }); });
+
   /* ---- sort arrows on tables ---- */
   var GS = {}, MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-  function cellText(td) { if (!td) return ''; var w = td.querySelector('.who b,.who .nm,.who strong'); return (w ? w.textContent : td.textContent).replace(/\s+/g, ' ').trim(); }
+  function cellText(td) { if (!td) return ''; if (td.dataset && td.dataset.sort !== undefined) return td.dataset.sort; var w = td.querySelector('.who b,.who .nm,.who strong'); return (w ? w.textContent : td.textContent).replace(/\s+/g, ' ').trim(); }
   function kind(v) {
     if (/^\d{1,2}:\d{2}$/.test(v)) return 'time';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'date';
     if (/\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{2}\b/i.test(v)) return 'date';
     if (/^[+-]?(RM ?)?[\d,]+(\.\d+)?( ?(days?|h|hrs?|%))?$/i.test(v)) return 'num';
     return 'txt';
   }
   function val(v, k) {
     if (k === 'time') { var t = /^(\d{1,2}):(\d{2})$/.exec(v); return t ? +t[1] * 60 + +t[2] : 0; }
+    if (k === 'date' && /^\d{4}-/.test(v)) return Date.parse(v) || 0;
     if (k === 'date') { var m = /\b(\d{1,2}) ([A-Za-z]{3}) (\d{2})\b/.exec(v); return m ? new Date(2000 + +m[3], MON[m[2].toLowerCase()], +m[1]).getTime() : 0; }
     if (k === 'num') return parseFloat(v.replace(/[^0-9.\-]/g, '')) || 0;
     return v;
@@ -85,7 +96,8 @@
       var on = k && k.col === i, s = th.querySelector('.srt');
       th.classList.toggle('on', !!on);
       if (s) { s.children[0].className = on && k.d === 1 ? 'a' : ''; s.children[1].className = on && k.d === -1 ? 'a' : ''; }
-      var L = k && k.k === 'time' ? ['Earliest First', 'Latest First'] : k && k.k === 'date' ? ['Oldest First', 'Newest First'] : k && k.k === 'num' ? ['Lowest First', 'Highest First'] : ['A To Z', 'Z To A'];
+      var custom = th.getAttribute('data-sort-labels');
+      var L = custom ? custom.split('|') : k && k.k === 'time' ? ['Earliest First', 'Latest First'] : k && k.k === 'date' ? ['Oldest First', 'Newest First'] : k && k.k === 'num' ? ['Lowest First', 'Highest First'] : ['A To Z', 'Z To A'];
       th.setAttribute('data-tip', on ? 'Now: ' + (k.d === 1 ? L[0] : L[1]) + '. Click For ' + (k.d === 1 ? L[1] : L[0]) : 'Click To Sort');
     });
   }

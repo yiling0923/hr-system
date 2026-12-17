@@ -68,6 +68,80 @@ class Employee extends Model
         return $this->hasOne(User::class);
     }
 
+    public function history(): HasMany
+    {
+        return $this->hasMany(EmployeeHistory::class);
+    }
+
+    // ---- who may open or edit whom ----
+
+    /** Who can open a profile: CEO, GM, HR everyone; a Head their own department; everyone else only themselves. */
+    public function canView(Employee $other): bool
+    {
+        if ($this->is($other) || $this->seesAll()) {
+            return true;
+        }
+
+        return $this->isHead() && $this->department_id === $other->department_id;
+    }
+
+    /** Rows of the People list this person may see. */
+    public function scopeVisibleTo(Builder $q, Employee $viewer): Builder
+    {
+        if ($viewer->seesAll()) {
+            return $q;
+        }
+
+        return $viewer->isHead() ? $q->where('department_id', $viewer->department_id) : $q->where('id', $viewer->id);
+    }
+
+    /**
+     * 'full'    HR, CEO, and the GM (except the CEO's record): every field on the details page.
+     * 'limited' The GM editing the CEO, or a Head editing someone in their own department: work e-mail, phone and team only.
+     * null      Nobody else.
+     */
+    public function editMode(Employee $target): ?string
+    {
+        if ($this->isHr() || $this->isCeo() || ($this->isGm() && ! $target->isCeo())) {
+            return 'full';
+        }
+        if ($this->isGm() && $target->isCeo()) {
+            return 'limited';
+        }
+        if ($this->isHead() && ! $this->is($target) && $this->department_id === $target->department_id) {
+            return 'limited';
+        }
+
+        return null;
+    }
+
+    /** Who a person reports to when moved to a department: its Head, otherwise the GM, otherwise the CEO. */
+    public static function defaultManagerFor(Employee $person, Department $dept): ?Employee
+    {
+        $head = $dept->head;
+        if ($head && ! $head->is($person)) {
+            return $head;
+        }
+
+        return self::where('level', Level::Gm->value)->where('id', '!=', $person->id)->first()
+            ?? self::where('level', Level::Ceo->value)->where('id', '!=', $person->id)->first();
+    }
+
+    public function age(): ?int
+    {
+        return $this->date_of_birth?->age;
+    }
+
+    public function salaryRm(): string
+    {
+        return number_format($this->salary_sen / 100, 2);
+    }
+
+    public function idLabel(): string
+    {
+        return $this->id_type === 'passport' ? 'Passport Number' : 'IC Number';
+    }
+
     // ---- who is who (the permission rules in docs/FLOW.md section 0) ----
 
     public function isCeo(): bool
