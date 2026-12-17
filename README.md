@@ -41,3 +41,9 @@ php artisan test
 | `database/seeders/data/employees.json` | The demo company (from the mockup) |
 | `public/css/hr.css`, `public/js/hr.js` | Styles and small browser helpers (theme, sidebar, sort arrows on every table) |
 | `config/hr.php` | Demo switch and the sidebar menu |
+
+## First-time setup notes
+
+- Run `php artisan db:seed --class=TemplateSeeder` once to add the three starting templates (Employee Information Form, Offer Letter, Employee NDA). It is safe to run again.
+- New people get a login when HR presses **Invite To Sign In** on their profile (they need a work e-mail first). They receive a link to choose their own password; HR never sees it. Set `MAIL_*` in `.env` for real e-mail (the default only writes the message to `storage/logs`).
+- Turn `HR_DEMO` off before real use.

@@ -13,6 +13,7 @@
             </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
+            @if ($canInvite)<button type="button" class="btn" wire:click="inviteLogin" wire:confirm="Send {{ $e->name }} a link to choose a password?"><x-ic name="mail" :size="15" />{{ $e->user ? 'Send Login Link' : 'Invite To Sign In' }}</button>@endif
             @if ($canPromote)<button type="button" class="btn" wire:click="openPromote"><x-ic name="trend" :size="15" />Promote</button>@endif
             @if ($canCancelExit)<button type="button" class="btn" wire:click="cancelExit" wire:confirm="Cancel the exit and keep {{ $e->name }}?"><x-ic name="redo" :size="15" />Cancel Exit</button>@endif
             @if ($canExit)<button type="button" class="btn danger" wire:click="openExit"><x-ic name="logout" :size="15" />Start Exit</button>@endif

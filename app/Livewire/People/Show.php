@@ -104,6 +104,18 @@ class Show extends Component
         $this->dispatch('toast', message: 'Exit cancelled');
     }
 
+    public function inviteLogin(): void
+    {
+        try {
+            \App\Support\Accounts::invite(Auth::user()->employee, $this->employee);
+        } catch (ValidationException $e) {
+            $this->dispatch('toast', message: $e->errors()['invite'][0], error: true);
+
+            return;
+        }
+        $this->dispatch('toast', message: 'Login link sent to '.$this->employee->work_email);
+    }
+
     public function closeModal(): void
     {
         $this->modal = null;
@@ -131,6 +143,7 @@ class Show extends Component
             'history' => $this->tab === 'hist' ? $e->history()->orderByDesc('effective_on')->orderByDesc('id')->get() : collect(),
             'audit' => $this->tab === 'au' && $canAudit ? AuditLog::where('employee_id', $e->id)->orderByDesc('id')->limit(200)->get() : collect(),
             'canAudit' => $canAudit,
+            'canInvite' => \App\Support\Accounts::canInvite($me, $e),
             'canPromote' => $me->canPromote($e) && $e->status === EmploymentStatus::Active && Lifecycle::promotionOptions($e->level) !== [],
             'promoOptions' => $this->modal === 'promote' ? Lifecycle::promotionOptions($e->level) : [],
             'canExit' => $me->canStartExit($e) && ! in_array($e->status, [EmploymentStatus::Exiting, EmploymentStatus::Exited], true),

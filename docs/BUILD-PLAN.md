@@ -49,7 +49,7 @@ I send you a working version after each step. You check it and tell me what to c
 | **2. Recruitment and onboarding** | Openings and approval, candidates (full page form with the format checks), interviews and scorecards, hire decision, onboarding checklist, employee information form, probation, intern and promotion rules, exits | A candidate can be hired and onboarded end to end |
 | **3. Time** | Leave (types, half days, calendar, bulk approve, MC check), public holidays, birthday leave and gift, attendance with check-in on login and flexible hours | Leave and attendance rules pass their tests. **Done (3a leave, 3b attendance).** |
 | **4. Money** | **4a Claims and medical benefits (done). 4b payroll (done):** payroll with EPF, SOCSO, EIS, PCB estimate, payslip PDFs, bank file | A full pay run can be prepared, approved and paid, and the payslips download |
-| **5. Finish** | Approvals inbox, documents and templates, dashboard, notifications, light and dark theme | The mockup and the real app match page by page |
+| **5. Finish** | Approvals inbox, documents and templates, dashboard, notifications, light and dark theme | The mockup and the real app match page by page. **Done:** approvals inbox with bulk decisions, notification bell, dashboard, documents and templates (with the blank form), login invites and password reset, light and dark theme. |
 
 ## 6. Deliberate choices
 

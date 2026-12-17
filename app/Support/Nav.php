@@ -22,7 +22,7 @@ class Nav
                 ['route' => 'approvals', 'label' => 'Approvals', 'icon' => 'inbox'],
                 ['route' => 'org', 'label' => 'Org Chart', 'icon' => 'org'],
             ]],
-            ['group' => 'People', 'items' => array_values(array_filter([$people, $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null]))],
+            ['group' => 'People', 'items' => array_values(array_filter([$people, ['route' => 'documents', 'label' => 'Documents', 'icon' => 'file'], $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null]))],
             $time,
             ['group' => 'Pay', 'items' => [['route' => 'claims', 'label' => 'Claims', 'icon' => 'receipt'], ['route' => 'benefits', 'label' => 'Medical Benefits', 'icon' => 'heart'], ['route' => 'payslips', 'label' => 'My Payslips', 'icon' => 'wallet'], ...($me->seesAll() ? [['route' => 'payroll', 'label' => 'Payroll', 'icon' => 'wallet']] : [])]],
             ...($me->canRecruit() ? [['group' => 'Hiring', 'items' => [['route' => 'recruitment', 'label' => 'Recruitment', 'icon' => 'briefcase']]]] : []),

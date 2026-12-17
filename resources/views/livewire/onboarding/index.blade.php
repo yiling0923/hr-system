@@ -54,6 +54,7 @@
             @if ($canTick && ! $signed)
                 <div class="note blue" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                     <span><b>Employee information form:</b> {{ ! $sent ? 'step 1 of 3, send the blank form with the offer letter.' : 'step 2 of 3, when the signed form comes back, fill it in.' }}</span>
+                    @if (\App\Models\DocumentTemplate::where('slug', 'employee-information-form')->exists())<a class="btn sm" href="{{ route('templates.download', 'employee-information-form') }}"><x-ic name="download" :size="14" />Blank Form</a>@endif
                     @if (! $sent)<button type="button" class="btn sm" wire:click="markFormSent({{ $o->id }})">Mark As Sent</button>@else<a class="btn sm pri" href="{{ route('people.information', $e) }}"><x-ic name="edit" :size="14" />Fill In</a>@endif
                 </div>
             @endif

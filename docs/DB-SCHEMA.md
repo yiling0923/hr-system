@@ -52,6 +52,9 @@ Taken from the data the mockup uses (people, candidates, jobs, interviews, leave
 | `panel_visits` | id, employee_id, visit_on, clinic, kind, bill_sen, company_pays_sen, employee_pays_sen, letter_path, voided, void_reason | Recorded by HR from the clinic statement; the yearly panel limit is tracked from these. |
 | `pay_runs` | id, month (unique), status (Draft, Pending Approval, Approved, Paid), prepared_by, submitted_at, approved_by/at, sent_back_note, paid_by/at, payment_note | One run a month. Locked once Paid. |
 | `pay_lines` | id, pay_run_id, employee_id, salary, days paid, basic, unpaid/absent/short amounts, allowance, bonus, other deduction, gross, EPF/SOCSO/EIS (employee and employer), PCB, net | All whole sen. One line per person per run; the figures are a snapshot. |
+| `documents` | id, employee_id, type, title, path, file_name, size, expires_on, uploaded_by | Added by HR only; never replaced or deleted. Private disk. |
+| `document_templates` / `template_versions` | slug, name, description / version, path, file_name, note, uploaded_by | Blank forms and letters. A new version keeps the old ones. |
+| `users.notifications_seen_at` | timestamp | What the notification bell has already shown. |
 | `attendance_records` | id, employee_id, work_date, check_in, check_out (HH:MM), late, decision (open/accepted/deducted), deduct_minutes, decision_reason, decided_by/at, corrected_by, correction_reason | One per person per day (unique). Only HR corrects times or decides short days; every change is audited. Payroll will read deductions in Step 4. |
 | `attendance_records` | id, employee_id, work_date, status, check_in, check_out, worked_minutes, required_minutes, corrected_by, correction_reason | One row per working day. Unique on employee and date. |
 | `attendance_decisions` | id, attendance_record_id, decision (Open, Accepted as full day, Deducted), deduct_minutes, reason, decided_by | HR decision on a short day. |

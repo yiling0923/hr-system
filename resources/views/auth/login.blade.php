@@ -25,6 +25,7 @@
             @if ($demo)<span class="lgd"><i></i>Demo Mode</span>@endif
             <h2>Welcome Back</h2>
             <div class="lgs">Sign in with your work e-mail.</div>
+            @if (session('status'))<div class="note blue" style="margin:12px 0">{{ session('status') }}</div>@endif
             <form method="post" action="{{ url('/login') }}" style="margin:14px 0 18px">
                 @csrf
                 <div class="fld"><label for="email">E-mail</label><input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" autofocus required></div>
@@ -32,6 +33,7 @@
                 @error('email')<div class="ferr" style="margin:-6px 0 10px">{{ $message }}</div>@enderror
                 <label class="chk" style="margin-bottom:12px"><input type="checkbox" name="remember" value="1"> Keep Me Signed In</label>
                 <button class="btn pri" style="width:100%">Sign In</button>
+                <div style="margin-top:10px;text-align:center"><a class="lnk small" href="{{ route('password.request') }}">Forgot password?</a></div>
             </form>
             @if ($demo)
                 <div class="lgs" style="margin-top:6px">Or pick a demo account to see what each position can see and do.</div>

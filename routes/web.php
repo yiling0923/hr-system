@@ -14,6 +14,8 @@ use App\Http\Controllers\ClaimFileController;
 use App\Http\Controllers\PayrollFileController;
 use App\Livewire\Payroll as PayrollLw;
 use App\Livewire\Approvals as ApprovalsLw;
+use App\Http\Controllers\DocumentFileController;
+use App\Livewire\Documents as DocumentsLw;
 use App\Livewire\Holidays;
 use App\Livewire\Leave as LeaveLw;
 use App\Livewire\Lifecycle;
@@ -25,6 +27,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/forgot-password', [\App\Http\Controllers\Auth\PasswordController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\PasswordController::class, 'reset'])->name('password.reset');
+    Route::post('/reset-password', [\App\Http\Controllers\Auth\PasswordController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
     // Demo mode only (HR_DEMO=true): sign in as any demo person with one click.
     Route::post('/demo-login/{employee}', [LoginController::class, 'demo'])->name('demo-login');
 });
@@ -40,6 +46,10 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])-
     Route::get('/leave', LeaveLw\Index::class)->name('leave');
     Route::get('/leave/{leave}/mc', LeaveMcController::class)->name('leave.mc');
     Route::get('/holidays', Holidays::class)->name('holidays');
+    Route::get('/documents', DocumentsLw\Index::class)->name('documents');
+    Route::get('/documents/templates/{template:slug}/{version?}', [DocumentFileController::class, 'template'])->whereNumber('version')->name('templates.download');
+    Route::get('/documents/file/{document}', [DocumentFileController::class, 'document'])->name('documents.file');
+    Route::get('/documents/{employee:code}', DocumentsLw\Person::class)->name('documents.person');
     Route::get('/approvals', ApprovalsLw\Index::class)->name('approvals');
     Route::get('/claims', ClaimsLw\Index::class)->name('claims');
     Route::get('/claims/{claim}/receipt', [ClaimFileController::class, 'receipt'])->name('claims.receipt');
