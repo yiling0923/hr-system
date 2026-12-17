@@ -2,6 +2,7 @@
 
 namespace App\Livewire\People;
 
+use App\Livewire\Concerns\InformationFormFields;
 use App\Models\Employee;
 use App\Models\EmployeeDetail;
 use App\Models\EmployeeEducation;
@@ -25,95 +26,20 @@ use Livewire\WithFileUploads;
  */
 class InformationForm extends Component
 {
+    use InformationFormFields;
     use WithFileUploads;
 
     public Employee $employee;
 
-    // I. personal
-    public string $address = '';
+    /** A form the person filled in and signed online, waiting for HR to check it. */
+    public ?int $submissionId = null;
 
-    public string $nationality = 'Malaysian';
+    public bool $returnOpen = false;
 
-    public string $date_of_birth = '';
-
-    public string $marital_status = 'Single';
-
-    public string $spouse_works = 'no';
-
-    public string $children = '0';
-
-    public string $available_on = '';
-
-    public string $employment_desired = 'Full-time';
-
-    // II. eligibility
-    public string $work_status = 'Citizen';
-
-    public string $permit_no = '';
-
-    public string $permit_expires_on = '';
-
-    public string $worked_before = 'no';
-
-    public string $worked_before_from = '';
-
-    public string $worked_before_to = '';
-
-    public string $convicted = 'no';
-
-    public string $conviction_explanation = '';
-
-    // III. education
-    public string $highest_qualification = "Bachelor's degree";
-
-    public array $edu = [];
-
-    // IV, V
-    public array $jobs = [];
-
-    public array $references = [];
-
-    // VI. service
-    public string $served = 'no';
-
-    public string $service_branch = '';
-
-    public string $service_rank = '';
-
-    public string $service_from = '';
-
-    public string $service_to = '';
-
-    public string $service_discharge = '';
-
-    public string $service_explanation = '';
-
-    // VII. emergency
-    public string $emergency_name = '';
-
-    public string $emergency_relation = 'Spouse';
-
-    public string $emergency_phone = '';
-
-    // VIII. statutory and bank
-    public string $epf_no = '';
-
-    public bool $epf_pending = false;
-
-    public string $tax_no = '';
-
-    public bool $tax_pending = false;
-
-    public string $bank = 'Maybank';
-
-    public string $bank_account = '';
+    public string $returnNote = '';
 
     // IX
     public $form = null;
-
-    public const BANKS = ['Maybank', 'CIMB Bank', 'Public Bank', 'RHB Bank', 'Hong Leong Bank', 'AmBank', 'Bank Islam', 'Bank Rakyat', 'BSN', 'Affin Bank', 'Alliance Bank', 'OCBC', 'UOB', 'HSBC', 'Standard Chartered'];
-
-    public const KINDS = ['secondary' => 'Secondary School', 'college' => 'College / University', 'other' => 'Other Training'];
 
     public function mount(Employee $employee): void
     {
@@ -162,11 +88,11 @@ class InformationForm extends Component
             $r = $refs[$i] ?? null;
             $this->references['r'.($i + 1)] = ['name' => $r->name ?? '', 'relationship' => $r->relationship ?? '', 'company' => $r->company ?? '', 'title' => $r->title ?? '', 'email' => $r->email ?? '', 'phone' => $r->phone ?? ''];
         }
-    }
 
-    private function digits(string $v): string
-    {
-        return preg_replace('/[\s-]/', '', $v);
+        if (($sub = \App\Support\FormLinks::current($employee)) && $sub->status === 'Submitted' && is_array($sub->payload)) {
+            $this->submissionId = $sub->id;
+            $this->fillForm($sub->payload);
+        }
     }
 
     public function save()
@@ -174,74 +100,14 @@ class InformationForm extends Component
         $me = Auth::user()->employee;
         abort_unless($me->canFillInformationForm(), 403);
         $e = $this->employee;
-        $hasForm = (bool) $e->details?->form_path;
+        $sub = $this->submissionId ? \App\Models\FormSubmission::where('status', 'Submitted')->find($this->submissionId) : null;
+        $hasForm = (bool) $e->details?->form_path || (bool) $sub;
 
-        // tidy
-        $this->address = trim($this->address);
-        $this->emergency_phone = trim($this->emergency_phone) !== '' && ($p = Phone::normalise($this->emergency_phone)) ? $p : trim($this->emergency_phone);
-        foreach ($this->jobs as $i => $j) {
-            if (trim($j['phone']) !== '' && ($p = Phone::normalise($j['phone']))) {
-                $this->jobs[$i]['phone'] = $p;
-            }
-            $this->jobs[$i]['email'] = strtolower(trim($j['email']));
-        }
-        foreach ($this->references as $i => $r) {
-            if (trim($r['phone']) !== '' && ($p = Phone::normalise($r['phone']))) {
-                $this->references[$i]['phone'] = $p;
-            }
-            $this->references[$i]['email'] = strtolower(trim($r['email']));
-        }
+        $this->tidyForm();
+        $rules = $this->formRules() + ['form' => [$hasForm ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']];
+        $this->validate($rules, ['form.required' => 'Please attach the scan of the signed form.', 'form.mimes' => 'The scan must be a PDF, JPG or PNG file.', 'form.max' => 'The scan must be 10 MB or smaller.'] + $this->formMessages(), $this->formAttributes());
 
-        $rules = [
-            'address' => ['required', 'string', 'max:500'],
-            'nationality' => ['required', 'string', 'max:60'],
-            'date_of_birth' => ['required', 'date', 'before_or_equal:today', 'after:1930-01-01'],
-            'marital_status' => ['required', 'in:Single,Married'],
-            'spouse_works' => ['required', 'in:yes,no'],
-            'children' => ['required', 'integer', 'between:0,20'],
-            'available_on' => ['nullable', 'date'],
-            'employment_desired' => ['required', 'in:Full-time,Part-time,Contract'],
-            'work_status' => ['required', 'in:Citizen,Permanent resident,Work permit'],
-            'permit_no' => [$this->work_status === 'Work permit' ? 'required' : 'nullable', 'string', 'max:40'],
-            'permit_expires_on' => [$this->work_status === 'Work permit' ? 'required' : 'nullable', 'date', 'after:today'],
-            'worked_before' => ['required', 'in:yes,no'],
-            'worked_before_from' => ['nullable', 'date'],
-            'worked_before_to' => ['nullable', 'date', 'after_or_equal:worked_before_from'],
-            'convicted' => ['required', 'in:yes,no'],
-            'conviction_explanation' => [$this->convicted === 'yes' ? 'required' : 'nullable', 'string', 'max:1000'],
-            'highest_qualification' => ['required', 'in:SPM,Diploma,Bachelor\'s degree,Master\'s degree,Other'],
-            'served' => ['required', 'in:yes,no'],
-            'emergency_name' => ['required', new PersonName],
-            'emergency_relation' => ['required', 'in:Spouse,Parent,Sibling,Child,Friend,Other'],
-            'emergency_phone' => ['required', new MalaysianPhone],
-            'epf_no' => [$this->epf_pending ? 'nullable' : 'required', fn ($a, $v, $fail) => ($v === '' || preg_match('/^\d{6,20}$/', $this->digits($v))) ?: $fail('Enter numbers only (6 to 20 digits).')],
-            'tax_no' => [$this->tax_pending ? 'nullable' : 'required', fn ($a, $v, $fail) => ($v === '' || preg_match('/^[A-Za-z0-9]{6,20}$/', $this->digits($v))) ?: $fail('Enter letters and numbers only (6 to 20).')],
-            'bank' => ['required', Rule::in(self::BANKS)],
-            'bank_account' => ['required', fn ($a, $v, $fail) => preg_match('/^\d{6,20}$/', $this->digits((string) $v)) ?: $fail('Enter numbers only (6 to 20 digits).')],
-            'form' => [$hasForm ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
-            'edu.*.school' => ['nullable', 'string', 'max:120'],
-            'edu.*.from' => ['nullable', 'date_format:Y-m'],
-            'edu.*.to' => ['nullable', 'date_format:Y-m'],
-            'jobs.*.employer' => ['nullable', 'string', 'max:120'],
-            'jobs.*.email' => ['nullable', 'email:filter'],
-            'jobs.*.phone' => ['nullable', new MalaysianPhone],
-            'jobs.*.start_pay' => ['nullable', new Money],
-            'jobs.*.end_pay' => ['nullable', new Money],
-            'jobs.*.from' => ['nullable', 'date_format:Y-m'],
-            'jobs.*.to' => ['nullable', 'date_format:Y-m'],
-            'references.*.name' => ['nullable', new PersonName],
-            'references.*.email' => ['nullable', 'email:filter'],
-            'references.*.phone' => ['nullable', new MalaysianPhone],
-        ];
-        $this->validate($rules, [
-            'form.required' => 'Please attach the scan of the signed form.',
-            'form.mimes' => 'The scan must be a PDF, JPG or PNG file.',
-            'form.max' => 'The scan must be 10 MB or smaller.',
-            'date_of_birth.required' => 'Enter the date of birth (from the IC or passport).',
-            'jobs.*.email.email' => 'Enter a valid e-mail address.', 'references.*.email.email' => 'Enter a valid e-mail address.',
-        ], ['epf_no' => 'EPF number', 'tax_no' => 'income tax number', 'bank_account' => 'account number', 'emergency_name' => 'emergency contact name', 'emergency_phone' => 'emergency contact phone', 'permit_expires_on' => 'work permit expiry']);
-
-        DB::transaction(function () use ($e, $me, $hasForm) {
+        DB::transaction(function () use ($e, $me, $hasForm, $sub) {
             $path = $e->details?->form_path;
             $name = $e->details?->form_name;
             $received = $e->details?->form_received_at;
@@ -254,6 +120,10 @@ class InformationForm extends Component
                 $path = $new;
                 $name = mb_substr(preg_replace('/[^A-Za-z0-9._ \-]/', '', $this->form->getClientOriginalName()), 0, 120) ?: 'signed-form.'.$ext;
                 $received = now();
+            }
+            if ($sub) {
+                $name = 'Signed online by '.$sub->signed_name.' on '.$sub->signed_at->format('j M y H:i');
+                $received = $sub->signed_at;
             }
 
             $e->update(['date_of_birth' => $this->date_of_birth, 'nationality' => trim($this->nationality)]);
@@ -299,6 +169,9 @@ class InformationForm extends Component
                 EmployeeReference::create(['employee_id' => $e->id, 'sort' => ++$n, 'name' => trim($r['name']), 'relationship' => $r['relationship'] ?: null, 'company' => $r['company'] ?: null, 'title' => $r['title'] ?: null, 'email' => $r['email'] ?: null, 'phone' => $r['phone'] ?: null]);
             }
 
+            if ($sub) {
+                \App\Support\FormLinks::accept($sub, $me);
+            }
             Audit::record($hasForm ? 'Information Form Updated' : 'Information Form Saved', $e->name, $hasForm ? 'Details updated' : 'Details keyed in and the signed form attached', $e);
 
             // saving the form means it was sent and came back signed
@@ -320,8 +193,38 @@ class InformationForm extends Component
         return $this->redirectRoute('people.show', ['employee' => $e->code, 'tab' => 'app']);
     }
 
+    public function openReturn(): void
+    {
+        abort_unless(Auth::user()->employee->canFillInformationForm() && $this->submissionId, 403);
+        $this->returnNote = '';
+        $this->resetValidation();
+        $this->returnOpen = true;
+    }
+
+    public function sendBack()
+    {
+        $me = Auth::user()->employee;
+        abort_unless($me->canFillInformationForm(), 403);
+        $this->resetValidation();
+        if (mb_strlen(trim($this->returnNote)) < 3) {
+            $this->addError('returnNote', 'Say what the employee should correct.');
+
+            return;
+        }
+        try {
+            \App\Support\FormLinks::send($me, $this->employee, trim($this->returnNote));
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->addError('returnNote', $e->errors()['form'][0]);
+
+            return;
+        }
+        session()->flash('status', 'Form returned to the employee');
+
+        return $this->redirectRoute('onboarding');
+    }
+
     public function render()
     {
-        return view('livewire.people.information-form', ['e' => $this->employee, 'banks' => self::BANKS, 'kinds' => self::KINDS, 'hasForm' => (bool) $this->employee->details?->form_path]);
+        return view('livewire.people.information-form', ['e' => $this->employee, 'banks' => self::BANKS, 'kinds' => self::KINDS, 'hasForm' => (bool) $this->employee->details?->form_path || (bool) $this->submissionId]);
     }
 }

@@ -123,7 +123,7 @@
                         <dt>SOCSO No.</dt><dd>{{ $e->id_number ?: '—' }} <span class="muted small">(the ID number)</span></dd>
                         <dt>Income Tax No.</dt><dd>{{ $detail->tax_no ?: ($detail->tax_pending ? 'Not yet registered' : '—') }}</dd>
                         <dt>Bank</dt><dd>{{ $detail->bank }} · {{ \App\Support\IdNumber::mask($detail->bank_account) }}</dd>
-                        <dt>Signed Form</dt><dd>@if ($detail->form_path)<a class="btn sm" href="{{ route('people.form', $e) }}"><x-ic name="download" :size="14" />{{ $detail->form_name }}</a> <span class="muted small">received {{ $detail->form_received_at?->format('j M y') }}</span>@else — @endif</dd>
+                        <dt>Signed Form</dt><dd>@if ($detail->form_path)<a class="btn sm" href="{{ route('people.form', $e) }}"><x-ic name="download" :size="14" />{{ $detail->form_name }}</a> <span class="muted small">received {{ $detail->form_received_at?->format('j M y') }}</span>@elseif ($detail->form_name)<span class="badge b-green">{{ $detail->form_name }}</span>@else — @endif</dd>
                     </dl>
                 </div>
             </div>

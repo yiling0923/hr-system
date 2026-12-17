@@ -53,9 +53,15 @@
             @php $sent = $o->tasks->firstWhere('key', 'form_sent')?->done_at; $signed = $o->tasks->firstWhere('key', 'form_signed')?->done_at; @endphp
             @if ($canTick && ! $signed)
                 <div class="note blue" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-                    <span><b>Employee information form:</b> {{ ! $sent ? 'step 1 of 3, send the blank form with the offer letter.' : 'step 2 of 3, when the signed form comes back, fill it in.' }}</span>
+                    <span><b>Employee information form:</b> {{ ! $sent ? 'step 1 of 3, e-mail them a private link to fill in and sign it online (or send the blank form on paper).' : 'step 2 of 3, when it comes back, online or on paper, check and save it.' }}</span>
                     @if (\App\Models\DocumentTemplate::where('slug', 'employee-information-form')->exists())<a class="btn sm" href="{{ route('templates.download', 'employee-information-form') }}"><x-ic name="download" :size="14" />Blank Form</a>@endif
-                    @if (! $sent)<button type="button" class="btn sm" wire:click="markFormSent({{ $o->id }})">Mark As Sent</button>@else<a class="btn sm pri" href="{{ route('people.information', $e) }}"><x-ic name="edit" :size="14" />Fill In</a>@endif
+                    @php $fs = \App\Support\FormLinks::current($e); @endphp
+                    @if ($fs && $fs->status !== 'Accepted')<span class="badge {{ $fs->badge() }}">{{ $fs->label() }}</span>@endif
+                    @if ($fs && $fs->status === 'Submitted')<a class="btn sm pri" href="{{ route('people.information', $e) }}"><x-ic name="eye" :size="14" />Review And Accept</a>
+                    @else
+                        <button type="button" class="btn sm {{ $fs ? '' : 'pri' }}" wire:click="sendFormLink({{ $o->id }})" wire:confirm="E-mail {{ $e->name }} a private link to fill in and sign the form online?"><x-ic name="mail" :size="14" />{{ $fs ? 'Send New Link' : 'Send Form Link' }}</button>
+                        @if (! $sent)<button type="button" class="btn sm" wire:click="markFormSent({{ $o->id }})">Mark As Sent (Paper)</button>@else<a class="btn sm" href="{{ route('people.information', $e) }}"><x-ic name="edit" :size="14" />Fill In For Them</a>@endif
+                    @endif
                 </div>
             @endif
             <div class="grid g2" style="gap:6px 24px">

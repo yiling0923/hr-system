@@ -52,6 +52,7 @@ Taken from the data the mockup uses (people, candidates, jobs, interviews, leave
 | `panel_visits` | id, employee_id, visit_on, clinic, kind, bill_sen, company_pays_sen, employee_pays_sen, letter_path, voided, void_reason | Recorded by HR from the clinic statement; the yearly panel limit is tracked from these. |
 | `pay_runs` | id, month (unique), status (Draft, Pending Approval, Approved, Paid), prepared_by, submitted_at, approved_by/at, sent_back_note, paid_by/at, payment_note | One run a month. Locked once Paid. |
 | `pay_lines` | id, pay_run_id, employee_id, salary, days paid, basic, unpaid/absent/short amounts, allowance, bonus, other deduction, gross, EPF/SOCSO/EIS (employee and employer), PCB, net | All whole sen. One line per person per run; the figures are a snapshot. |
+| `form_submissions` | id, employee_id, token_hash, expires_at, status (Sent, Draft, Submitted, Returned, Accepted, Cancelled), payload (encrypted), signed_name, signed_at, signed_ip, return_note, sent_by, reviewed_by | A new hire's own information form. Only a hash of the link token is kept; the payload is dropped once HR accepts. |
 | `documents` | id, employee_id, type, title, path, file_name, size, expires_on, uploaded_by | Added by HR only; never replaced or deleted. Private disk. |
 | `document_templates` / `template_versions` | slug, name, description / version, path, file_name, note, uploaded_by | Blank forms and letters. A new version keeps the old ones. |
 | `users.notifications_seen_at` | timestamp | What the notification bell has already shown. |

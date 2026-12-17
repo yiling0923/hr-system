@@ -16,6 +16,7 @@ use App\Livewire\Payroll as PayrollLw;
 use App\Livewire\Approvals as ApprovalsLw;
 use App\Http\Controllers\DocumentFileController;
 use App\Livewire\Documents as DocumentsLw;
+use App\Livewire\Staff as StaffLw;
 use App\Livewire\Holidays;
 use App\Livewire\Leave as LeaveLw;
 use App\Livewire\Lifecycle;
@@ -23,6 +24,9 @@ use App\Livewire\Onboarding;
 use App\Livewire\People;
 use App\Livewire\Recruitment;
 use Illuminate\Support\Facades\Route;
+
+// the private form link works with or without a sign-in
+Route::get('/form/{token}', StaffLw\InformationForm::class)->middleware('throttle:60,1')->name('staff.form');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');

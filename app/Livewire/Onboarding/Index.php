@@ -57,6 +57,22 @@ class Index extends Component
         }
     }
 
+    /** Send the new hire their private link to fill in and sign the form online. */
+    public function sendFormLink(int $onboardingId): void
+    {
+        $me = Auth::user()->employee;
+        abort_unless($me->canFillInformationForm(), 403);
+        $onb = Onboarding::with('employee')->findOrFail($onboardingId);
+        try {
+            $s = \App\Support\FormLinks::send($me, $onb->employee);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('toast', message: $e->errors()['form'][0], error: true);
+
+            return;
+        }
+        $this->dispatch('toast', message: 'Link sent to '.$onb->employee->personal_email);
+    }
+
     public function toggleExit(int $taskId): void
     {
         $me = Auth::user()->employee;
