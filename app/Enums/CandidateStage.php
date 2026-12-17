@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Enums;
+
+enum CandidateStage: string
+{
+    case Applied = 'Applied';
+    case Interview1 = 'Interview 1';
+    case Interview2 = 'Interview 2';
+    case HireDecision = 'Hire decision';
+    case Hired = 'Hired';
+    case Rejected = 'Rejected';
+
+    public function badge(): string
+    {
+        return match ($this) {
+            self::Applied => 'b-grey',
+            self::Interview1, self::Interview2 => 'b-blue',
+            self::HireDecision => 'b-amber',
+            self::Hired => 'b-green',
+            self::Rejected => 'b-red',
+        };
+    }
+
+    public function isActive(): bool
+    {
+        return ! in_array($this, [self::Hired, self::Rejected], true);
+    }
+}

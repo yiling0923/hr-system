@@ -29,13 +29,13 @@ Taken from the data the mockup uses (people, candidates, jobs, interviews, leave
 
 | Table | Main columns | Notes |
 |---|---|---|
-| `job_openings` | id, code (`JOB-001`), title, department_id, level, headcount, manager_id, status, requested_by, approved_by, approved_at | `status`: Pending approval, Open, Filled, Closed. Candidates can only be added to Open ones. |
-| `candidates` | id, code (`CAN-004`), job_opening_id, name, email (unique), phone, id_type, id_number (encrypted, unique), nationality, source, expected_salary_sen, notice_period, resume_path, stage, applied_on, reject_reason | `stage`: Applied, Interview 1, Interview 2, Hire decision, Offer, Hired, Rejected. |
-| `interviews` | id, candidate_id, round, starts_at, mode, link, place, result, result_by, result_note | |
+| `job_openings` | id, code (`JOB-001`), title, department_id, level, headcount, manager_id, status, requested_by, decided_by, decided_at, decision_note | `status`: Pending approval, Open, Filled, Closed. Candidates can only be added to Open ones. |
+| `candidates` | id, code (`CAN-004`), job_opening_id, name, email (unique), phone, id_type, id_number (encrypted, unique), nationality, source, expected_salary_sen, notice_period, resume_path, stage, applied_on, reject_reason | `stage`: Applied, Interview 1, Interview 2, Hire decision, Hired, Rejected. |
+| `interviews` | id, code, candidate_id, round (1 or 2), starts_at, mode, link, place, result (Passed, Rejected), result_by, result_at, booked_by | |
 | `interview_interviewers` | interview_id, employee_id | Who must attend and score. |
 | `interview_scorecards` | id, interview_id, employee_id, score, recommendation, comment | |
-| `offers` | id, candidate_id, kind (Probation, Intern), intern_months, start_on, salary_sen, decided_by → employees, decided_at | The hire decision. Saving it creates the employee. |
-| `onboardings` | id, employee_id, status (Open, Completed), started_at, completed_at | Created by the hire. |
+| `hire_decisions` | id, candidate_id (unique), kind (Probation, Intern), intern_months, start_on, salary_sen, team, decided_by → employees, employee_id → employees | The hire decision. Saving it creates the employee. There is no separate offer stage and no extra approval. |
+| `onboardings` | id, employee_id, status (Open, Completed), completed_at | Created by the hire. |
 | `onboarding_tasks` | id, onboarding_id, sort, title, done_at, done_by | Seven tasks, including the form sent and signed. |
 | `exits` | id, employee_id, kind (Resignation, End of internship, Other), last_working_day, status, started_by | |
 | `exit_tasks` | id, exit_id, sort, title, done_at, done_by | |

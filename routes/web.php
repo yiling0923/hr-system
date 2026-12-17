@@ -4,7 +4,10 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrgChartController;
 use App\Livewire\AuditHistory;
+use App\Http\Controllers\ResumeController;
+use App\Livewire\Onboarding;
 use App\Livewire\People;
+use App\Livewire\Recruitment;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -20,6 +23,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/people', People\Index::class)->name('people');
     Route::get('/people/{employee:code}', People\Show::class)->name('people.show');
     Route::get('/people/{employee:code}/edit', People\Edit::class)->name('people.edit');
+    Route::get('/recruitment', Recruitment\Index::class)->name('recruitment');
+    Route::get('/recruitment/candidates/create', Recruitment\CandidateForm::class)->name('candidates.create');
+    Route::get('/recruitment/candidates/{candidate:code}', Recruitment\CandidateShow::class)->name('candidates.show');
+    Route::get('/recruitment/candidates/{candidate:code}/edit', Recruitment\CandidateForm::class)->name('candidates.edit');
+    Route::get('/recruitment/candidates/{candidate:code}/resume', ResumeController::class)->name('candidates.resume');
+    Route::get('/onboarding', Onboarding\Index::class)->name('onboarding');
     Route::get('/audit-history', AuditHistory::class)->name('audit');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });

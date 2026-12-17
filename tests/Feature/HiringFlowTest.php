@@ -1,0 +1,323 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\CandidateStage;
+use App\Enums\EmploymentStatus;
+use App\Enums\Level;
+use App\Livewire\Onboarding\Index as OnboardingIndex;
+use App\Livewire\Recruitment\CandidateShow;
+use App\Models\AuditLog;
+use App\Models\Candidate;
+use App\Models\Employee;
+use App\Models\Interview;
+use App\Models\JobOpening;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class HiringFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    private function emp(string $name): Employee
+    {
+        return Employee::where('name', $name)->firstOrFail();
+    }
+
+    private function cand(string $name): Candidate
+    {
+        return Candidate::where('name', $name)->firstOrFail();
+    }
+
+    private function show(string $name)
+    {
+        return Livewire::test(CandidateShow::class, ['candidate' => $this->cand($name)]);
+    }
+
+    private function book($page, array $who = null)
+    {
+        return $page->call('openBook')->set('bDate', today()->addDays(3)->format('Y-m-d'))->set('bTime', '10:00')->set('bWho', $who ?? [(string) $this->emp('Gan Siong Yi')->id])->call('saveBook');
+    }
+
+    // ---- interviews ----
+
+    public function test_booking_round_1_moves_the_candidate_to_interview_1(): void
+    {
+        $this->signInAs('Ellie');
+
+        $this->book($this->show('Sarah Lim'), [(string) $this->emp('Angie')->id])->assertHasNoErrors();
+
+        $c = $this->cand('Sarah Lim');
+        $this->assertSame(CandidateStage::Interview1, $c->stage);
+        $this->assertSame(1, $c->interviews->first()->round);
+        $this->assertSame(['Angie'], $c->interviews->first()->interviewers->pluck('name')->all());
+        $this->assertTrue(AuditLog::where('action', 'Interview Booked')->exists());
+    }
+
+    public function test_an_interview_must_be_in_the_future_and_have_an_interviewer(): void
+    {
+        $this->signInAs('Ellie');
+        $page = $this->show('Sarah Lim')->call('openBook');
+
+        $page->set('bDate', today()->subDay()->format('Y-m-d'))->set('bWho', [(string) $this->emp('Angie')->id])->call('saveBook')->assertHasErrors('bDate');
+        $page->set('bDate', today()->addDay()->format('Y-m-d'))->set('bWho', [])->call('saveBook')->assertHasErrors('bWho');
+        $page->set('bLink', 'not a link')->set('bWho', [(string) $this->emp('Angie')->id])->call('saveBook')->assertHasErrors('bLink');
+        $this->assertSame(0, Interview::where('candidate_id', $this->cand('Sarah Lim')->id)->count());
+    }
+
+    public function test_round_2_can_only_be_booked_after_round_1_passed_and_never_a_third(): void
+    {
+        $this->signInAs('Ellie');
+        $this->book($this->show('Sarah Lim'), [(string) $this->emp('Angie')->id]);
+
+        $this->show('Sarah Lim')->call('openBook')->assertForbidden();   // round 1 has no result yet
+
+        $iv = $this->cand('Sarah Lim')->interviews->first();
+        $this->show('Sarah Lim')->call('openResult', $iv->id)->set('rResult', 'Passed')->call('saveResult');
+        $this->book($this->show('Sarah Lim'), [(string) $this->emp('Angie')->id])->assertHasNoErrors();
+        $this->assertSame(CandidateStage::Interview2, $this->cand('Sarah Lim')->stage);
+
+        $iv2 = $this->cand('Sarah Lim')->interviews->last();
+        $this->show('Sarah Lim')->call('openResult', $iv2->id)->set('rResult', 'Passed')->call('saveResult');
+        $this->show('Sarah Lim')->call('openBook')->assertForbidden();   // no third interview
+    }
+
+    public function test_only_the_interviewers_can_score_and_only_once(): void
+    {
+        $iv = $this->cand('Daniel Tan')->interviews->first();   // interviewers: Gan Siong Yi and Rex
+
+        $this->signInAs('Gary');
+        $this->show('Daniel Tan')->assertForbidden();
+
+        $this->signInAs('Rex');
+        $this->show('Daniel Tan')->call('openCard', $iv->id)->set('cScore', '5')->set('cRec', 'Strong yes')->set('cNote', 'Great')->call('saveCard')->assertHasNoErrors();
+        $this->assertSame(5, $iv->scorecards()->where('employee_id', $this->emp('Rex')->id)->value('score'));
+
+        $this->show('Daniel Tan')->call('openCard', $iv->id)->assertForbidden();   // already scored
+
+        $this->signInAs('Ellie');   // HR manages but is not an interviewer
+        $this->show('Daniel Tan')->call('openCard', $iv->id)->assertForbidden();
+    }
+
+    public function test_a_scorecard_needs_a_valid_score_and_recommendation(): void
+    {
+        $iv = $this->cand('Daniel Tan')->interviews->first();
+        $this->signInAs('Rex');
+
+        $this->show('Daniel Tan')->call('openCard', $iv->id)->set('cScore', '9')->set('cRec', 'Maybe')->call('saveCard')->assertHasErrors(['cScore', 'cRec']);
+    }
+
+    public function test_only_those_who_manage_the_candidate_can_record_a_result(): void
+    {
+        $iv = $this->cand('Daniel Tan')->interviews->first();
+
+        $this->signInAs('Rex');   // interviewer, not a manager
+        $this->show('Daniel Tan')->call('openResult', $iv->id)->assertForbidden();
+
+        $this->signInAs('Gan Siong Yi');   // Head of the opening's department
+        $this->show('Daniel Tan')->call('openResult', $iv->id)->set('rResult', 'Passed')->call('saveResult')->assertHasNoErrors();
+        $this->assertSame('Passed', $iv->fresh()->result);
+    }
+
+    public function test_a_rejected_interview_rejects_the_candidate_with_a_reason(): void
+    {
+        $this->signInAs('Ellie');
+        $iv = $this->cand('Daniel Tan')->interviews->first();
+
+        $this->show('Daniel Tan')->call('openResult', $iv->id)->set('rResult', 'Rejected')->set('rNote', '')->call('saveResult')->assertHasErrors('rNote');
+        $this->show('Daniel Tan')->call('openResult', $iv->id)->set('rResult', 'Rejected')->set('rNote', 'Weak SQL')->call('saveResult')->assertHasNoErrors();
+
+        $c = $this->cand('Daniel Tan');
+        $this->assertSame(CandidateStage::Rejected, $c->stage);
+        $this->assertStringContainsString('Weak SQL', $c->reject_reason);
+    }
+
+    public function test_the_hire_decision_stage_needs_a_passed_interview(): void
+    {
+        $this->signInAs('Ellie');
+
+        $this->show('Daniel Tan')->call('toHireDecision')->assertForbidden();   // round 1 not passed yet
+        $this->show('Kelvin Lee')->call('toHireDecision')->assertHasNoErrors();  // passed round 1, round 2 still optional
+        $this->assertSame(CandidateStage::HireDecision, $this->cand('Kelvin Lee')->stage);
+    }
+
+    public function test_reject_needs_a_reason_and_works_at_any_active_stage(): void
+    {
+        $this->signInAs('Ellie');
+
+        $this->show('Sarah Lim')->call('openReject')->call('saveReject')->assertHasErrors('xReason');
+        $this->show('Sarah Lim')->call('openReject')->set('xReason', 'Not a fit')->call('saveReject')->assertHasNoErrors();
+        $this->assertSame(CandidateStage::Rejected, $this->cand('Sarah Lim')->stage);
+        $this->show('Sarah Lim')->call('openReject')->assertForbidden();   // already closed
+    }
+
+    // ---- the hire decision ----
+
+    private function hire(string $who, array $over = [])
+    {
+        return $this->show($who)->call('openHire')
+            ->set('hKind', $over['kind'] ?? 'Probation')->set('hMonths', $over['months'] ?? '3')->set('hStart', $over['start'] ?? today()->addDays(10)->format('Y-m-d'))
+            ->set('hSalary', $over['salary'] ?? '4500')->set('hTeam', $over['team'] ?? '')->call('saveHire');
+    }
+
+    public function test_hiring_on_probation_creates_the_employee_the_checklist_and_closes_the_candidate(): void
+    {
+        $this->signInAs('Ellie');
+        $start = today()->addDays(10);
+
+        $this->hire('Farah Aziz', ['team' => 'Alpha', 'start' => $start->format('Y-m-d')])->assertHasNoErrors()->assertRedirect(route('onboarding', ['focus' => 'LN-052']));
+
+        $e = $this->emp('Farah Aziz');
+        $this->assertSame('LN-052', $e->code);
+        $this->assertSame(Level::Junior2, $e->level);                       // the opening's level
+        $this->assertSame(EmploymentStatus::Probation, $e->status);
+        $this->assertSame(3, $e->probation_months);
+        $this->assertSame($start->copy()->addMonths(3)->format('Y-m-d'), $e->period_end->format('Y-m-d'));
+        $this->assertSame('Back End', $e->department->name);
+        $this->assertSame('Alpha', $e->team);
+        $this->assertSame('Gan Siong Yi', $e->manager->name);               // the opening's manager
+        $this->assertSame('farah.aziz@mail.example', $e->personal_email);
+        $this->assertNull($e->work_email);                                  // assigned later with the laptop and accounts
+        $this->assertSame(450000, $e->salary_sen);
+        $this->assertSame('2000-06-12', $e->date_of_birth->format('Y-m-d')); // from the IC
+        $this->assertSame('000612-08-0144', $e->id_number);
+
+        $this->assertSame(7, $e->onboarding->tasks()->count());
+        $this->assertSame('Open', $e->onboarding->status);
+        $c = $this->cand('Farah Aziz');
+        $this->assertSame(CandidateStage::Hired, $c->stage);
+        $this->assertSame($e->id, $c->employee_id);
+        $this->assertTrue(AuditLog::where('action', 'Hire Decision')->where('employee_id', $e->id)->exists());
+        $this->assertTrue($e->history()->where('kind', 'hire')->exists());
+    }
+
+    public function test_hiring_an_intern_uses_the_internship_length(): void
+    {
+        $this->signInAs('Ellie');
+
+        $this->hire('Priya Nair', ['kind' => 'Intern', 'months' => '6', 'salary' => '1300']);
+
+        $e = $this->emp('Priya Nair');
+        $this->assertSame(Level::Intern, $e->level);
+        $this->assertSame(EmploymentStatus::Intern, $e->status);
+        $this->assertSame(6, $e->intern_months);
+        $this->assertNull($e->probation_months);
+        $this->assertSame($e->joined_on->copy()->addMonths(6)->format('Y-m-d'), $e->period_end->format('Y-m-d'));
+    }
+
+    public function test_an_opening_is_filled_when_its_headcount_is_reached(): void
+    {
+        $this->signInAs('Ellie');
+        $o = $this->cand('Priya Nair')->opening;          // Customer Service Executive, headcount 1
+        $this->assertSame('Open', $o->status);
+
+        $this->hire('Priya Nair', ['kind' => 'Intern', 'months' => '3']);
+
+        $this->assertSame('Filled', $o->fresh()->status);
+    }
+
+    public function test_the_hire_decision_is_checked(): void
+    {
+        $this->signInAs('Ellie');
+
+        $this->hire('Farah Aziz', ['salary' => 'e2332'])->assertHasErrors('hSalary');
+        $this->hire('Farah Aziz', ['salary' => '0'])->assertHasErrors('hSalary');
+        $this->hire('Farah Aziz', ['start' => today()->subDay()->format('Y-m-d')])->assertHasErrors('hStart');
+        $this->hire('Farah Aziz', ['kind' => 'Intern', 'months' => '4'])->assertHasErrors('hMonths');
+        $this->assertSame(CandidateStage::HireDecision, $this->cand('Farah Aziz')->stage);
+        $this->assertSame(51, Employee::count());
+    }
+
+    public function test_only_a_candidate_at_the_hire_decision_stage_can_be_hired(): void
+    {
+        $this->signInAs('Ellie');
+
+        $this->show('Daniel Tan')->call('openHire')->assertForbidden();
+        $this->show('Sarah Lim')->call('openHire')->assertForbidden();
+    }
+
+    public function test_a_candidate_cannot_be_hired_twice(): void
+    {
+        $this->signInAs('Ellie');
+        $this->hire('Farah Aziz');
+
+        $this->show('Farah Aziz')->call('openHire')->assertForbidden();
+        $this->assertSame(52, Employee::count());
+    }
+
+    public function test_hr_gm_ceo_and_the_head_of_that_department_can_hire_but_nobody_else(): void
+    {
+        $this->signInAs('Gan Siong Yi');   // Back End Head, Farah Aziz applied to Back End
+        $this->hire('Farah Aziz')->assertHasNoErrors();
+
+        $this->signInAs('Gan Siong Yi');   // not the Customer Service Head
+        $this->show('Priya Nair')->assertForbidden();
+
+        $this->signInAs('Angie');          // Customer Service Head
+        $this->hire('Priya Nair', ['kind' => 'Intern', 'months' => '3'])->assertHasNoErrors();
+
+        $this->signInAs('Rex');
+        $this->show('Kelvin Lee')->assertForbidden();
+    }
+
+    public function test_a_second_employee_gets_the_next_code(): void
+    {
+        $this->signInAs('Ellie');
+        $this->hire('Farah Aziz');
+        $this->show('Kelvin Lee')->call('toHireDecision');
+        $this->hire('Kelvin Lee');
+
+        $this->assertSame('LN-053', $this->emp('Kelvin Lee')->code);
+    }
+
+    // ---- onboarding ----
+
+    public function test_hr_ticks_tasks_and_the_onboarding_completes_by_itself(): void
+    {
+        $this->signInAs('Ellie');
+        $this->hire('Farah Aziz');
+        $onb = $this->emp('Farah Aziz')->onboarding;
+
+        $page = Livewire::test(OnboardingIndex::class);
+        foreach ($onb->tasks as $t) {
+            $page->call('toggle', $t->id);
+        }
+        $this->assertSame('Completed', $onb->fresh()->status);
+        $this->assertNotNull($onb->fresh()->completed_at);
+        $this->assertTrue(AuditLog::where('action', 'Onboarding Completed')->exists());
+        $this->assertSame(7, AuditLog::where('action', 'Onboarding Task Done')->count());
+
+        $page->call('toggle', $onb->tasks->first()->id);   // un-tick one: reopens
+        $this->assertSame('Open', $onb->fresh()->status);
+    }
+
+    public function test_only_hr_can_tick_onboarding_tasks(): void
+    {
+        $task = $this->emp('Catherine')->onboarding->tasks->firstWhere('done_at', null);
+
+        $this->signInAs('Leon Ong');
+        Livewire::test(OnboardingIndex::class)->call('toggle', $task->id)->assertForbidden();
+
+        $this->signInAs('Angie');   // a Head can see, not tick
+        Livewire::test(OnboardingIndex::class)->assertOk()->call('toggle', $task->id)->assertForbidden();
+        $this->assertNull($task->fresh()->done_at);
+    }
+
+    public function test_a_head_sees_onboarding_for_their_own_department_only(): void
+    {
+        $this->signInAs('Angie');   // Customer Service: Catherine and Ronnie are there, Oswald is WordPress
+
+        $open = Livewire::test(OnboardingIndex::class)->viewData('open');
+        $this->assertSame(['Catherine'], $open->map(fn ($o) => $o->employee->name)->all());
+    }
+}

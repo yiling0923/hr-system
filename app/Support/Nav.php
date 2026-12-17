@@ -19,7 +19,8 @@ class Nav
                 ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home'],
                 ['route' => 'org', 'label' => 'Org Chart', 'icon' => 'org'],
             ]],
-            ['group' => 'People', 'items' => [$people]],
+            ['group' => 'People', 'items' => array_values(array_filter([$people, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding', 'icon' => 'clip'] : null]))],
+            ...($me->canRecruit() ? [['group' => 'Hiring', 'items' => [['route' => 'recruitment', 'label' => 'Recruitment', 'icon' => 'briefcase']]]] : []),
             ['group' => 'Admin', 'items' => [
                 ['route' => 'audit', 'label' => 'Audit History', 'icon' => 'shield'],
             ]],
@@ -33,6 +34,7 @@ class Nav
         return match ($item['route']) {
             'people' => in_array($r, ['people', 'people.show', 'people.edit'], true) && $item['label'] === 'People',
             'people.show' => in_array($r, ['people.show', 'people.edit'], true) && (request()->route('employee')?->code ?? request()->route('employee')) === ($item['params']['employee'] ?? null),
+            'recruitment' => in_array($r, ['recruitment', 'candidates.create', 'candidates.show', 'candidates.edit'], true),
             default => $r === $item['route'],
         };
     }

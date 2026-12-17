@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class Employee extends Model
 {
+    use Concerns\HasAvatar;
+
     protected function casts(): array
     {
         return [
@@ -66,6 +68,11 @@ class Employee extends Model
     public function user(): HasOne
     {
         return $this->hasOne(User::class);
+    }
+
+    public function onboarding(): HasOne
+    {
+        return $this->hasOne(Onboarding::class);
     }
 
     public function history(): HasMany
@@ -142,6 +149,41 @@ class Employee extends Model
         return $this->id_type === 'passport' ? 'Passport Number' : 'IC Number';
     }
 
+    // ---- recruitment rules (docs/FLOW.md section 1) ----
+
+    /** Sees the Recruitment pages: HR, GM, CEO and Heads of Department. */
+    public function canRecruit(): bool
+    {
+        return $this->seesAll() || $this->isHead();
+    }
+
+    /** Manage (edit, book interviews, record results, reject, hire): HR, GM, CEO, and the Head of the opening's department. */
+    public function canManageCandidate(Candidate $c): bool
+    {
+        return $this->seesAll() || ($this->isHead() && $c->opening->department_id === $this->department_id);
+    }
+
+    public function isInterviewerFor(Candidate $c): bool
+    {
+        return Interview::where('candidate_id', $c->id)->whereHas('interviewers', fn ($q) => $q->where('employees.id', $this->id))->exists();
+    }
+
+    public function canViewCandidate(Candidate $c): bool
+    {
+        return $this->canManageCandidate($c) || $this->isInterviewerFor($c);
+    }
+
+    /** HR can raise an opening for any department, a Head only for their own. The GM or CEO approves it. */
+    public function canRaiseOpening(?int $departmentId = null): bool
+    {
+        return $this->isHr() || ($this->isHead() && ($departmentId === null || $departmentId === $this->department_id));
+    }
+
+    public function canDecideOpening(): bool
+    {
+        return $this->isGm() || $this->isCeo();
+    }
+
     // ---- who is who (the permission rules in docs/FLOW.md section 0) ----
 
     public function isCeo(): bool
@@ -196,27 +238,6 @@ class Employee extends Model
             Level::Head => 'Head of Dept',
             default => $this->level->value,
         };
-    }
-
-    public function initials(): string
-    {
-        $w = preg_split('/\s+/', trim(preg_replace('/\(.*?\)/', '', $this->name)));
-
-        return mb_strtoupper(mb_substr($w[0], 0, 1).(count($w) > 1 ? mb_substr($w[1], 0, 1) : ''));
-    }
-
-    /** Avatar colours (light and dark), chosen from the name so a person always gets the same colour. */
-    public function avatarStyle(): string
-    {
-        $pal = [['#dbeafe', '#1d4ed8'], ['#fce7f3', '#be185d'], ['#dcfce7', '#15803d'], ['#fef3c7', '#b45309'], ['#ede9fe', '#6d28d9'], ['#cffafe', '#0e7490'], ['#ffe4e6', '#be123c'], ['#e0e7ff', '#4338ca']];
-        $dark = [['rgba(96,165,250,.22)', '#93c5fd'], ['rgba(244,114,182,.22)', '#f9a8d4'], ['rgba(74,222,128,.2)', '#86efac'], ['rgba(251,191,36,.2)', '#fcd34d'], ['rgba(167,139,250,.24)', '#c4b5fd'], ['rgba(34,211,238,.2)', '#67e8f9'], ['rgba(251,113,133,.22)', '#fda4af'], ['rgba(129,140,248,.24)', '#a5b4fc']];
-        $h = 7;
-        foreach (str_split($this->name) as $c) {
-            $h = (($h * 31) + ord($c)) & 0xFFFFFFFF;
-        }
-        $i = $h % 8;
-
-        return "background:{$pal[$i][0]};color:{$pal[$i][1]};--db:{$dark[$i][0]};--df:{$dark[$i][1]}";
     }
 
     public function scopeActive(Builder $q): Builder

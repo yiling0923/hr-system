@@ -1,0 +1,267 @@
+{
+ "jobs": [
+  {
+   "code": "JOB-001",
+   "title": "Back End Developer",
+   "dept": "BE",
+   "level": "Junior 2",
+   "heads": 2,
+   "mgr": "LN-010",
+   "status": "Open"
+  },
+  {
+   "code": "JOB-002",
+   "title": "Customer Service Executive",
+   "dept": "CS",
+   "level": "Junior 1",
+   "heads": 1,
+   "mgr": "LN-043",
+   "status": "Open"
+  },
+  {
+   "code": "JOB-003",
+   "title": "UI Developer",
+   "dept": "FE",
+   "level": "Senior 1",
+   "heads": 1,
+   "mgr": "LN-029",
+   "status": "Pending approval"
+  }
+ ],
+ "cands": [
+  {
+   "code": "CAN-001",
+   "ic": "980214-10-5526",
+   "name": "Sarah Lim",
+   "email": "sarah.lim@mail.example",
+   "phone": "010-2686845",
+   "source": "Job board",
+   "job": "JOB-002",
+   "resume": "sarah-lim-cv.pdf",
+   "expected": 3600,
+   "notice": "1 month",
+   "stage": "Applied",
+   "appliedOff": -2,
+   "reason": null,
+   "ivs": []
+  },
+  {
+   "code": "CAN-002",
+   "ic": "950730-14-5231",
+   "name": "Daniel Tan",
+   "email": "daniel.tan@mail.example",
+   "phone": "012-2686965",
+   "source": "Referral",
+   "job": "JOB-001",
+   "resume": "daniel-tan-cv.pdf",
+   "expected": 4800,
+   "notice": "2 months",
+   "stage": "Interview 1",
+   "appliedOff": -6,
+   "reason": null,
+   "ivs": [
+    {
+     "code": "IV-001",
+     "round": 1,
+     "dateOff": 0,
+     "time": "06:28",
+     "mode": "Online",
+     "who": [
+      "LN-010",
+      "LN-011"
+     ],
+     "result": null,
+     "link": "https://meet.example.com/ln-iv-001",
+     "place": null,
+     "cards": []
+    }
+   ]
+  },
+  {
+   "code": "CAN-003",
+   "ic": "000612-08-0144",
+   "name": "Farah Aziz",
+   "email": "farah.aziz@mail.example",
+   "phone": "016-2687085",
+   "source": "Job board",
+   "job": "JOB-001",
+   "resume": "farah-aziz-cv.pdf",
+   "expected": 4500,
+   "notice": "1 month",
+   "stage": "Hire decision",
+   "appliedOff": -9,
+   "reason": null,
+   "ivs": [
+    {
+     "code": "IV-002",
+     "round": 1,
+     "dateOff": -3,
+     "time": "14:00",
+     "mode": "In person",
+     "who": [
+      "LN-010",
+      "LN-011"
+     ],
+     "result": "Passed",
+     "link": null,
+     "place": null,
+     "cards": [
+      {
+       "by": "LN-010",
+       "score": 4,
+       "rec": "Yes",
+       "notes": "Solid fundamentals, good communication."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "CAN-004",
+   "ic": "910305-07-5011",
+   "name": "Kelvin Lee",
+   "email": "kelvin.lee@mail.example",
+   "phone": "019-2687206",
+   "source": "Agency",
+   "job": "JOB-001",
+   "resume": "kelvin-lee-cv.pdf",
+   "expected": 5200,
+   "notice": "2 months",
+   "stage": "Interview 2",
+   "appliedOff": -14,
+   "reason": null,
+   "ivs": [
+    {
+     "code": "IV-003",
+     "round": 1,
+     "dateOff": -8,
+     "time": "11:00",
+     "mode": "Online",
+     "who": [
+      "LN-010",
+      "LN-012"
+     ],
+     "result": "Passed",
+     "link": null,
+     "place": null,
+     "cards": [
+      {
+       "by": "LN-012",
+       "score": 5,
+       "rec": "Strong yes",
+       "notes": "Excellent system design answers."
+      }
+     ]
+    },
+    {
+     "code": "IV-004",
+     "round": 2,
+     "dateOff": 1,
+     "time": "01:38",
+     "mode": "In person",
+     "who": [
+      "LN-010",
+      "LN-012"
+     ],
+     "result": null,
+     "link": null,
+     "place": null,
+     "cards": []
+    }
+   ]
+  },
+  {
+   "code": "CAN-005",
+   "ic": "020919-01-0488",
+   "name": "Priya Nair",
+   "email": "priya.nair@mail.example",
+   "phone": "011-2687326",
+   "source": "Walk-in",
+   "job": "JOB-002",
+   "resume": "priya-nair-cv.pdf",
+   "expected": 1300,
+   "notice": "Immediate",
+   "stage": "Hire decision",
+   "appliedOff": -12,
+   "reason": null,
+   "ivs": [
+    {
+     "code": "IV-005",
+     "round": 1,
+     "dateOff": -5,
+     "time": "15:00",
+     "mode": "In person",
+     "who": [
+      "LN-043",
+      "LN-044"
+     ],
+     "result": "Passed",
+     "link": null,
+     "place": null,
+     "cards": [
+      {
+       "by": "LN-043",
+       "score": 4,
+       "rec": "Yes",
+       "notes": "Fresh graduate, keen to learn. Suggest internship."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "CAN-006",
+   "ic": "890101-10-5079",
+   "name": "Marcus Wong",
+   "email": "marcus.wong@mail.example",
+   "phone": "013-2687446",
+   "source": "Job board",
+   "job": "JOB-001",
+   "resume": "marcus-wong-cv.pdf",
+   "expected": 6000,
+   "notice": "1 month",
+   "stage": "Rejected",
+   "appliedOff": -20,
+   "reason": "Technical skills below requirement",
+   "ivs": [
+    {
+     "code": "IV-006",
+     "round": 1,
+     "dateOff": -15,
+     "time": "10:00",
+     "mode": "Online",
+     "who": [
+      "LN-010"
+     ],
+     "result": "Rejected",
+     "link": null,
+     "place": null,
+     "cards": [
+      {
+       "by": "LN-010",
+       "score": 2,
+       "rec": "No",
+       "notes": "Struggled with basic SQL."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "CAN-007",
+   "ic": "010826-14-0256",
+   "name": "Nur Aina",
+   "email": "nur.aina@mail.example",
+   "phone": "017-2687566",
+   "source": "Referral",
+   "job": "JOB-002",
+   "resume": "nur-aina-cv.pdf",
+   "expected": 3400,
+   "notice": "1 month",
+   "stage": "Applied",
+   "appliedOff": -1,
+   "reason": null,
+   "ivs": []
+  }
+ ]
+}
