@@ -36,19 +36,15 @@
                 <div style="margin-top:10px;text-align:center"><a class="lnk small" href="{{ route('password.request') }}">Forgot password?</a></div>
             </form>
             @if ($demo)
-                <div class="lgs" style="margin-top:6px">Or pick a demo account to see what each position can see and do.</div>
-                @foreach ($demo as $group => $people)
-                    <div class="lgg">{{ $group }}</div>
-                    <div class="lga">
-                        @foreach ($people as $e)
-                            <form method="post" action="{{ route('demo-login', $e) }}">@csrf
-                                <button class="lgc"><x-avatar :employee="$e" class="lg2" />
-                                    <span class="lgn"><b>{{ $e->name }}</b><small>{{ $e->roleLabel() }}@unless (in_array($e->department->code, ['EXEC', 'ADM'])) · {{ $e->department->name }}@endunless</small></span>
-                                    <span class="lgo"><x-ic name="arrow" :size="16" /></span></button>
-                            </form>
-                        @endforeach
-                    </div>
-                @endforeach
+                <div class="lgs" style="margin-top:6px">Demo logins. Everyone's password is <b>{{ $demoPassword }}</b>. Click a row to fill in the form.</div>
+                <table class="demo-t" style="width:100%;margin-top:8px;font-size:13px;border-collapse:collapse">
+                    @foreach ($demo as $role => $e)
+                        <tr style="cursor:pointer;border-top:1px solid var(--line)" onclick="document.getElementById('email').value='{{ $e->user->email }}';document.getElementById('password').value='{{ $demoPassword }}'">
+                            <td style="padding:7px 4px;white-space:nowrap"><b>{{ $role }}</b><div class="muted small">{{ $e->name }}</div></td>
+                            <td style="padding:7px 4px">{{ $e->user->email }}</td>
+                        </tr>
+                    @endforeach
+                </table>
             @endif
         </div>
     </div>

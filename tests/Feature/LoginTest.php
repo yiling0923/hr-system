@@ -56,20 +56,17 @@ class LoginTest extends TestCase
         $this->assertSame(1, AuditLog::where('action', 'Signed Out')->count());
     }
 
-    public function test_the_demo_picker_works_only_in_demo_mode(): void
+    public function test_demo_logins_are_listed_only_in_demo_mode_and_there_is_no_one_click_bypass(): void
     {
         $rex = Employee::where('name', 'Rex')->first();
 
         config(['hr.demo' => true]);
-        $this->get('/login')->assertOk()->assertSee('Demo Mode')->assertSee('Gan Siong Yi');
-
-        config(['hr.demo' => false]);
-        $this->get('/login')->assertOk()->assertDontSee('Demo Mode');
-        $this->post(route('demo-login', $rex))->assertNotFound();
-        $this->assertGuest();
-
-        config(['hr.demo' => true]);
-        $this->post(route('demo-login', $rex))->assertRedirect('/');
+        $this->get('/login')->assertOk()->assertSee('Demo Mode')->assertSee('ah.fa@ln-worldwide.example')->assertSee('rex@ln-worldwide.example')->assertSee('password');
+        $this->post('/login', ['email' => 'rex@ln-worldwide.example', 'password' => 'password'])->assertRedirect();
         $this->assertAuthenticatedAs($rex->user);
+
+        auth()->logout();
+        config(['hr.demo' => false]);
+        $this->get('/login')->assertOk()->assertDontSee('Demo Mode')->assertDontSee('ah.fa@ln-worldwide.example');
     }
 }

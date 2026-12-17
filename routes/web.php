@@ -35,8 +35,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\PasswordController::class, 'reset'])->name('password.reset');
     Route::post('/reset-password', [\App\Http\Controllers\Auth\PasswordController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
-    // Demo mode only (HR_DEMO=true): sign in as any demo person with one click.
-    Route::post('/demo-login/{employee}', [LoginController::class, 'demo'])->name('demo-login');
 });
 
 Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])->group(function () {

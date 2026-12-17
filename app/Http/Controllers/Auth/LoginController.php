@@ -16,16 +16,16 @@ class LoginController extends Controller
     {
         $demo = [];
         if (config('hr.demo')) {
-            $pick = fn (array $names) => Employee::with('department')->whereIn('name', $names)->get()->sortBy(fn ($e) => array_search($e->name, $names))->values();
-            $demo = [
-                'Leadership' => $pick(['Ah Fa', 'Leon Ong']),
-                'HR' => $pick(['Ellie']),
-                'Department' => $pick(['Gan Siong Yi']),
-                'Staff' => $pick(['Rex', 'Kai Seng (KS)', 'Gary', 'Darren', 'Oswald', 'Winson', 'Syndy']),
-            ];
+            foreach (['CEO' => 'Ah Fa', 'General Manager' => 'Leon Ong', 'HR' => 'Ellie', 'Head Of Dept' => 'Gan Siong Yi', 'Staff' => 'Rex'] as $role => $name) {
+                if ($e = Employee::with('user')->where('name', $name)->first()) {
+                    if ($e->user) {
+                        $demo[$role] = $e;
+                    }
+                }
+            }
         }
 
-        return view('auth.login', ['demo' => $demo]);
+        return view('auth.login', ['demo' => $demo, 'demoPassword' => 'password']);
     }
 
     public function store(Request $request): RedirectResponse
@@ -43,14 +43,6 @@ class LoginController extends Controller
     private function hasLeft(): bool
     {
         return Auth::user()?->employee?->status === \App\Enums\EmploymentStatus::Exited;
-    }
-
-    public function demo(Request $request, Employee $employee): RedirectResponse
-    {
-        abort_unless(config('hr.demo') && $employee->user && $employee->status !== \App\Enums\EmploymentStatus::Exited, 404);
-        Auth::login($employee->user);
-
-        return $this->signedIn($request, 'Signed In (Demo)');
     }
 
     public function destroy(Request $request): RedirectResponse

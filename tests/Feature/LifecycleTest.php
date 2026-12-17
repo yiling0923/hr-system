@@ -299,8 +299,6 @@ class LifecycleTest extends TestCase
 
         $this->post('/login', ['email' => $rex->user->email, 'password' => 'password'])->assertSessionHasErrors('email');
         $this->assertGuest();
-        config(['hr.demo' => true]);
-        $this->post(route('demo-login', $rex))->assertNotFound();
     }
 
     public function test_a_session_that_is_still_open_is_ended_when_the_person_leaves(): void
