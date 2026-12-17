@@ -2,7 +2,7 @@
 
 HR system for LN Worldwide Resources (51 people, 9 departments). Laravel 13, Livewire 4, PHP 8.3.
 
-**Status: Steps 0, 1 and 2 done.** Login and demo accounts, the audit history, People (list, profile, edit, org chart, bulk edit, CSV), Recruitment (openings, candidates, interviews, hire decision), Onboarding and Exit checklists, the employee information form, and Probation, intern and promotion rules (including Head to GM). Next: Step 3, leave and attendance. See `docs/BUILD-PLAN.md` for the next steps. The clickable mockup of the finished system is in `docs/mockup/LN-HR-mockup.html` (open it in a browser).
+**Status: all five build steps are done** (people, recruitment and onboarding, leave and attendance, claims, benefits and payroll, approvals, documents, logins and the online employee form). See `docs/BUILD-PLAN.md` and the rules in `docs/FLOW.md`. The clickable mockup is in `docs/mockup/LN-HR-mockup.html`.
 
 ## Run it
 
