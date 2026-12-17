@@ -31,7 +31,7 @@ class Claims
             return $me->isGm() || $me->isCeo();
         }
 
-        return $me->canApproveLeave($o);
+        return $me->canApproveClaim($o);
     }
 
     /** HR checks amount and receipt; an HR person's own claim is checked by the GM or CEO; the CEO's claim goes straight here. */

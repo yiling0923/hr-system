@@ -182,4 +182,21 @@ class LifecycleScreensTest extends TestCase
 
         $this->assertNotNull($onb2->tasks()->where('key', 'form_sent')->value('done_at'));
     }
+
+    public function test_the_head_of_department_can_extend_or_end_probation_early(): void
+    {
+        $head = $this->emp('Gan Siong Yi');
+        $p = \App\Models\Employee::where('department_id', $head->department_id)->where('status', 'Probation')->first();
+        if (! $p) {
+            $p = $this->emp('Rex');
+            $p->update(['status' => 'Probation', 'probation_months' => 3, 'period_start' => today()->subMonth(), 'period_end' => today()->addMonths(2)]);
+        }
+        $this->assertTrue($head->canDecideLifecycle($p));
+        $this->assertFalse($this->emp('Wilson Chia')->canDecideLifecycle($p), 'a colleague cannot');
+        $end = $p->period_end;
+        \App\Support\Lifecycle::extend($p->refresh(), 1, 'Needs more time', $head);   // extend while still well before the end
+        $this->assertTrue($p->fresh()->period_end->gt($end));
+        \App\Support\Lifecycle::confirm($p->fresh(), $head);                          // confirm early
+        $this->assertSame('Active', $p->fresh()->status->value);
+    }
 }

@@ -61,7 +61,7 @@ I send you a working version after each step. You check it and tell me what to c
 
 ## 7. Open questions
 
-1. What does "Senior 3" mean, and which promotions need a probation period?
-2. Default probation length (3 months?).
+1. Which promotions need a probation period? (There is no Senior 3.)
+2. ~~Default probation length~~ Settled: 3 months; the Head of Department can extend or end early.
 3. The "staff fill in their own form online and sign" feature (after Step 2). Needs four answers: private e-mail link or account, type-and-tick or draw signature, HR check first, draft saving.
 4. The PM server database (MySQL?) and where the HR system will be hosted.

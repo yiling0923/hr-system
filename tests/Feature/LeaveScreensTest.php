@@ -148,17 +148,21 @@ class LeaveScreensTest extends TestCase
         Livewire::test(Index::class)->call('approve', $syndy->id)->assertForbidden();
     }
 
-    public function test_the_gm_sees_everyones_pending_requests_but_hr_does_not_approve(): void
+    public function test_hr_approves_everyones_leave_but_the_gm_only_as_a_direct_manager(): void
     {
-        $this->make('Rex');
+        $r = $this->make('Rex');
         $this->make('Syndy');
+        $head = $this->make('Gan Siong Yi');            // the GM is the Head's manager
 
         $this->signInAs('Leon Ong');
-        $this->assertCount(2, Livewire::test(Index::class)->set('tab', 'approve')->viewData('toApprove'));
+        $this->assertSame([$head->code], $this->ids(Livewire::test(Index::class)->set('tab', 'approve'), 'toApprove'));
+        Livewire::test(Index::class)->call('approve', $r->id)->assertForbidden();
 
         $this->signInAs('Ellie');
-        $this->assertCount(0, Livewire::test(Index::class)->set('tab', 'approve')->viewData('toApprove'));
-        Livewire::test(Index::class)->call('approve', LeaveRequest::first()->id)->assertForbidden();
+        $this->assertCount(3, Livewire::test(Index::class)->set('tab', 'approve')->viewData('toApprove'));
+        Livewire::test(Index::class)->call('approve', $r->id);
+        $this->assertSame('Approved', $r->fresh()->status);
+        $this->assertSame($this->emp('Ellie')->id, $r->fresh()->decided_by);
     }
 
     public function test_nobody_approves_their_own_request(): void
@@ -251,8 +255,8 @@ class LeaveScreensTest extends TestCase
         Storage::disk('local')->put('mc/x.pdf', '%PDF');
 
         $this->signInAs('Ellie');
-        $q = Livewire::test(Index::class)->set('tab', 'approve')->viewData('mcQueue');
-        $this->assertCount(2, $q);
+        $v = Livewire::test(Index::class)->set('tab', 'approve');
+        $this->assertCount(2, $v->viewData('toApprove'));        // HR approves leave too, so these two are in the approve list with their MC to check
         Livewire::test(Index::class)->call('verifyMc', $a->id);
         Livewire::test(Index::class)->call('rejectMc', $b->id);
         $this->assertSame('Verified', $a->fresh()->mc_status);

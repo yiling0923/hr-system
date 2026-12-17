@@ -112,4 +112,19 @@ class ProfileTest extends TestCase
 
         Livewire::test(Show::class, ['employee' => Employee::where('name', 'Rex')->first()])->call('setTab', 'hist')->assertSee('Joined as Senior 2');
     }
+
+    public function test_staff_never_see_a_colleagues_personal_email_but_see_their_own(): void
+    {
+        $rex = \App\Models\Employee::where('name', 'Rex')->first();
+        $rex->update(['personal_email' => 'rex.private@example.com']);
+        $this->signInAs('Wilson Chia');
+        $this->get(route('people.show', $rex))->assertForbidden();                       // a colleague cannot open the profile at all
+        $this->signInAs('Gan Siong Yi');                                           // not even the Head of the department
+        $this->get(route('people.show', $rex))->assertDontSee('rex.private@example.com');
+        \Livewire\Livewire::test(\App\Livewire\People\Index::class)->set('search', 'rex.private')->assertDontSee('Rex');
+        $this->signInAs('Rex');
+        $this->get(route('people.show', $rex))->assertSee('rex.private@example.com');
+        $this->signInAs('Ellie');
+        $this->get(route('people.show', $rex))->assertSee('rex.private@example.com');
+    }
 }

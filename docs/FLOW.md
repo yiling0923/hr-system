@@ -55,12 +55,12 @@ Contract signed → ID & documents collected → **Employee information form sen
 - **Intern (3 or 6 months):** at the end, either **convert to probation** or **end the internship** (starts the exit flow).
 - **Promotion probation** (3 months, e.g. moving up a level): if it fails, the person **stays at the previous level**.
 - **Head of Dept → GM** is allowed. The person joins the **Executive** team under the CEO and gets GM access straight away (during promotion probation). Their direct reports move up to the Head's old manager. **If the promotion is not passed**, the department, manager and team are put back. There can then be more than one GM. The department has no Head until you appoint one, so its leave and claims go to the GM.
-- **(confirm)** Default probation length is not fixed yet. Which promotions need probation is not fixed yet. What "Senior 3" means (the levels end at Senior 2 on the org chart).
+- Default probation length is **3 months (confirmed)**. The Head of Department can extend it or end it early (confirm or not pass) at any time. Which promotions need probation is not fixed yet. There is **no Senior 3**: the levels end at Senior 2 on the org chart (confirmed).
 
 ## 4. Leave
 
 - Types: **Annual, Sick, Unpaid, Other, Birthday**. Weekends and public holidays are not counted. Half-day (morning or afternoon) = 0.5 day.
-- **Approval:** the employee's direct manager (or the CEO/GM). Approved leave appears on the **leave calendar** (bars per person, pending shown faded).
+- **Approval:** the employee's direct manager, the Head of their department, the CEO or HR (never your own). The GM approves as the direct manager only (for example a Head's leave). Approved leave appears on the **leave calendar** (bars per person, pending shown faded).
 - **CEO leave** is recorded automatically; the **GM and HR get a notice** to acknowledge.
 - **Public holidays** are managed by HR, GM and CEO. The **Leave table has a bulk editor** too: managers tick requests to approve or reject together, HR ticks sick leave to verify MCs or mark them not acceptable, and employees tick their own pending requests to cancel them. Leave requests skip them.
 - **Birthday leave:** every employee (including probation and interns) gets **1 paid day in their birthday month**, use it or lose it. The Birthday option **appears only during the birthday month**, it is always a single day (the date is pre-set to the birthday, no From/To), and it cannot be booked ahead. Half-day allowed (0.5 + 0.5). Approved like normal leave. Birthdays come from the IC number.
@@ -132,7 +132,7 @@ Contract signed → ID & documents collected → **Employee information form sen
 
 ## Still open (need your answer)
 
-1. What does **"Senior 3"** mean, and which promotions need a probation period?
+1. Which promotions need a probation period?
 2. **Default probation length** (3 months?).
 3. A **Reviews / performance** module (planned for version 2).
 4. **Overtime and loans** are not covered. Do you want them?

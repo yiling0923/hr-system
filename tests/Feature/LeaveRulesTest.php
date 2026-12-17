@@ -234,9 +234,11 @@ class LeaveRulesTest extends TestCase
     {
         $rex = $this->emp('Rex');             // reports to Gan Siong Yi (Head, Back End)
         $this->assertTrue($this->emp('Gan Siong Yi')->canApproveLeave($rex));
-        $this->assertTrue($this->emp('Leon Ong')->canApproveLeave($rex));
+        $this->assertFalse($this->emp('Leon Ong')->canApproveLeave($rex), 'the GM approves only as the direct manager');
+        $this->assertTrue($this->emp('Leon Ong')->canApproveLeave($this->emp('Gan Siong Yi')), 'the GM is the Head\'s manager');
         $this->assertTrue($this->emp('Ah Fa')->canApproveLeave($rex));
-        $this->assertFalse($this->emp('Ellie')->canApproveLeave($rex), 'HR does not approve leave');
+        $this->assertTrue($this->emp('Ellie')->canApproveLeave($rex), 'HR can approve leave');
+        $this->assertFalse($this->emp('Ellie')->canApproveLeave($this->emp('Ellie')), 'but never her own');
         $this->assertFalse($this->emp('Angie')->canApproveLeave($rex), 'a Head of another department');
         $this->assertFalse($this->emp('Chris')->canApproveLeave($rex));
         $this->assertFalse($rex->canApproveLeave($rex), 'never your own');

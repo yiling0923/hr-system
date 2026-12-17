@@ -247,14 +247,24 @@ class Employee extends Model
 
     // ---- leave and time ----
 
-    /** Approve or reject someone's leave: their manager, the Head of their department, the GM or the CEO. Never your own. */
+    /** Approve or reject someone's leave: their manager, the Head of their department, the CEO or HR. Never your own. (The GM approves as the direct manager only.) */
     public function canApproveLeave(Employee $requester): bool
     {
         if ($this->is($requester)) {
             return false;
         }
 
-        return $this->id === $requester->manager_id || $this->isGm() || $this->isCeo() || ($this->isHead() && $this->department_id === $requester->department_id);
+        return $this->id === $requester->manager_id || $this->isCeo() || $this->isHr() || ($this->isHead() && $this->department_id === $requester->department_id);
+    }
+
+    /** First approval of a claim: their manager, the Head of their department, the GM or the CEO. HR checks claims in the next step, so HR does not approve here. Never your own. */
+    public function canApproveClaim(Employee $claimant): bool
+    {
+        if ($this->is($claimant)) {
+            return false;
+        }
+
+        return $this->id === $claimant->manager_id || $this->isGm() || $this->isCeo() || ($this->isHead() && $this->department_id === $claimant->department_id);
     }
 
     /** Public holidays are managed by HR, the GM and the CEO. */
