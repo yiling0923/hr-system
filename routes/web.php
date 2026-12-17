@@ -7,6 +7,7 @@ use App\Http\Controllers\LeaveMcController;
 use App\Http\Controllers\OrgChartController;
 use App\Livewire\AuditHistory;
 use App\Http\Controllers\ResumeController;
+use App\Livewire\Attendance as AttendanceLw;
 use App\Livewire\Holidays;
 use App\Livewire\Leave as LeaveLw;
 use App\Livewire\Lifecycle;
@@ -33,6 +34,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])-
     Route::get('/leave', LeaveLw\Index::class)->name('leave');
     Route::get('/leave/{leave}/mc', LeaveMcController::class)->name('leave.mc');
     Route::get('/holidays', Holidays::class)->name('holidays');
+    Route::get('/attendance', AttendanceLw\Index::class)->name('attendance');
     Route::get('/recruitment', Recruitment\Index::class)->name('recruitment');
     Route::get('/recruitment/candidates/create', Recruitment\CandidateForm::class)->name('candidates.create');
     Route::get('/recruitment/candidates/{candidate:code}', Recruitment\CandidateShow::class)->name('candidates.show');

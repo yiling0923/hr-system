@@ -61,7 +61,7 @@ class ProfileTest extends TestCase
     public function test_the_gm_does_not_see_the_ceos_pay_details(): void
     {
         $this->signInAs('Leon Ong');
-        $this->get('/people/LN-001')->assertOk()->assertDontSee('790407-12-5290')->assertDontSee('301')->assertSee('restricted to HR');
+        $this->get('/people/LN-001')->assertOk()->assertDontSee('790407-12-5290')->assertDontSee('30,100.00')->assertSee('restricted to HR');
 
         $this->signInAs('Ellie');
         $this->get('/people/LN-001')->assertSee('790407-12-5290');

@@ -67,6 +67,7 @@ class LoginController extends Controller
     {
         $request->session()->regenerate();
         $emp = Auth::user()->employee;
+        $request->session()->put('ci_prompt', true);
         Audit::record($action, $emp->code, null, $emp);
 
         return redirect()->intended(route('dashboard'));

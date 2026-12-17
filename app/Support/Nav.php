@@ -14,7 +14,7 @@ class Nav
             ? ['route' => 'people', 'label' => 'People', 'icon' => 'users']
             : ['route' => 'people.show', 'label' => 'My Profile', 'icon' => 'users', 'params' => ['employee' => $me->code]];
 
-        $time = ['group' => 'Time', 'items' => [['route' => 'leave', 'label' => 'Leave', 'icon' => 'calendar'], ['route' => 'holidays', 'label' => 'Public Holidays', 'icon' => 'sun']]];
+        $time = ['group' => 'Time', 'items' => [['route' => 'leave', 'label' => 'Leave', 'icon' => 'calendar'], ['route' => 'holidays', 'label' => 'Public Holidays', 'icon' => 'sun'], ['route' => 'attendance', 'label' => 'Attendance', 'icon' => 'clock']]];
 
         return [
             ['group' => 'Overview', 'items' => [

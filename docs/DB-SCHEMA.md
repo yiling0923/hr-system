@@ -47,6 +47,7 @@ Taken from the data the mockup uses (people, candidates, jobs, interviews, leave
 | `public_holidays` | id, date (unique), name | Managed by HR, GM, CEO. |
 | `leave_requests` | id, code (`LV-007`), employee_id, type, from_on, to_on, days (decimal), half (AM, PM, null), reason, status, decided_by, decided_at, auto_recorded (bool), acknowledged_by, mc_path, mc_panel_clinic (bool), mc_bears_name (bool), mc_status (Pending check, Verified, Not acceptable) | `type`: Annual, Sick, Unpaid, Other, Birthday. `status`: Pending, Approved, Rejected, Cancelled. |
 | `birthday_gifts` | id, employee_id, year, given_on, given_by, note | One per person per year; RM100, outside payroll. |
+| `attendance_records` | id, employee_id, work_date, check_in, check_out (HH:MM), late, decision (open/accepted/deducted), deduct_minutes, decision_reason, decided_by/at, corrected_by, correction_reason | One per person per day (unique). Only HR corrects times or decides short days; every change is audited. Payroll will read deductions in Step 4. |
 | `attendance_records` | id, employee_id, work_date, status, check_in, check_out, worked_minutes, required_minutes, corrected_by, correction_reason | One row per working day. Unique on employee and date. |
 | `attendance_decisions` | id, attendance_record_id, decision (Open, Accepted as full day, Deducted), deduct_minutes, reason, decided_by | HR decision on a short day. |
 

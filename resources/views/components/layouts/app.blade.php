@@ -27,6 +27,7 @@
         <header class="bar">
             <button type="button" class="ibtn" id="railBtn" data-tip="Collapse Sidebar"><x-ic name="menu" /></button>
             <div style="flex:1"></div>
+            <livewire:attendance.check-in />
             <button type="button" class="ibtn" id="themeBtn" data-tip="Switch Theme"><x-ic name="moon" /></button>
             <div class="me" id="meBtn">
                 <x-avatar :employee="$me" />
