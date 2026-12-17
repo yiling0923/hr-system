@@ -23,7 +23,7 @@ class Nav
             ]],
             ['group' => 'People', 'items' => array_values(array_filter([$people, $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null]))],
             $time,
-            ['group' => 'Pay', 'items' => [['route' => 'claims', 'label' => 'Claims', 'icon' => 'receipt'], ['route' => 'benefits', 'label' => 'Medical Benefits', 'icon' => 'heart']]],
+            ['group' => 'Pay', 'items' => [['route' => 'claims', 'label' => 'Claims', 'icon' => 'receipt'], ['route' => 'benefits', 'label' => 'Medical Benefits', 'icon' => 'heart'], ['route' => 'payslips', 'label' => 'My Payslips', 'icon' => 'wallet'], ...($me->seesAll() ? [['route' => 'payroll', 'label' => 'Payroll', 'icon' => 'wallet']] : [])]],
             ...($me->canRecruit() ? [['group' => 'Hiring', 'items' => [['route' => 'recruitment', 'label' => 'Recruitment', 'icon' => 'briefcase']]]] : []),
             ['group' => 'Admin', 'items' => [
                 ['route' => 'audit', 'label' => 'Audit History', 'icon' => 'shield'],
@@ -39,6 +39,7 @@ class Nav
             'people' => in_array($r, ['people', 'people.show', 'people.edit'], true) && $item['label'] === 'People',
             'people.show' => in_array($r, ['people.show', 'people.edit'], true) && (request()->route('employee')?->code ?? request()->route('employee')) === ($item['params']['employee'] ?? null),
             'recruitment' => in_array($r, ['recruitment', 'candidates.create', 'candidates.show', 'candidates.edit'], true),
+            'payroll' => in_array($r, ['payroll', 'payroll.show'], true),
             default => $r === $item['route'],
         };
     }

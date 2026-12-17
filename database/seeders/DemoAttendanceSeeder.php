@@ -9,14 +9,14 @@ use App\Support\WorkCalendar;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 
-/** Deterministic demo attendance: this month up to yesterday, plus a partial "today". */
+/** Deterministic demo attendance: the last two months up to yesterday, plus a partial "today". */
 class DemoAttendanceSeeder extends Seeder
 {
     public function run(): void
     {
         $today = CarbonImmutable::today();
         foreach (Employee::active()->orderBy('id')->get() as $e) {
-            for ($d = $today->startOfMonth(); $d->lt($today); $d = $d->addDay()) {
+            for ($d = $today->subMonths(2)->startOfMonth(); $d->lt($today); $d = $d->addDay()) {
                 if (! WorkCalendar::isWorkday($d) || Attendance::leaveOn($e, $d) === 'full') {
                     continue;
                 }

@@ -22,7 +22,7 @@ class LifecycleScreensTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        $this->seed(DatabaseSeeder::class);
+        $this->seed([\Database\Seeders\DemoCompanySeeder::class, \Database\Seeders\DemoRecruitmentSeeder::class, \Database\Seeders\DemoTimeSeeder::class]);
     }
 
     private function emp(string $name): Employee
