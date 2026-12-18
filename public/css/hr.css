@@ -538,3 +538,14 @@ td{padding:6px 10px}th{padding:6px 10px}
 .dlst .it{padding:6px 0;gap:10px}.dlst .ico{width:26px;height:26px;border-radius:8px}
 .dtl div{padding-bottom:7px}
 .drawer .dh{padding:8px 14px}.dfoot{padding:8px 14px;gap:6px}.dfoot .row .btn{padding:7px 8px}
+
+/* sidebar: a little more air between items and groups */
+.side{padding:12px 10px}
+.nav a{padding:8px 12px;margin:2px 0;gap:11px}
+.nav .ng,.ng{margin-top:16px;margin-bottom:5px}
+.side .logo{margin-bottom:6px}
+/* approvals buttons: four fixed slots (eye, then the actions) so every row lines up */
+.acts.acts4{display:inline-grid;grid-template-columns:repeat(4,30px);gap:6px;justify-content:start}
+.acts.acts4{grid-template-columns:repeat(4,26px);gap:4px}.acts4 .ibtn{width:26px;height:26px;border-radius:8px}
+.appr-t td,.appr-t th{padding:6px 7px}.appr-t td:nth-child(5){min-width:230px}.appr-t td:nth-child(2){white-space:nowrap}
+.appr-t{font-size:13px}.appr-t td:nth-child(3) .who b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}.appr-t td:nth-child(5){min-width:210px}

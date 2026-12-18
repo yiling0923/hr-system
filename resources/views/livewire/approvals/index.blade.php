@@ -16,21 +16,21 @@
         </div>
     @endif
 
-    <div class="card"><div class="tw"><table>
+    <div class="card"><div class="tw"><table class="appr-t">
         <thead><tr><th style="width:34px"><input type="checkbox" @checked($allTicked) wire:click="toggleAll({{ json_encode($bulkKeys) }})" @disabled(! $bulkKeys)></th><th>ID</th><th>Name</th><th>Type</th><th>Details</th><th>Date</th><th>When</th><th>Needs</th><th></th></tr></thead>
         <tbody>
         @forelse ($rows as $i)
             @php $w = $i['who']; $peek = $w ? "\$dispatch('peek', { code: '".$w->code."' })" : null; @endphp
             <tr wire:key="{{ $i['key'] }}" class="{{ in_array($i['key'], $selected, true) ? 'sel' : '' }}">
                 <td>@if ($i['bulk'])<input type="checkbox" value="{{ $i['key'] }}" wire:model.live="selected">@endif</td>
-                <td class="idc">{{ $i['id'] }}</td>
+                <td class="idc">{{ strtr($i['id'], ['LEAVE-' => 'LV-', 'NOTICE-' => 'NT-', 'CLAIM-' => 'CL-', 'OFFER-' => 'OF-', 'PROBATION-' => 'PB-', 'INTERVIEW-' => 'IV-', 'OPENING-' => 'OP-', 'PAYRUN-' => 'PR-', 'EXIT-' => 'EX-', 'MC-' => 'MC-']) }}</td>
                 <td>@if ($w)<span class="who" style="cursor:pointer" wire:click="{{ $peek }}"><x-avatar :employee="$w" /><b>{{ $w->name }}</b></span>@else<a class="who" href="{{ $i['url'] }}"><span class="av" style="background:var(--pri-l);color:var(--pri)">{{ strtoupper(mb_substr(preg_replace('/^[^A-Za-z]*/', '', $i['title']), 0, 2)) }}</span><div><b>{{ $i['title'] }}</b></div></a>@endif</td>
                 <td><span class="badge b-blue">{{ $i['kind'] }}</span></td>
                 <td>@if ($w)<div style="font-weight:600">{{ $i['title'] }}</div><div class="small muted">{{ $i['detail'] }}</div>@else<div style="font-weight:600">{{ $i['detail'] }}</div>@endif</td>
                 <td style="white-space:nowrap" data-sort="{{ $i['due']?->format('Y-m-d') }}">{{ $i['due']?->format('j M y') ?? '—' }}</td>
                 <td>@if ($i['when'])<span class="badge {{ $i['when'][1] }}">{{ $i['when'][0] }}</span>@else<span class="muted">—</span>@endif</td>
                 <td><span class="badge {{ $i['need'][1] }}">{{ $i['need'][0] }}</span></td>
-                <td><div class="acts">
+                <td><div class="acts acts4">
                     @if ($w)<button type="button" class="ibtn" wire:click="{{ $peek }}" data-tip="View Details"><x-ic name="eye" :size="15" /></button>@else<a class="ibtn" href="{{ $i['url'] }}" data-tip="View Details"><x-ic name="eye" :size="15" /></a>@endif
                     @if ($i['bulk'])
                         <button type="button" class="ibtn ok" wire:click="approveOne('{{ $i['key'] }}')" data-tip="{{ $i['step'] === 'Verify' ? 'Verify MC' : ($i['step'] === 'Check' ? 'Check And Approve' : 'Approve') }}"><x-ic name="check" :size="15" /></button>
