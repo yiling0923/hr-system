@@ -11,7 +11,9 @@
     $icon ??= 'check';
     $tone ??= 'blue';
 @endphp
-@if ($href)<a class="card ov-tile" href="{{ $href }}">@else<div class="card ov-tile">@endif
-    <span class="ov-ic t-{{ $tone }}"><x-ic :name="$icon" /></span>
-    <div><b>{{ $slot }}</b><span class="small muted">{{ $label ?? '' }}</span>@isset($sub)<span class="small muted" style="opacity:.8">{{ $sub }}</span>@endisset</div>
+@php $val = trim(strip_tags((string) $slot)); $long = mb_strlen($val) > 7; @endphp
+@if ($href)<a class="card kt" href="{{ $href }}">@else<div class="card kt">@endif
+    <div class="kt-top"><span class="kt-l">{{ $label ?? '' }}</span><span class="ov-ic t-{{ $tone }}"><x-ic :name="$icon" /></span></div>
+    <b class="kt-v{{ $long ? ' kt-long' : '' }}">{{ $slot }}</b>
+    <span class="kt-s">@isset($sub){{ $sub }}@else&nbsp;@endisset</span>
 @if ($href)</a>@else</div>@endif
