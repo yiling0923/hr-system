@@ -4,10 +4,10 @@
     </div>
 
     <div class="grid g4" style="margin-bottom:16px">
-        <a class="card stat" href="{{ route('approvals') }}" style="text-decoration:none;color:inherit"><span>Waiting For You</span><b>{{ $waiting->count() }}</b><span>{{ $waiting->count() ? 'Open Approvals' : 'All clear' }}</span></a>
-        <a class="card stat" href="{{ route('attendance') }}" style="text-decoration:none;color:inherit"><span>My Attendance Today</span><b style="font-size:18px">{{ $mine['status'] }}</b><span>{{ $mine['status'] === 'Not checked in' ? 'Check in from the top bar' : 'Open Attendance' }}</span></a>
-        <a class="card stat" href="{{ route('leave') }}" style="text-decoration:none;color:inherit"><span>My Leave Left</span><b>{{ rtrim(rtrim(number_format($mine['annual'] ?? 0, 1), '0'), '.') ?: '0' }}</b><span>Annual Days · Sick {{ rtrim(rtrim(number_format($mine['sick'] ?? 0, 1), '0'), '.') ?: '0' }}</span></a>
-        <a class="card stat" href="{{ route('claims') }}" style="text-decoration:none;color:inherit"><span>My Open Claims</span><b>{{ $mine['claims'] }}</b><span>{{ $mine['payslip'] ? 'Latest Payslip: '.$mine['payslip']->run->label() : 'No payslip yet' }}</span></a>
+        <x-tile :href="route('approvals')"><x-slot name="label">Waiting For You</x-slot> <x-slot name="sub">{{ $waiting->count() ? 'Open Approvals' : 'All clear' }}</x-slot> {{ $waiting->count() }}</x-tile>
+        <x-tile :href="route('attendance')"><x-slot name="label">My Attendance Today</x-slot> <x-slot name="sub">{{ $mine['status'] === 'Not checked in' ? 'Check in from the top bar' : 'Open Attendance' }}</x-slot> {{ $mine['status'] }}</x-tile>
+        <x-tile :href="route('leave')"><x-slot name="label">My Leave Left</x-slot> <x-slot name="sub">Annual Days · Sick {{ rtrim(rtrim(number_format($mine['sick'] ?? 0, 1), '0'), '.') ?: '0' }}</x-slot> {{ rtrim(rtrim(number_format($mine['annual'] ?? 0, 1), '0'), '.') ?: '0' }}</x-tile>
+        <x-tile :href="route('claims')"><x-slot name="label">My Open Claims</x-slot> <x-slot name="sub">{{ $mine['payslip'] ? 'Latest Payslip: '.$mine['payslip']->run->label() : 'No payslip yet' }}</x-slot> {{ $mine['claims'] }}</x-tile>
     </div>
 
     @if ($waiting->isNotEmpty())
@@ -22,10 +22,10 @@
 
     @if ($stats)
         <div class="grid g4" style="margin-bottom:16px">
-            <div class="card stat"><span>Headcount</span><b>{{ $stats['people'] }}</b><span>People Across {{ $stats['departments'] }} Departments</span></div>
-            <div class="card stat"><span>Checked In Today</span><b>{{ $stats['checkedIn'] }}</b><span>{{ $stats['onLeave'] }} On Leave</span></div>
-            <div class="card stat"><span>Open Claims</span><b>{{ $stats['openClaims'] }}</b><span>Waiting For A Step</span></div>
-            <a class="card stat" href="{{ route('probation') }}" style="text-decoration:none;color:inherit"><span>Probation And Interns</span><b>{{ $stats['probation'] }}</b><span>Open Probation</span></a>
+            <x-tile><x-slot name="label">Headcount</x-slot> <x-slot name="sub">People Across {{ $stats['departments'] }} Departments</x-slot> {{ $stats['people'] }}</x-tile>
+            <x-tile><x-slot name="label">Checked In Today</x-slot> <x-slot name="sub">{{ $stats['onLeave'] }} On Leave</x-slot> {{ $stats['checkedIn'] }}</x-tile>
+            <x-tile><x-slot name="label">Open Claims</x-slot> <x-slot name="sub">Waiting For A Step</x-slot> {{ $stats['openClaims'] }}</x-tile>
+            <x-tile :href="route('probation')"><x-slot name="label">Probation And Interns</x-slot> <x-slot name="sub">Open Probation</x-slot> {{ $stats['probation'] }}</x-tile>
         </div>
         <div class="grid g2">
             <div class="card">

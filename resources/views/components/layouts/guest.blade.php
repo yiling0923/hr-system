@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ ($title ?? null) ? $title.' · ' : '' }}LN HR</title>
-    <script>try{var t=localStorage.getItem('ln-hr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-    <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
     @livewireStyles
 </head>
 <body>

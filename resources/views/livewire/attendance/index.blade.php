@@ -32,7 +32,7 @@
     @if ($tab === 'today')
         @if ($scoped)
             <div class="grid g5" style="margin-bottom:16px">
-                @foreach ($tiles as $label => $n)@if ($n !== null)<div class="card stat"><b>{{ $n }}</b><span>{{ $label }}</span></div>@endif @endforeach
+                @foreach ($tiles as $label => $n)@if ($n !== null)<x-tile><x-slot name="label">{{ $label }}</x-slot> {{ $n }}</x-tile>@endif @endforeach
             </div>
             <div class="card">
                 <div class="tb">

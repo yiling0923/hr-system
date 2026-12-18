@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ ($title ?? null) ? $title.' · ' : '' }}LN HR</title>
-    <script>try{var t=localStorage.getItem('ln-hr-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('ln-hr-rail')==='1')document.documentElement.dataset.rail='1'}catch(e){}</script>
+    <script>try{if(localStorage.getItem('ln-hr-rail')==='1')document.documentElement.dataset.rail='1'}catch(e){}</script>
     <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
     @livewireStyles
 </head>
@@ -29,7 +29,6 @@
             <div style="flex:1"></div>
             <livewire:attendance.check-in />
             <livewire:notifications.bell />
-            <button type="button" class="ibtn" id="themeBtn" data-tip="Switch Theme"><x-ic name="moon" /></button>
             <div class="me" id="meBtn">
                 <x-avatar :employee="$me" />
                 <div><b>{{ $me->name }}</b><small>{{ $me->roleLabel() }}</small></div>

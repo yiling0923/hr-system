@@ -9,7 +9,7 @@
     <div class="top"><div><h1>Org Chart</h1><p class="sub">{{ $total }} people · {{ $depts->count() }} departments · click a person to open their profile</p></div></div>
 
     <div class="grid g6" style="margin-bottom:var(--gap)">
-        @foreach ($tiles as $label => $n)<div class="card stat"><b>{{ $n }}</b><span>{{ $label }}</span></div>@endforeach
+        @foreach ($tiles as $label => $n)<x-tile><x-slot name="label">{{ $label }}</x-slot> {{ $n }}</x-tile>@endforeach
     </div>
 
     <div class="org-top">

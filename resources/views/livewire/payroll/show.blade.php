@@ -23,10 +23,10 @@
     @if ($hidden)<div class="muted small" style="margin-bottom:10px">One line is hidden from you and left out of the totals.</div>@endif
 
     <div class="grid g4" style="margin-bottom:16px">
-        <div class="card stat"><b>{{ $lines->count() }}</b><span>People</span></div>
-        <div class="card stat"><b>RM{{ $rm($tot['gross']) }}</b><span>Gross Pay</span></div>
-        <div class="card stat"><b>RM{{ $rm($tot['net']) }}</b><span>Net Pay</span></div>
-        <div class="card stat"><b>RM{{ $rm($tot['er']) }}</b><span>Employer Contributions</span></div>
+        <x-tile><x-slot name="label">People</x-slot> {{ $lines->count() }}</x-tile>
+        <x-tile><x-slot name="label">Gross Pay</x-slot> RM{{ $rm($tot['gross']) }}</x-tile>
+        <x-tile><x-slot name="label">Net Pay</x-slot> RM{{ $rm($tot['net']) }}</x-tile>
+        <x-tile><x-slot name="label">Employer Contributions</x-slot> RM{{ $rm($tot['er']) }}</x-tile>
     </div>
 
     <div class="card"><div class="tw"><table>

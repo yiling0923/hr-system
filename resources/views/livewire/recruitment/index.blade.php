@@ -11,7 +11,7 @@
     </div>
 
     <div class="grid g4" style="margin-bottom:16px">
-        @foreach ($tiles as $label => $n)<div class="card stat"><b>{{ $n }}</b><span>{{ $label }}</span></div>@endforeach
+        @foreach ($tiles as $label => $n)<x-tile><x-slot name="label">{{ $label }}</x-slot> {{ $n }}</x-tile>@endforeach
     </div>
 
     <div class="tabs">

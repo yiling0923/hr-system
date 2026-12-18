@@ -7,25 +7,17 @@
 
   /* ---- theme and sidebar ---- */
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function theme() { return root.dataset.theme === 'dark' ? 'dark' : 'light'; }
-  function setTheme(t) { root.dataset.theme = t; store('ln-hr-theme', t); paintTheme(); }
-  function paintTheme() {
-    var b = document.getElementById('themeBtn'); if (!b) return;
-    b.setAttribute('data-tip', theme() === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode');
-  }
   function setRail(on) {
     var s = document.getElementById('side'); if (!s) return;
     s.classList.toggle('rail', on); store('ln-hr-rail', on ? '1' : '0');
     var b = document.getElementById('railBtn'); if (b) b.setAttribute('data-tip', on ? 'Expand Sidebar' : 'Collapse Sidebar');
   }
   document.addEventListener('DOMContentLoaded', function () {
-    paintTheme();
     var s = document.getElementById('side');
     if (s && root.dataset.rail === '1') setRail(true);
   });
   document.addEventListener('click', function (e) {
     var t = e.target;
-    if (t.closest('#themeBtn')) { setTheme(theme() === 'dark' ? 'light' : 'dark'); return; }
     if (t.closest('#railBtn')) { setRail(!document.getElementById('side').classList.contains('rail')); return; }
     var pop = document.getElementById('mePop');
     if (pop) {

@@ -4,8 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Sign In · LN HR</title>
-    <script>try{var t=localStorage.getItem('ln-hr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-    <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
 </head>
 <body>
 <div class="lgr">

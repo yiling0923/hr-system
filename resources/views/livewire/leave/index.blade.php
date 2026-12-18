@@ -10,10 +10,10 @@
 
     <div class="grid g5" style="margin-bottom:16px">
         @foreach (['Annual', 'Sick', 'Other'] as $t)
-            <div class="card stat"><b>{{ rtrim(rtrim(number_format($balances[$t], 1), '0'), '.') }}</b><span>{{ $t }} Days Left (Of {{ $ent[$t] }}, Demo)</span></div>
+            <x-tile><x-slot name="label">{{ $t }} Days Left (Of {{ $ent[$t] }}, Demo)</x-slot> {{ rtrim(rtrim(number_format($balances[$t], 1), '0'), '.') }}</x-tile>
         @endforeach
-        <div class="card stat"><b>{{ rtrim(rtrim(number_format($balances['Unpaid'], 1), '0'), '.') }}</b><span>Unpaid Days Taken</span></div>
-        <div class="card stat"><b style="{{ $birthdayLeft === null ? 'color:var(--muted)' : '' }}">{{ $birthdayLeft === null ? '—' : rtrim(rtrim(number_format($birthdayLeft, 1), '0'), '.') }}</b><span>Birthday Leave{{ $me->date_of_birth ? ' · '.$me->date_of_birth->format('M').($birthdayLeft === null ? ($me->date_of_birth->month < today()->month ? ' (Ended)' : ' Only') : ' Only') : '' }}</span></div>
+        <x-tile><x-slot name="label">Unpaid Days Taken</x-slot> {{ rtrim(rtrim(number_format($balances['Unpaid'], 1), '0'), '.') }}</x-tile>
+        <x-tile><x-slot name="label">Birthday Leave{{ $me->date_of_birth ? ' · '.$me->date_of_birth->format('M').($birthdayLeft === null ? ($me->date_of_birth->month < today()->month ? ' (Ended)' : ' Only') : ' Only') : '' }}</x-slot> <span style="{{ $birthdayLeft === null ? 'color:var(--muted)' : '' }}">{{ $birthdayLeft === null ? '—' : rtrim(rtrim(number_format($birthdayLeft, 1), '0'), '.') }}</span></x-tile>
     </div>
 
     <div class="tabs">
