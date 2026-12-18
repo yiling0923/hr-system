@@ -256,4 +256,49 @@ class Lifecycle
 
         return $n;
     }
+
+    /**
+     * The lifecycle strip on a profile: what has happened (from the job history), then what comes next.
+     *
+     * @return list<array{t: string, s: string, st: string}> st: d = done, x = bad, c = current, '' = still to come
+     */
+    public static function steps(Employee $e): array
+    {
+        $steps = [];
+        $map = [['/^Internship ended/', 'Converted To Probation'], ['/^Probation extended/', 'Extended'], ['/Probation passed|Promotion confirmed|Promotion to .* confirmed/', 'Confirmed'], ['/^Promoted/', 'Promoted'], ['/not passed/i', 'Not Passed'], ['/^Exit started/', 'Exit Started'], ['/^Exit completed/', 'Exited']];
+        foreach ($e->history()->orderBy('effective_on')->orderBy('id')->get() as $i => $h) {
+            if ($i === 0) {
+                $steps[] = ['t' => 'Joined', 's' => $h->effective_on->format('j M y').' · '.\Illuminate\Support\Str::limit(preg_replace(['/^Joined (as )?/', '/^Hired from recruitment \(.*?\) as /'], '', $h->text), 28), 'st' => 'd'];
+
+                continue;
+            }
+            $label = null;
+            foreach ($map as [$re, $name]) {
+                if (preg_match($re, $h->text)) {
+                    $label = $name;
+                    break;
+                }
+            }
+            if ($h->kind === 'salary') {
+                continue;
+            }
+            $steps[] = ['t' => $label ?? \Illuminate\Support\Str::limit($h->text, 24), 's' => $h->effective_on->format('j M y'), 'st' => preg_match('/Exit started|not passed/i', $h->text) ? 'x' : 'd'];
+        }
+        $left = $e->period_end ? (int) today()->diffInDays($e->period_end, false) : 0;
+        $due = $e->period_end ? ('ends '.$e->period_end->format('j M y').' · '.($left < 0 ? 'overdue '.(-$left).'d' : $left.' days left')) : '';
+        $v = $e->status->value;
+        if ($v === 'Intern') {
+            array_push($steps, ['t' => 'Internship Ends', 's' => $due, 'st' => 'c'], ['t' => 'Probation', 's' => 'next step', 'st' => ''], ['t' => 'Confirmed', 's' => 'after probation', 'st' => '']);
+        } elseif ($v === 'Probation') {
+            array_push($steps, ['t' => 'Probation Review', 's' => $due, 'st' => 'c'], ['t' => 'Confirmed', 's' => 'pending decision', 'st' => '']);
+        } elseif ($v === 'Promotion probation') {
+            array_push($steps, ['t' => 'Promotion Review', 's' => $due, 'st' => 'c'], ['t' => 'Confirmed', 's' => 'as '.$e->level->value, 'st' => '']);
+        } elseif ($v === 'Active') {
+            $steps[] = ['t' => 'Active', 's' => 'Permanent employee', 'st' => 'c'];
+        } elseif ($v === 'Exiting') {
+            array_push($steps, ['t' => 'Exit Checklist', 's' => 'in progress', 'st' => 'c'], ['t' => 'Exited', 's' => 'record kept', 'st' => '']);
+        }
+
+        return $steps;
+    }
 }

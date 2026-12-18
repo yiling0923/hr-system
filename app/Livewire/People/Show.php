@@ -124,7 +124,7 @@ class Show extends Component
 
     public function setTab(string $tab): void
     {
-        $this->tab = in_array($tab, ['ov', 'hist', 'app', 'au'], true) ? $tab : 'ov';
+        $this->tab = in_array($tab, ['ov', 'hist', 'lv', 'doc', 'app', 'au'], true) ? $tab : 'ov';
     }
 
     public function render()
@@ -143,6 +143,10 @@ class Show extends Component
             'history' => $this->tab === 'hist' ? $e->history()->orderByDesc('effective_on')->orderByDesc('id')->get() : collect(),
             'audit' => $this->tab === 'au' && $canAudit ? AuditLog::where('employee_id', $e->id)->orderByDesc('id')->limit(200)->get() : collect(),
             'canAudit' => $canAudit,
+            'leaves' => $this->tab === 'lv' ? \App\Models\LeaveRequest::where('employee_id', $e->id)->orderByDesc('from_on')->get() : collect(),
+            'docs' => $this->tab === 'doc' && \App\Support\Documents::canView($me, $e) ? \App\Models\Document::with('uploader')->where('employee_id', $e->id)->orderByDesc('id')->get() : collect(),
+            'canDocs' => \App\Support\Documents::canView($me, $e),
+            'steps' => \App\Support\Lifecycle::steps($e),
             'canInvite' => \App\Support\Accounts::canInvite($me, $e),
             'canPromote' => $me->canPromote($e) && $e->status === EmploymentStatus::Active && Lifecycle::promotionOptions($e->level) !== [],
             'promoOptions' => $this->modal === 'promote' ? Lifecycle::promotionOptions($e->level) : [],

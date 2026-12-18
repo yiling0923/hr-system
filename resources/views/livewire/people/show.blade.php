@@ -24,17 +24,21 @@
     @if ($e->status === \App\Enums\EmploymentStatus::Exiting && $e->last_working_day)
         <div class="note" style="margin-bottom:16px"><b>Leaving:</b> last working day {{ $e->last_working_day->format('j M Y') }}@if ($e->exit) · {{ $e->exit->reason }}@endif</div>
     @endif
-    @if ($period)
-        <div class="note blue" style="margin-bottom:16px">
-            <b>{{ $e->status->value === 'Intern' ? "Internship ({$e->intern_months} months)" : ($e->status->value === 'Promotion probation' ? 'Promotion probation' : 'Probation') }}</b>:
-            {{ $e->period_start?->format('j M y') }} → {{ $e->period_end->format('j M y') }}
-            <span class="muted small">· {{ $e->period_end->isPast() ? 'ended '.$e->period_end->diffForHumans() : 'ends '.$e->period_end->diffForHumans() }}</span>
-        </div>
-    @endif
+    <div class="card" style="margin-bottom:16px">
+        <h3>Lifecycle</h3>
+        <div class="lc">@foreach ($steps as $i => $x)<div class="st {{ $x['st'] }}"><i>@if ($x['st'] === 'd')<x-ic name="check" :size="14" />@elseif ($x['st'] === 'x')<x-ic name="x" :size="14" />@else{{ $i + 1 }}@endif</i><b>{{ $x['t'] }}</b><small>{{ $x['s'] }}</small></div>@endforeach</div>
+        @if ($period)
+            @php $tot = max(1, $e->period_start->diffInDays($e->period_end)); $used = min($tot, max(0, (int) $e->period_start->diffInDays(today()))); $left = (int) today()->diffInDays($e->period_end, false); @endphp
+            <div class="bar2 {{ $left <= 14 ? 'rd' : ($left <= 30 ? 'am' : '') }}" style="margin-top:14px"><i style="width:{{ round($used / $tot * 100) }}%"></i></div>
+            <small class="muted">Day {{ $used }} of {{ $tot }} · ends {{ $e->period_end->format('j M y') }}@if ($e->extensions->isNotEmpty()) · extended {{ $e->extensions->count() }}×@endif @if ($e->status->value === 'Promotion probation' && $e->prev_level) · if not passed, returns to {{ $e->prev_level }} and stays in the company @endif</small>
+        @endif
+    </div>
 
     <div class="tabs">
         <a class="{{ $tab === 'ov' ? 'on' : '' }}" wire:click="setTab('ov')">Overview</a>
         <a class="{{ $tab === 'hist' ? 'on' : '' }}" wire:click="setTab('hist')">Job History</a>
+        <a class="{{ $tab === 'lv' ? 'on' : '' }}" wire:click="setTab('lv')">Leave</a>
+        @if ($canDocs)<a class="{{ $tab === 'doc' ? 'on' : '' }}" wire:click="setTab('doc')">Documents</a>@endif
         @if ($canApp)<a class="{{ $tab === 'app' ? 'on' : '' }}" wire:click="setTab('app')">Application</a>@endif
         @if ($canAudit)<a class="{{ $tab === 'au' ? 'on' : '' }}" wire:click="setTab('au')">Audit</a>@endif
     </div>
@@ -64,6 +68,16 @@
                         <dt>Personal E-mail</dt><dd>{{ $e->personal_email ?: '' }}@unless ($e->personal_email)<span class="muted">Not collected</span>@endunless</dd>
                         <dt>Date Of Birth</dt>
                         <dd>@if ($e->date_of_birth){{ $e->date_of_birth->format('j F Y') }} <span class="muted small">(age {{ $e->age() }})</span>@else<span class="muted">—</span>@endif</dd>
+                        @php $d = $e->details; @endphp
+                        <dt>EPF No.</dt><dd>{{ $d?->epf_no ?: '' }}@unless ($d?->epf_no)<span class="muted">{{ $d?->epf_pending ? 'Not yet registered' : 'Not collected' }}</span>@endunless</dd>
+                        <dt>SOCSO No.</dt><dd>{{ $e->id_type === 'ic' && $e->id_number ? $e->id_number : '—' }}</dd>
+                        <dt>Income Tax No.</dt><dd>{{ $d?->tax_no ?: '' }}@unless ($d?->tax_no)<span class="muted">{{ $d?->tax_pending ? 'Not yet registered' : 'Not collected' }}</span>@endunless</dd>
+                        <dt>Marital Status</dt><dd>{{ $d?->marital_status ?: '—' }}@if ($d?->marital_status === 'Married') · {{ $d->children }} {{ $d->children == 1 ? 'child' : 'children' }} · spouse {{ $d->spouse_works ? 'working' : 'not working' }}@endif</dd>
+                        <dt>Bank</dt><dd>{{ $d?->bank ?: '—' }}@if ($d?->bank_account) · {{ \App\Support\IdNumber::mask($d->bank_account) }}@endif</dd>
+                        <dt>Address</dt><dd>{{ $d?->address ?: '' }}@unless ($d?->address)<span class="muted">Not collected</span>@endunless</dd>
+                        <dt>Emergency Contact</dt><dd>@if ($d?->emergency_name){{ $d->emergency_name }} <span class="muted small">({{ $d->emergency_relation }}) · {{ $d->emergency_phone }}</span>@else<span class="muted">Not collected</span>@endif</dd>
+                        <dt>Education</dt><dd>{{ $d?->highest_qualification ?: '—' }}@if ($e->previousJobs->first()) <span class="muted small">· previously {{ $e->previousJobs->first()->employer }}</span>@endif</dd>
+                        <dt>Signed Form</dt><dd>@if ($d?->form_path)<span class="chip"><x-ic name="file" :size="13" />{{ $d->form_name }}</span>@elseif ($d?->form_name)<span class="badge b-green">{{ $d->form_name }}</span>@else<span class="muted">Not received</span>@endif</dd>
                     </dl>
                 @else
                     <p class="muted" style="display:flex;gap:8px;align-items:center;margin:0"><x-ic name="shield" :size="16" /> Salary, ID number and personal details are restricted to HR, the GM, the CEO and the person themselves.</p>
@@ -96,6 +110,28 @@
                 @endforelse
             </div>
         </div>
+    @elseif ($tab === 'lv')
+        <div class="card"><h3>Leave</h3><div class="tw"><table>
+            <thead><tr><th>Request</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+            <tbody>
+            @forelse ($leaves as $l)
+                <tr><td class="idc">{{ $l->code }}</td><td>{{ $l->type }}</td><td>{{ $l->from_on->format('j M y') }}@if ($l->to_on->ne($l->from_on)) – {{ $l->to_on->format('j M y') }}@endif</td><td>{{ rtrim(rtrim(number_format($l->days, 1), '0'), '.') }}</td><td><span class="badge {{ $l->badge() }}">{{ $l->status }}</span></td></tr>
+            @empty
+                <tr><td colspan="5" class="empty">No leave yet</td></tr>
+            @endforelse
+            </tbody>
+        </table></div></div>
+    @elseif ($tab === 'doc' && $canDocs)
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">Documents</h3><a class="btn sm pri" href="{{ route('documents.person', $e) }}"><x-ic name="upload" :size="14" />{{ $me->isHr() ? 'Open And Upload' : 'Open' }}</a></div><div class="tw"><table>
+            <thead><tr><th>Type</th><th>Title</th><th>Added</th><th>Expires</th><th></th></tr></thead>
+            <tbody>
+            @forelse ($docs as $d)
+                <tr><td><span class="badge b-blue">{{ $d->type }}</span></td><td><b>{{ $d->title }}</b><div class="muted small">{{ $d->file_name }}</div></td><td>{{ $d->created_at->format('j M y') }}</td><td>@if ($d->expires_on){{ $d->expires_on->format('j M y') }} @if ($d->expiry())<span class="badge {{ $d->expiry() === 'expired' ? 'b-red' : 'b-amber' }}">{{ $d->expiry() === 'expired' ? 'Expired' : 'Soon' }}</span>@endif @else — @endif</td><td><div class="acts"><a class="ibtn" href="{{ route('documents.file', $d) }}" data-tip="Download"><x-ic name="download" :size="15" /></a></div></td></tr>
+            @empty
+                <tr><td colspan="5" class="empty">No documents yet</td></tr>
+            @endforelse
+            </tbody>
+        </table></div></div>
     @elseif ($tab === 'app' && $canApp)
         @if (! $detail)
             <div class="card"><div class="empty"><x-ic name="file" :size="28" /><br>The employee information form has not been filled in yet.
