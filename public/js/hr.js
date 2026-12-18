@@ -130,3 +130,105 @@ document.addEventListener('click', function (e) {
   });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#palBtn')) openPalette(); });
 })();
+
+/* ---- drop-downs: every <select> gets the same menu (rounded list, check mark on the chosen one) ---- */
+(function () {
+  var chev = '<svg class="cs-c" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  var tick = '<svg class="cs-k" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  var pop = null, openFor = null, activeIx = -1;
+
+  function text(sel) { var o = sel.options[sel.selectedIndex]; return o ? o.text : ''; }
+  function btnOf(sel) { var n = sel.nextElementSibling; return n && n.classList.contains('cs-b') ? n : null; }
+
+  function paint(sel) {
+    var b = btnOf(sel); if (!b) return;
+    var t = b.querySelector('.cs-t'), v = text(sel);
+    if (t.textContent !== v) t.textContent = v;
+    b.disabled = sel.disabled;
+    b.classList.toggle('act', sel.classList.contains('act'));
+    b.classList.toggle('bad', sel.classList.contains('bad'));
+    b.classList.toggle('cs-ph', sel.value === '' && sel.options.length > 0 && sel.selectedIndex === 0 && /^(choose|select|all )/i.test(v));
+  }
+
+  function enhance(sel) {
+    if (sel.multiple || sel.size > 1 || sel.hasAttribute('data-native') || sel.closest('[data-native-selects]')) return;
+    if (btnOf(sel)) { paint(sel); return; }
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cs-b'; b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<span class="cs-t"></span>' + chev;
+    sel.classList.add('cs-native'); sel.tabIndex = -1;
+    sel.parentNode.insertBefore(b, sel.nextSibling);
+    paint(sel);
+  }
+
+  function close() {
+    if (pop) { pop.remove(); pop = null; }
+    if (openFor) { var b = btnOf(openFor); if (b) b.setAttribute('aria-expanded', 'false'); openFor = null; }
+  }
+
+  function choose(sel, i) {
+    var o = sel.options[i]; if (!o || o.disabled) return;
+    var changed = sel.selectedIndex !== i;
+    sel.selectedIndex = i; paint(sel); close();
+    if (changed) { sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    var b = btnOf(sel); if (b) b.focus();
+  }
+
+  function highlight(ix) {
+    var rows = pop.querySelectorAll('.cs-o'); if (!rows.length) return;
+    activeIx = Math.max(0, Math.min(rows.length - 1, ix));
+    rows.forEach(function (r, k) { r.classList.toggle('act', k === activeIx); });
+    rows[activeIx].scrollIntoView({ block: 'nearest' });
+  }
+
+  function open(sel) {
+    close();
+    var b = btnOf(sel); if (!b || b.disabled) return;
+    openFor = sel; b.setAttribute('aria-expanded', 'true');
+    pop = document.createElement('div'); pop.className = 'cs-p'; pop.setAttribute('role', 'listbox'); pop.tabIndex = -1;
+    var list = document.createElement('div'); list.className = 'cs-list';
+    Array.prototype.forEach.call(sel.options, function (o, i) {
+      var r = document.createElement('div'); r.className = 'cs-o' + (i === sel.selectedIndex ? ' on' : '') + (o.disabled ? ' off' : '');
+      r.setAttribute('role', 'option'); r.dataset.i = i;
+      r.innerHTML = '<span class="cs-x"></span>' + (i === sel.selectedIndex ? tick : '');
+      r.firstChild.textContent = o.text;
+      list.appendChild(r);
+    });
+    pop.appendChild(list); document.body.appendChild(pop);
+    var rc = b.getBoundingClientRect();
+    pop.style.minWidth = Math.max(rc.width, 160) + 'px';
+    var h = pop.offsetHeight, below = window.innerHeight - rc.bottom - 10;
+    pop.style.left = Math.max(8, Math.min(rc.left, window.innerWidth - pop.offsetWidth - 8)) + 'px';
+    pop.style.top = (below >= Math.min(h, 240) || rc.top < h ? rc.bottom + 4 : Math.max(8, rc.top - h - 4)) + 'px';
+    highlight(sel.selectedIndex); pop.focus();
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.cs-b');
+    if (b) { var sel = b.previousElementSibling; if (openFor === sel) close(); else open(sel); e.preventDefault(); return; }
+    var r = e.target.closest && e.target.closest('.cs-o');
+    if (r && pop && openFor) { choose(openFor, +r.dataset.i); return; }
+    if (pop && !e.target.closest('.cs-p')) close();
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (!pop) {
+      var b = e.target.closest && e.target.closest('.cs-b');
+      if (b && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(b.previousElementSibling); }
+      return;
+    }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var s = openFor; close(); var b2 = s && btnOf(s); if (b2) b2.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); highlight(activeIx + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(activeIx - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var rows = pop.querySelectorAll('.cs-o'); if (rows[activeIx]) choose(openFor, +rows[activeIx].dataset.i); }
+  }, true);
+
+  window.addEventListener('resize', close);
+  document.addEventListener('scroll', function (e) { if (pop && !(e.target.closest && e.target.closest('.cs-p'))) close(); }, true);
+
+  function all() { document.querySelectorAll('select').forEach(enhance); }
+  document.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') paint(e.target); }, true);
+  new MutationObserver(function () { all(); }).observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(function () { document.querySelectorAll('select.cs-native').forEach(paint); }, 500);   // a Livewire update can change a value without an event
+  if (document.readyState !== 'loading') all(); else document.addEventListener('DOMContentLoaded', all);
+})();

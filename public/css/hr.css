@@ -551,3 +551,17 @@ td{padding:6px 10px}th{padding:6px 10px}
 .appr-t{font-size:13px}.appr-t td:nth-child(3) .who b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}.appr-t td:nth-child(5){min-width:210px}
 /* table action buttons start at the same place on every row */
 td .acts{justify-content:flex-start}
+
+/* the shared drop-down menu */
+.cs-native{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important}
+.cs-b{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;height:34px;padding:0 10px 0 12px;border:1.5px solid #aebbd9;border-radius:10px;background:#fff;color:var(--text);font:inherit;font-size:13.5px;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(30,50,110,.06)}
+.cs-b:hover{border-color:var(--pri)}.cs-b[aria-expanded=true],.cs-b:focus-visible{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-l);outline:none}
+.cs-b .cs-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-b .cs-c{flex:none;color:#6b7a99;transition:transform .15s}.cs-b[aria-expanded=true] .cs-c{transform:rotate(180deg);color:var(--pri)}
+.cs-b.cs-ph .cs-t{color:#7a8aa8}.cs-b.act{border-color:var(--pri);color:var(--pri-d);background:var(--pri-l)}.cs-b.bad{border-color:#d64545;background:#fff7f7}.cs-b:disabled{opacity:.6;cursor:not-allowed}
+.tbf .cs-b,.tb .cs-b,.tools .cs-b{width:auto;min-width:130px;max-width:240px}
+.cs-p{position:fixed;z-index:100000;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(20,35,63,.24);padding:6px;outline:none;animation:csin .12s ease-out;max-width:340px}
+@keyframes csin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cs-list{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.cs-o{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:9px;cursor:pointer;font-size:13.5px}
+.cs-o .cs-x{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-o .cs-k{flex:none;color:var(--pri)}
+.cs-o.act{background:var(--pri-l)}.cs-o.on{color:var(--pri-d);font-weight:600}.cs-o.off{opacity:.45;cursor:not-allowed}
