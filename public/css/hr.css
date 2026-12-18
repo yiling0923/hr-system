@@ -522,3 +522,19 @@ td{padding:6px 10px}th{padding:6px 10px}
 .main [style*="margin-bottom:16px"]{margin-bottom:10px!important}.main [style*="margin-top:16px"]{margin-top:10px!important}
 .main [style*="margin-bottom:14px"]{margin-bottom:9px!important}.main [style*="margin-bottom:12px"]{margin-bottom:8px!important}
 .dbody{padding:12px 16px}
+
+/* spacing round 2: dashboard inbox, approval chips, drawer */
+.ibr .iba{width:auto!important;min-width:0!important;justify-content:flex-end!important}
+.ibr .ibe{width:auto!important}.ibr{gap:10px}
+.chp.on{background:var(--pri);border-color:var(--pri);color:#fff}.chp.on b{color:#fff;opacity:.9}.chp:not(.on):hover{border-color:var(--pri);color:var(--pri)}
+.chips{gap:6px}.chp{padding:4px 11px}
+.dbody{padding:10px 14px 8px}
+.dtabs{margin:0 -14px 8px;padding:0 14px}.dtabs a{padding:6px 10px}
+.dhd{gap:10px;margin:0 0 6px}.dhd h2{font-size:18px}.dhd .s{margin-top:0}.dhd .av.lg,.dhd .lg{width:42px;height:42px;font-size:16px}
+.dbdg{gap:4px;margin-bottom:8px}
+.dfg{gap:6px;margin-bottom:8px}.dfc{padding:6px 10px;border-radius:10px}.dfc .v{margin-top:1px}
+.dsens{padding:6px 10px;gap:10px}
+.dmini{margin:8px 0 5px}
+.dlst .it{padding:6px 0;gap:10px}.dlst .ico{width:26px;height:26px;border-radius:8px}
+.dtl div{padding-bottom:7px}
+.drawer .dh{padding:8px 14px}.dfoot{padding:8px 14px;gap:6px}.dfoot .row .btn{padding:7px 8px}

@@ -17,7 +17,7 @@
     @endif
 
     <div class="card"><div class="tw"><table>
-        <thead><tr><th style="width:34px"><input type="checkbox" @checked($allTicked) wire:click="toggleAll({{ json_encode($bulkKeys) }})" @disabled(! $bulkKeys)></th><th>ID</th><th>Name</th><th>Type</th><th>Details</th><th>Date</th><th>When</th><th>Needs</th><th style="width:44px"></th><th></th></tr></thead>
+        <thead><tr><th style="width:34px"><input type="checkbox" @checked($allTicked) wire:click="toggleAll({{ json_encode($bulkKeys) }})" @disabled(! $bulkKeys)></th><th>ID</th><th>Name</th><th>Type</th><th>Details</th><th>Date</th><th>When</th><th>Needs</th><th></th></tr></thead>
         <tbody>
         @forelse ($rows as $i)
             @php $w = $i['who']; $peek = $w ? "\$dispatch('peek', { code: '".$w->code."' })" : null; @endphp
@@ -30,8 +30,8 @@
                 <td style="white-space:nowrap" data-sort="{{ $i['due']?->format('Y-m-d') }}">{{ $i['due']?->format('j M y') ?? '—' }}</td>
                 <td>@if ($i['when'])<span class="badge {{ $i['when'][1] }}">{{ $i['when'][0] }}</span>@else<span class="muted">—</span>@endif</td>
                 <td><span class="badge {{ $i['need'][1] }}">{{ $i['need'][0] }}</span></td>
-                <td>@if ($w)<button type="button" class="ibtn" wire:click="{{ $peek }}" data-tip="View Details"><x-ic name="eye" :size="15" /></button>@else<a class="ibtn" href="{{ $i['url'] }}" data-tip="View Details"><x-ic name="eye" :size="15" /></a>@endif</td>
                 <td><div class="acts">
+                    @if ($w)<button type="button" class="ibtn" wire:click="{{ $peek }}" data-tip="View Details"><x-ic name="eye" :size="15" /></button>@else<a class="ibtn" href="{{ $i['url'] }}" data-tip="View Details"><x-ic name="eye" :size="15" /></a>@endif
                     @if ($i['bulk'])
                         <button type="button" class="ibtn ok" wire:click="approveOne('{{ $i['key'] }}')" data-tip="{{ $i['step'] === 'Verify' ? 'Verify MC' : ($i['step'] === 'Check' ? 'Check And Approve' : 'Approve') }}"><x-ic name="check" :size="15" /></button>
                         <button type="button" class="ibtn no" wire:click="askReject('{{ $i['key'] }}')" data-tip="{{ $i['kind'] === 'Medical Certificate' ? 'Not Acceptable' : 'Reject' }}"><x-ic name="x" :size="15" /></button>
@@ -54,7 +54,7 @@
                 </div></td>
             </tr>
         @empty
-            <tr><td colspan="10" class="empty"><x-ic name="check" :size="28" /><br>All caught up — nothing waiting for you.</td></tr>
+            <tr><td colspan="9" class="empty"><x-ic name="check" :size="28" /><br>All caught up — nothing waiting for you.</td></tr>
         @endforelse
         </tbody>
     </table></div></div>
