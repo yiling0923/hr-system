@@ -549,3 +549,5 @@ td{padding:6px 10px}th{padding:6px 10px}
 .acts.acts4{grid-template-columns:repeat(4,26px);gap:4px}.acts4 .ibtn{width:26px;height:26px;border-radius:8px}
 .appr-t td,.appr-t th{padding:6px 7px}.appr-t td:nth-child(5){min-width:230px}.appr-t td:nth-child(2){white-space:nowrap}
 .appr-t{font-size:13px}.appr-t td:nth-child(3) .who b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}.appr-t td:nth-child(5){min-width:210px}
+/* table action buttons start at the same place on every row */
+td .acts{justify-content:flex-start}

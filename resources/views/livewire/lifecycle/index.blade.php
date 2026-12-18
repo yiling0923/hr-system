@@ -40,7 +40,8 @@
                         <td style="white-space:nowrap" data-sort="{{ $e->period_end?->format('Y-m-d') }}">{{ $e->period_start?->format('j M y') }} → {{ $e->period_end?->format('j M y') }}</td>
                         <td data-sort="{{ $days }}"><span class="badge {{ $days !== null && $days < 0 ? 'b-red' : ($days !== null && $days <= 14 ? 'b-orange' : 'b-blue') }}">{{ $days === null ? '—' : ($days < 0 ? abs($days).' days overdue' : ($days === 0 ? 'Today' : 'In '.$days.' days')) }}</span></td>
                         <td>{{ $e->extensions_count }}</td>
-                        <td><div class="acts">
+                        <td><div class="acts acts4">
+                            <a class="ibtn" href="{{ route('people.show', $e) }}" data-tip="View Profile"><x-ic name="eye" :size="15" /></a>
                             @if ($decide)
                                 @if ($e->status === \App\Enums\EmploymentStatus::Intern)
                                     <button type="button" class="ibtn ok" wire:click="open('convert', {{ $e->id }})" data-tip="Convert To Probation"><x-ic name="trend" :size="15" /></button>
@@ -51,7 +52,6 @@
                                     <button type="button" class="ibtn no" wire:click="open('notpassed', {{ $e->id }})" data-tip="Not Passed"><x-ic name="x" :size="15" /></button>
                                 @endif
                             @endif
-                            <a class="ibtn" href="{{ route('people.show', $e) }}" data-tip="View Profile"><x-ic name="eye" :size="15" /></a>
                         </div></td>
                     </tr>
                 @empty
