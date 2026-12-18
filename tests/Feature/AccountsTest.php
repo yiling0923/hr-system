@@ -69,7 +69,7 @@ class AccountsTest extends TestCase
             $this->assertArrayHasKey('invite', $ex->errors());
         }
         $this->signInAs('Ellie');
-        Livewire::test(Show::class, ['employee' => Employee::where('name', 'Wilson Chia')->first()])->assertSee('Send Login Link');
+        Livewire::test(Show::class, ['employee' => Employee::where('name', 'Wilson Chia')->first()])->call('toggleMenu')->assertSee('Send Login Link');
     }
 
     public function test_forgot_password_gives_the_same_answer_for_everyone(): void

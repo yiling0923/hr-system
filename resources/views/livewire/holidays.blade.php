@@ -1,6 +1,6 @@
 <div>
     <div class="top">
-        <div><h1>Public Holidays</h1><p class="sub">Weekends and public holidays are not counted as leave.</p></div>
+        <div><h1>Public Holidays</h1><p class="sub">Maintained by HR, the GM and the CEO. Leave requests skip these dates.</p></div>
         @if ($canManage)<div><button type="button" class="btn pri" wire:click="create"><x-ic name="plus" :size="15" />Add Holiday</button></div>@endif
     </div>
 
@@ -11,24 +11,25 @@
     <div class="card">
         <div class="tw">
             <table>
-                <thead><tr><th>Date</th><th>Day</th><th>Holiday</th><th>When</th>@if ($canManage)<th></th>@endif</tr></thead>
+                <thead><tr><th>ID</th><th>Date</th><th>Day</th><th>Holiday</th><th>When</th>@if ($canManage)<th></th>@endif</tr></thead>
                 <tbody>
                 @forelse ($rows as $h)
                     @php $d = (int) today()->diffInDays($h->date, false); @endphp
                     <tr wire:key="h{{ $h->id }}">
+                        <td class="idc">HD-{{ str_pad((string) $h->id, 3, '0', STR_PAD_LEFT) }}</td>
                         <td style="white-space:nowrap" data-sort="{{ $h->date->format('Y-m-d') }}">{{ $h->date->format('j M y') }}</td>
-                        <td>{{ $h->date->format('l') }}@if ($h->date->isWeekend()) <span class="badge b-grey">Weekend</span>@endif</td>
+                        <td>{{ $h->date->format('D') }}</td>
                         <td><b>{{ $h->name }}</b></td>
-                        <td data-sort="{{ $d }}"><span class="badge {{ $d < 0 ? 'b-grey' : ($d <= 30 ? 'b-orange' : 'b-blue') }}">{{ $d < 0 ? 'Passed' : ($d === 0 ? 'Today' : 'In '.$d.' days') }}</span></td>
+                        <td data-sort="{{ $d }}"><span class="badge {{ $d < 0 ? 'b-red' : ($d <= 14 ? 'b-amber' : 'b-blue') }}">{{ $d < 0 ? 'Overdue '.(-$d).'d' : ($d === 0 ? 'Today' : 'In '.$d.' Days') }}</span></td>
                         @if ($canManage)
                             <td><div class="acts">
                                 <button type="button" class="ibtn" wire:click="edit({{ $h->id }})" data-tip="Edit"><x-ic name="edit" :size="15" /></button>
-                                <button type="button" class="ibtn no" wire:click="remove({{ $h->id }})" wire:confirm="Remove {{ $h->name }}?" data-tip="Remove"><x-ic name="trash" :size="15" /></button>
+                                <button type="button" class="ibtn no" wire:click="remove({{ $h->id }})" wire:confirm="Remove {{ $h->name }} from the public holidays? Leave requests will count that date again." data-tip="Remove"><x-ic name="trash" :size="15" /></button>
                             </div></td>
                         @endif
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="empty">No holidays for {{ $year }}</td></tr>
+                    <tr><td colspan="6" class="empty">No holidays for {{ $year }}</td></tr>
                 @endforelse
                 </tbody>
             </table>

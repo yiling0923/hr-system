@@ -38,6 +38,40 @@ class Claim extends Model
         return $this->belongsTo(Employee::class, 'paid_by');
     }
 
+    public function rejectedBy(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'rejected_by');
+    }
+
+    /** Status words shown on screen. */
+    public function label(): string
+    {
+        return ['Pending Manager' => 'Awaiting Approval', 'Pending HR Check' => 'Awaiting HR Check', 'Awaiting Payment' => 'Approved — To Pay'][$this->status] ?? $this->status;
+    }
+
+    /** The story of this claim, built from what each step recorded, newest first. */
+    public function history(): array
+    {
+        $ev = [[$this->created_at, $this->employee->name, 'Claim submitted']];
+        if ($this->manager_at) {
+            $ev[] = [$this->manager_at, $this->managerBy?->name ?? '—', 'Approved'];
+        }
+        if ($this->checked_at) {
+            $ev[] = [$this->checked_at, $this->checkedBy?->name ?? '—', 'HR check passed — RM'.$this->rm($this->approved_sen).' approved'.($this->check_note ? ' ('.$this->check_note.')' : '')];
+        }
+        if ($this->paid_at) {
+            $ev[] = [$this->paid_at, $this->paidBy?->name ?? '—', 'Paid · '.$this->payment_ref];
+        }
+        if ($this->rejected_at) {
+            $ev[] = [$this->rejected_at, $this->rejectedBy?->name ?? '—', 'Rejected — '.$this->reject_reason];
+        }
+        if ($this->status === 'Withdrawn') {
+            $ev[] = [$this->updated_at, $this->employee->name, 'Withdrawn by the employee'];
+        }
+
+        return array_reverse($ev);
+    }
+
     public function isDental(): bool
     {
         return $this->type === self::DENTAL;

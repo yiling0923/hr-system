@@ -12,6 +12,7 @@
                 <b>{{ count($selected) }} selected</b>
                 @if ($canBulk)
                     <button type="button" class="btn pri sm" wire:click="openBulk"><x-ic name="edit" :size="14" />Edit Fields</button>
+                    <button type="button" class="btn sm" wire:click="openExtend"><x-ic name="redo" :size="14" />Extend Probation</button>
                 @endif
                 <button type="button" class="btn sm" wire:click="exportCsv"><x-ic name="download" :size="14" />Export CSV</button>
                 <button type="button" class="btn sm" wire:click="clearSelection"><x-ic name="x" :size="14" />Clear</button>
@@ -65,7 +66,7 @@
                     <tr wire:key="p{{ $e->id }}" class="{{ in_array((string) $e->id, $selected, true) ? 'sel' : '' }}">
                         <td><input type="checkbox" value="{{ $e->id }}" wire:model.live="selected" aria-label="Select {{ $e->name }}"></td>
                         <td class="idc">{{ $e->code }}</td>
-                        <td><a class="who" href="{{ route('people.show', $e) }}"><x-avatar :employee="$e" /><b>{{ $e->name }}</b></a></td>
+                        <td><a class="who" href="{{ route('people.show', $e) }}"><x-avatar :employee="$e" /><b>{{ $e->name }}</b>@if (in_array($e->id, $dups, true) && $me->canSeeSensitive($e) && $e->id_number)<small class="duptag" title="Another person has the same name. Tell them apart by IC number.">IC …{{ substr(preg_replace('/[^A-Za-z0-9]/', '', $e->id_number), -4) }}</small>@endif</a></td>
                         <td class="idc">{{ $me->canSeeSensitive($e) ? ($e->id_number ?: '—') : \App\Support\IdNumber::mask($e->id_number) }}</td>
                         <td>{{ $e->department->name }}</td>
                         <td>{{ $e->team ?: '—' }}</td>
@@ -73,7 +74,7 @@
                         <td><span class="badge {{ $e->status->badge() }}">{{ $e->status->value }}</span></td>
                         <td>{{ $e->manager?->name ?? '—' }}</td>
                         <td style="white-space:nowrap" data-sort="{{ $e->joined_on?->format('Y-m-d') }}">{{ $e->joined_on?->format('j M y') ?? '—' }}</td>
-                        <td><div class="acts"><a class="ibtn" href="{{ route('people.show', $e) }}" data-tip="View Profile"><x-ic name="eye" :size="15" /></a></div></td>
+                        <td><div class="acts"><button type="button" class="ibtn" wire:click="$dispatch('peek', { code: '{{ $e->code }}' })" data-tip="View Profile"><x-ic name="eye" :size="15" /></button></div></td>
                     </tr>
                 @empty
                     <tr><td colspan="11" class="empty">No matches</td></tr>
@@ -82,6 +83,21 @@
             </table>
         </div>
     </div>
+
+    @if ($extOpen)
+        <div class="ov" wire:key="ext-modal">
+            <form class="mdl" wire:submit="applyExtend">
+                <div class="mh"><div class="mt"><h3>Extend Probation — {{ $extendRows->count() }} People</h3></div><button type="button" class="ibtn" wire:click="closeExtend"><x-ic name="x" /></button></div>
+                <div class="mb">
+                    <div class="names">@foreach ($extendRows->take(8) as $s)<span class="chip"><x-avatar :employee="$s" class="sm" />{{ $s->name }}</span>@endforeach @if ($extendRows->count() > 8)<span class="chip">+{{ $extendRows->count() - 8 }} more</span>@endif</div>
+                    @if (count($selected) > $extendRows->count())<p class="small muted">{{ count($selected) - $extendRows->count() }} selected {{ count($selected) - $extendRows->count() === 1 ? 'is' : 'are' }} not on probation and will be skipped.</p>@endif
+                    <div class="fld"><label>Extend By</label><select wire:model="extMonths"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></div>
+                    <div class="fld"><label>Reason (Required)</label><textarea wire:model="extReason" rows="2"></textarea>@error('extReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                </div>
+                <div class="mf"><button type="button" class="btn" wire:click="closeExtend">Cancel</button><button class="btn pri">Extend All</button></div>
+            </form>
+        </div>
+    @endif
 
     @if ($bulkOpen)
         <div class="ov" wire:key="bulk-modal">

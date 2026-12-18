@@ -12,7 +12,7 @@ class EmployeeExit extends Model
 
     protected $guarded = [];
 
-    public const TASKS = ['Resignation / end-of-contract notice received', 'Handover completed', 'Laptop & accounts returned', 'System access switched off', 'Final pay and leave balance prepared', 'Exit interview done'];
+    public const TASKS = ['Resignation / decision letter filed', 'Handover completed', 'Laptop & access card returned', 'Accounts disabled', 'Exit interview done', 'Final settlement paid'];
 
     public const REASONS = ['Resignation', 'Internship ended', 'Probation not passed', 'Termination', 'End of contract', 'Other'];
 

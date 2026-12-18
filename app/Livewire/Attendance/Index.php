@@ -37,6 +37,12 @@ class Index extends Component
     #[Url(except: '')]
     public string $status = '';
 
+    #[Url(as: 'tq', except: '')]
+    public string $teamSearch = '';
+
+    #[Url(as: 'td', except: '')]
+    public string $teamDept = '';
+
     public ?string $earlyFrom = null;
 
     // correction (HR)
@@ -49,6 +55,10 @@ class Index extends Component
     public string $cOut = '';
 
     public string $cReason = '';
+
+    public string $cStatus = 'Present';
+
+    public string $cDecision = 'open';
 
     // short-day decision (HR)
     public ?int $decideRecord = null;
@@ -139,7 +149,26 @@ class Index extends Component
         $this->cIn = $r?->check_in ?? '';
         $this->cOut = $r?->check_out ?? '';
         $this->cReason = '';
+        $this->cStatus = $r && ! $r->check_in ? 'Absent' : 'Present';
+        $this->cDecision = in_array($r?->decision, ['accepted', 'deducted'], true) ? $r->decision : 'open';
         $this->resetValidation();
+    }
+
+    public function thisMonth(): void
+    {
+        $this->month = today()->format('Y-m');
+    }
+
+    /** What the day would look like with the times in the correction form (to show the short-day decision). */
+    private function correctionShort(): int
+    {
+        if (! $this->correctFor || $this->cStatus === 'Absent' || ! preg_match('/^\d\d:\d\d$/', $this->cIn) || ! preg_match('/^\d\d:\d\d$/', $this->cOut)) {
+            return 0;
+        }
+        $e = Employee::find($this->correctFor);
+        $w = max(0, Attendance::minutes($this->cOut) - max(Attendance::minutes($this->cIn), Attendance::earliest()));
+
+        return max(0, Attendance::requiredMinutes($e, $this->correctDate) - $w);
     }
 
     public function saveCorrect(): void
@@ -147,7 +176,12 @@ class Index extends Component
         abort_unless($this->me()->isHr(), 403);
         $this->resetValidation();
         try {
-            Attendance::correct(Employee::findOrFail($this->correctFor), $this->correctDate, $this->cIn ?: null, $this->cOut ?: null, $this->cReason, $this->me());
+            $e = Employee::findOrFail($this->correctFor);
+            $absent = $this->cStatus === 'Absent';
+            $r = Attendance::correct($e, $this->correctDate, $absent ? null : ($this->cIn ?: null), $absent ? null : ($this->cOut ?: null), $this->cReason, $this->me());
+            if (! $absent && $this->cDecision !== 'open' && Attendance::short($e, $r) > 0) {
+                Attendance::decide($r->fresh(), $this->cDecision, $this->cReason, $this->me());
+            }
         } catch (ValidationException $e) {
             foreach ($e->errors() as $field => $msgs) {
                 $this->addError(['in' => 'cIn', 'out' => 'cOut', 'reason' => 'cReason'][$field] ?? 'cReason', $msgs[0]);
@@ -196,19 +230,48 @@ class Index extends Component
 
     // ---- CSV ----
 
+    private function teamPeople($people)
+    {
+        $q = mb_strtolower(trim($this->teamSearch));
+
+        return $people->filter(fn (Employee $e) => ($this->teamDept === '' || (string) $e->department_id === $this->teamDept)
+            && ($q === '' || str_contains(mb_strtolower($e->name.' '.$e->code.' '.$e->department->name), $q)))->values();
+    }
+
+    /** One person's month as a CSV. */
+    public function exportPerson(): StreamedResponse
+    {
+        $me = $this->me();
+        $p = $this->person !== '' ? Employee::where('code', $this->person)->first() : null;
+        $subject = $p && $me->canView($p) ? $p : $me;
+        $m = $this->monthDate();
+        $mr = Attendance::month($subject, $m);
+        Audit::record('Attendance Exported', $subject->name, $m->format('F Y'), $subject);
+
+        return response()->streamDownload(function () use ($mr) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Date', 'Day', 'Status', 'Check In', 'Check Out', 'Hours Worked', 'Short By', 'HR Decision']);
+            foreach ($mr['rows'] as $row) {
+                $r = $row['record'];
+                fputcsv($out, [$row['date']->format('Y-m-d'), $row['date']->format('D'), $row['status'], $r?->check_in, $r?->check_out, $row['worked'] !== null ? Attendance::hm($row['worked']) : '', $row['short'] > 0 ? Attendance::hm($row['short']) : '', $row['short'] > 0 ? $r->decision : '']);
+            }
+            fclose($out);
+        }, 'attendance-'.$subject->code.'-'.$m->format('Y-m').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
     public function exportCsv(): StreamedResponse
     {
         abort_unless($this->canTeam(), 403);
         $m = $this->monthDate();
-        $people = Employee::visibleTo($this->me())->active()->with('department')->orderBy('code')->get();
+        $people = $this->teamPeople(Employee::visibleTo($this->me())->active()->with('department')->orderBy('code')->get());
         Audit::record('Attendance Exported', 'Team', $people->count().' people, '.$m->format('F Y'));
 
         return response()->streamDownload(function () use ($people, $m) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Month', 'ID', 'Name', 'Department', 'Working Days', 'Present', 'Late', 'Absent', 'Leave Days', 'Short Days', 'Hours Worked', 'Deducted (Minutes)']);
+            fputcsv($out, ['Month', 'ID', 'Name', 'Department', 'Working Days', 'Present', 'Late', 'Absent', 'Leave Days', 'Short Days', 'Hours Worked', 'Rate', 'Deducted (Minutes)']);
             foreach ($people as $e) {
                 $t = Attendance::month($e, $m)['totals'];
-                fputcsv($out, [$m->format('Y-m'), $e->code, $e->name, $e->department->name, $t['working'], $t['present'], $t['late'], $t['absent'], $t['leave'], $t['short'], round($t['minutes'] / 60, 2), $t['deducted']]);
+                fputcsv($out, [$m->format('Y-m'), $e->code, $e->name, $e->department->name, $t['working'], $t['present'], $t['late'], $t['absent'], $t['leave'], $t['short'], round($t['minutes'] / 60, 2), $t['rate'] === null ? '' : $t['rate'].'%', $t['deducted']]);
             }
             fclose($out);
         }, 'attendance-'.$m->format('Y-m').'.csv', ['Content-Type' => 'text/csv']);
@@ -262,11 +325,24 @@ class Index extends Component
         }
         $summary = collect();
         if ($this->tab === 'team' && $this->canTeam()) {
-            $summary = $people->map(fn (Employee $e) => ['e' => $e, 't' => Attendance::month($e, $this->monthDate())['totals']]);
+            $summary = $this->teamPeople($people)->map(fn (Employee $e) => ['e' => $e, 't' => Attendance::month($e, $this->monthDate())['totals']]);
+        }
+        $cells = [];
+        if ($monthRows) {
+            $byDate = collect($monthRows['rows'])->keyBy(fn ($r) => $r['date']->format('Y-m-d'));
+            $mFirst = $this->monthDate();
+            $d = $mFirst->startOfWeek();
+            $lastDay = $mFirst->endOfMonth();
+            while ($d->lte($lastDay) || $d->dayOfWeekIso !== 1) {
+                $in = $d->month === $mFirst->month;
+                $cells[] = ['date' => $d, 'in' => $in, 'row' => $in ? $byDate->get($d->format('Y-m-d')) : null, 'holiday' => $in ? WorkCalendar::holidayName($d) : null];
+                $d = $d->addDay();
+            }
         }
 
         return view('livewire.attendance.index', [
-            'me' => $me, 'card' => $card, 'rows' => $rows, 'tiles' => $tiles, 'monthDate' => $this->monthDate(), 'subject' => $subject, 'monthRows' => $monthRows, 'summary' => $summary,
+            'me' => $me, 'card' => $card, 'rows' => $rows, 'tiles' => $tiles, 'monthDate' => $this->monthDate(), 'subject' => $subject, 'monthRows' => $monthRows, 'summary' => $summary, 'cells' => $cells, 'teamTotals' => $this->tab === 'team' ? collect($summary)->reduce(fn ($a, $r) => ['present' => $a['present'] + $r['t']['present'], 'late' => $a['late'] + $r['t']['late'], 'absent' => $a['absent'] + $r['t']['absent'], 'short' => $a['short'] + $r['t']['shortOpen'], 'leave' => $a['leave'] + $r['t']['leave']], ['present' => 0, 'late' => 0, 'absent' => 0, 'short' => 0, 'leave' => 0]) : null,
+            'correctShort' => $this->correctionShort(),
             'people' => $people, 'canTeam' => $this->canTeam(), 'isHr' => $me->isHr(), 'scoped' => $people->count() > 1,
             'departments' => $me->seesAll() ? Department::orderBy('name')->get() : collect(),
             'correctPerson' => $this->correctFor ? Employee::find($this->correctFor) : null,

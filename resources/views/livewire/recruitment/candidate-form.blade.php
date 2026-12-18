@@ -6,8 +6,9 @@
         <div class="card efc">
             <h3>Candidate</h3>
             <div class="muted small" style="margin:-4px 0 12px">Screening details only. The full employee information form is collected after the candidate is hired.</div>
+            @if ($similar->isNotEmpty())<div class="note" style="margin-bottom:12px"><x-ic name="alert" :size="14" /> <span>A similar name already exists: {{ $similar->implode('; ') }}. Check this is not a duplicate.</span></div>@endif
             <div class="fgrid fg3">
-                <div class="fld"><label>Full Name</label><input wire:model.blur="name" class="{{ $errors->has('name') ? 'bad' : '' }}">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Full Name</label><input wire:model.live.debounce.400ms="name" class="{{ $errors->has('name') ? 'bad' : '' }}">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>ID Type</label><select wire:model.live="id_type"><option value="ic">Malaysian IC</option><option value="passport">Passport</option></select></div>
                 <div class="fld"><label>Phone</label><input wire:model.blur="phone" placeholder="012-3456789" class="{{ $errors->has('phone') ? 'bad' : '' }}">@error('phone')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>IC / Passport Number</label><input wire:model.blur="id_number" placeholder="{{ $id_type === 'passport' ? 'e.g. A12345678' : 'e.g. 900101-14-5566' }}" class="{{ $errors->has('id_number') ? 'bad' : '' }}">@error('id_number')<div class="ferr">{{ $message }}</div>@enderror</div>

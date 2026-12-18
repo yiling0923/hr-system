@@ -75,14 +75,14 @@ class PeopleListTest extends TestCase
         $this->assertSame(['Syndy', 'Oswald'], array_values(array_intersect(['Syndy', 'Oswald'], $this->names(Livewire::test(Index::class)->set('status', 'Intern')))));
     }
 
-    public function test_exited_people_are_hidden_unless_asked_for(): void
+    public function test_exited_people_stay_in_the_list_and_can_be_filtered(): void
     {
         $this->signInAs('Ellie');
         $rex = $this->emp('Rex');
         $rex->update(['status' => 'Exited']);
 
-        $this->assertNotContains('Rex', $this->names(Livewire::test(Index::class)));
-        $this->assertContains('Rex', $this->names(Livewire::test(Index::class)->set('status', 'Exited')));
+        $this->assertContains('Rex', $this->names(Livewire::test(Index::class)));
+        $this->assertSame(['Rex'], $this->names(Livewire::test(Index::class)->set('status', 'Exited')));
     }
 
     public function test_csv_export_gives_hr_the_sensitive_columns_but_a_head_does_not(): void

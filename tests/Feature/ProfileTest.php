@@ -70,10 +70,10 @@ class ProfileTest extends TestCase
     public function test_only_hr_ceo_and_the_gm_get_an_edit_button(): void
     {
         $this->signInAs('Ellie');
-        $this->get('/people/LN-011')->assertSee('Edit Details');
+        Livewire::test(Show::class, ['employee' => Employee::where('code', 'LN-011')->first()])->call('toggleMenu')->assertSee('Edit Details');
 
         $this->signInAs('Gan Siong Yi');
-        $this->get('/people/LN-011')->assertSee('Edit Details', false); // limited edit for a Head
+        Livewire::test(Show::class, ['employee' => Employee::where('code', 'LN-011')->first()])->call('toggleMenu')->assertSee('Edit Details'); // limited edit for a Head
 
         $this->signInAs('Rex');
         $this->get('/people/LN-011')->assertDontSee('Edit Details');

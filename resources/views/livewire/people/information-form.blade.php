@@ -3,10 +3,27 @@
 @endphp
 <div>
     <div style="margin-bottom:14px"><a class="btn sm" href="{{ route('people.show', $e) }}"><x-ic name="back" :size="15" />Back</a></div>
-    <div class="top"><div><h1>Employee Information Form</h1><p class="sub">{{ $e->name }} · {{ $e->code }}. @if ($submissionId)They filled this in and signed it online. Check it, correct anything, then accept it.@else Enter the details from the signed paper form, attach the scan, then save.@endif</p></div></div>
+    <div class="top"><div><h1>Employee Information Form</h1><p class="sub">{{ $e->name }} · {{ $e->code }}. @if ($submissionId)They filled this in and signed it online. Check it, correct anything, then accept it.@else Enter the details from the signed paper form, attach the scan, then save. Every change is saved in the audit history.@endif</p></div>
+        <div style="display:flex;gap:8px">@if (\App\Models\DocumentTemplate::where('slug', 'employee-information-form')->exists())<a class="btn sm" href="{{ route('templates.download', 'employee-information-form') }}"><x-ic name="download" :size="14" />Blank Form</a>@endif</div></div>
 
     <form wire:submit="save" class="ef" novalidate>
 
+        <div style="margin-bottom:16px">
+        <div class="card efc">
+            <h3>Employment And Contact</h3>
+            <div class="muted small" style="margin:-4px 0 12px">Work e-mail (the company address, set up with the laptop and accounts), personal e-mail, phone, team, ID number and monthly salary.</div>
+            <div class="fgrid fg3">
+                <div class="fld"><label>Full Name</label><input wire:model.blur="name" class="{{ $err('name') }}">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Work E-mail</label><input wire:model.blur="work_email" type="email" placeholder="name@company" class="{{ $err('work_email') }}">@error('work_email')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Personal E-mail</label><input wire:model.blur="personal_email" type="email" class="{{ $err('personal_email') }}">@error('personal_email')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Phone</label><input wire:model.blur="phone" placeholder="012-3456789" class="{{ $err('phone') }}">@error('phone')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Team</label><input wire:model.blur="team" class="{{ $err('team') }}">@error('team')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>ID Type</label><select wire:model.live="id_type"><option value="ic">Malaysian IC</option><option value="passport">Passport</option></select></div>
+                <div class="fld"><label>{{ $id_type === 'passport' ? 'Passport Number' : 'IC Number' }}</label><input wire:model.blur="id_number" placeholder="{{ $id_type === 'passport' ? 'e.g. A12345678' : 'e.g. 900101-14-5566' }}" class="{{ $err('id_number') }}">@error('id_number')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Monthly Salary (RM)</label><input wire:model.blur="salary" inputmode="decimal" class="{{ $err('salary') }}">@error('salary')<div class="ferr">{{ $message }}</div>@enderror</div>
+            </div>
+        </div>
+        </div>
         @include('livewire.people._form-sections')
 
         @if ($submissionId)

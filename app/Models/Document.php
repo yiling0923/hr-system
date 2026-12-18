@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Document extends Model
 {
-    public const TYPES = ['Contract', 'Offer Letter', 'NDA', 'ID Copy', 'Certificate', 'Employee Information Form', 'Warning Letter', 'Other'];
+    public const TYPES = ['Contract', 'Offer Letter', 'NDA', 'ID Copy', 'Certificate', 'Employee Information Form', 'Warning Letter', 'Work Permit', 'Other'];
 
     protected $guarded = [];
 
@@ -26,7 +26,17 @@ class Document extends Model
         return $this->belongsTo(Employee::class, 'uploaded_by');
     }
 
-    /** null = no expiry; 'expired' or 'soon' (within 60 days). */
+    public function daysLeft(): ?int
+    {
+        return $this->expires_on ? (int) today()->diffInDays($this->expires_on, false) : null;
+    }
+
+    public function fileId(): string
+    {
+        return 'DOC-'.str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
+    }
+
+    /** null = no expiry or far away; 'expired' or 'soon' (within 30 days). */
     public function expiry(): ?string
     {
         if (! $this->expires_on) {
@@ -36,6 +46,6 @@ class Document extends Model
             return 'expired';
         }
 
-        return $this->expires_on->lte(today()->addDays(60)) ? 'soon' : null;
+        return $this->expires_on->lte(today()->addDays(30)) ? 'soon' : null;
     }
 }

@@ -258,7 +258,7 @@ class LeaveScreensTest extends TestCase
         $v = Livewire::test(Index::class)->set('tab', 'approve');
         $this->assertCount(2, $v->viewData('toApprove'));        // HR approves leave too, so these two are in the approve list with their MC to check
         Livewire::test(Index::class)->call('verifyMc', $a->id);
-        Livewire::test(Index::class)->call('rejectMc', $b->id);
+        Livewire::test(Index::class)->call('askMcNo', 'one:'.$b->id)->call('saveMcNo')->assertHasErrors('mcNote')->set('mcNote', 'Not a panel clinic')->call('saveMcNo')->assertHasNoErrors();
         $this->assertSame('Verified', $a->fresh()->mc_status);
         $this->assertSame('Unpaid', $b->fresh()->type);
 

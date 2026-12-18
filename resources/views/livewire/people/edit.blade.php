@@ -1,6 +1,10 @@
 <div>
     <div style="margin-bottom:14px"><a class="btn sm" href="{{ route('people.show', $e) }}"><x-ic name="back" :size="15" />Back</a></div>
-    <div class="top"><div><h1>Edit Details</h1><p class="sub">{{ $e->name }} · {{ $e->code }}</p></div></div>
+    <div class="top"><div><h1>Edit Details</h1><p class="sub">{{ $e->name }} · {{ $e->code }}</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            @if ($blankForm)<a class="btn sm" href="{{ route('templates.download', 'employee-information-form') }}"><x-ic name="download" :size="14" />Blank Form</a>@endif
+            @if ($canForm)<a class="btn sm pri" href="{{ route('people.information', $e) }}"><x-ic name="file" :size="14" />Employee Information Form</a>@endif
+        </div></div>
 
     <form wire:submit="save" class="ef" novalidate>
         <div class="card efc">

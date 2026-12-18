@@ -28,11 +28,13 @@ class OrgChartTest extends TestCase
         $this->signInAs('Rex');
         $html = $this->get('/org-chart')->getContent();
 
-        $this->assertStringContainsString('/people/LN-011"', $html);      // himself
-        $this->assertStringNotContainsString('/people/LN-001"', $html);   // the CEO
+        // a click opens the side drawer for everyone; the drawer itself decides how much it shows
+        $this->assertStringContainsString("code: 'LN-011'", $html);
+        $this->assertStringContainsString("code: 'LN-001'", $html);
+        $this->assertStringNotContainsString('/people/LN-001"', $html);
 
         $this->signInAs('Ellie');
-        $this->assertStringContainsString('/people/LN-001"', $this->get('/org-chart')->getContent());
+        $this->assertStringContainsString("code: 'LN-001'", $this->get('/org-chart')->getContent());
     }
 
     public function test_the_org_chart_does_not_show_salary_or_ic(): void

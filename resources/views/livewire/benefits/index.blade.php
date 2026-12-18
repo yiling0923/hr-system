@@ -1,16 +1,17 @@
 @php $rm = fn ($s) => number_format($s / 100, 2); @endphp
 <div>
     <div class="top">
-        <div><h1>Medical Benefits</h1><p class="sub">For confirmed employees, for yourself only. Panel clinics: the company pays the clinic directly. Dental and optical: you pay and claim.</p></div>
+        <div><h1>Benefits</h1><p class="sub">Panel clinics, dental &amp; optical, and medical certificates.</p></div>
         <div style="display:flex;gap:8px">
-            @if ($isHr)<button type="button" class="btn" wire:click="openLimits"><x-ic name="edit" :size="15" />Limits</button><button type="button" class="btn pri" wire:click="openVisit"><x-ic name="plus" :size="15" />Record Panel Visit</button>@endif
+            @if ($isHr)<button type="button" class="btn" wire:click="openLimits"><x-ic name="edit" :size="15" />Limits</button>@endif
         </div>
     </div>
 
     <div class="tabs">
         <a class="{{ $tab === 'my' ? 'on' : '' }}" wire:click="setTab('my')">{{ $subject->is($me) ? 'My Benefits' : $subject->name }}</a>
-        @if ($seesAll)<a class="{{ $tab === 'everyone' ? 'on' : '' }}" wire:click="setTab('everyone')">Everyone</a>@endif
         <a class="{{ $tab === 'policy' ? 'on' : '' }}" wire:click="setTab('policy')">Policy</a>
+        @if ($seesAll)<a class="{{ $tab === 'visits' ? 'on' : '' }}" wire:click="setTab('visits')">Panel Visits</a>@endif
+        @if ($seesAll)<a class="{{ $tab === 'everyone' ? 'on' : '' }}" wire:click="setTab('everyone')">Everyone</a>@endif
     </div>
 
     @if ($tab === 'my')
@@ -18,23 +19,30 @@
         @if (! $f['eligible'])
             <div class="note" style="margin-bottom:16px"><x-ic name="alert" :size="15" /> <span>{{ $subject->is($me) ? 'You are' : $subject->name.' is' }} not a confirmed employee yet, so the medical benefits do not apply.</span></div>
         @endif
-        <div class="grid g2" style="margin-bottom:16px">
+        @php
+            $pPct = $f['panelLimit'] ? min(100, round($f['panelUsed'] / $f['panelLimit'] * 100)) : 0;
+            $dPct = $f['dentalLimit'] ? min(100, round($f['dentalUsed'] / $f['dentalLimit'] * 100)) : 0;
+            $pFull = $f['panelLimit'] === $panelAll; $dFull = $f['dentalLimit'] === $dentalAll;
+        @endphp
+        <div class="grid g2" style="margin-bottom:var(--gap)">
             <div class="card">
-                <b>Panel Clinics</b> <span class="muted small">· company pays the clinic</span>
-                <div style="font-size:22px;font-weight:700;margin:6px 0">RM{{ $rm($f['panelLeft']) }} <span class="muted" style="font-size:13px;font-weight:500">left of RM{{ $rm($f['panelLimit']) }}</span></div>
-                <div class="bar2"><i style="width:{{ $f['panelLimit'] ? min(100, $f['panelUsed'] / $f['panelLimit'] * 100) : 0 }}%"></i></div>
-                <div class="small muted" style="margin-top:6px">Company paid RM{{ $rm($f['panelUsed']) }} this year. Show the HealthMetrics App at the clinic; without it there is no reimbursement.</div>
+                <h3 style="margin:0">Panel Clinics</h3><div class="muted small" style="margin:2px 0 12px">Basic consultation and medication, paid directly by the company. Show your HealthMetrics App.</div>
+                <div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:26px">RM {{ $rm($f['panelLeft']) }}</b><span class="muted">left of RM {{ $rm($f['panelLimit']) }}{{ $pFull ? '' : ' (prorated)' }}</span></div>
+                <div class="hbar" style="max-width:none"><i style="width:{{ $pPct }}%;{{ $pPct >= 100 ? 'background:var(--red)' : '' }}"></i></div>
+                <div class="small muted" style="margin-top:6px">RM {{ $rm($f['panelUsed']) }} used{{ $myExcess ? ' · RM '.$rm($myExcess).' borne by '.($subject->is($me) ? 'you' : 'the employee') : '' }}</div>
+                <div class="small" style="margin-top:10px"><b>Without the app</b> the clinic charges you and there is no reimbursement.</div>
             </div>
             <div class="card">
-                <b>Dental And Optical</b> <span class="muted small">· pay and claim</span>
-                <div style="font-size:22px;font-weight:700;margin:6px 0">RM{{ $rm($f['dentalLeft']) }} <span class="muted" style="font-size:13px;font-weight:500">left of RM{{ $rm($f['dentalLimit']) }}</span></div>
-                <div class="bar2"><i style="width:{{ $f['dentalLimit'] ? min(100, $f['dentalUsed'] / $f['dentalLimit'] * 100) : 0 }}%"></i></div>
-                <div class="small muted" style="margin-top:6px">RM{{ $rm($f['dentalUsed']) }} claimed or paid. Send the claim within {{ $window }} days of the receipt date. <a class="lnk" href="{{ route('claims') }}">New claim</a></div>
+                <h3 style="margin:0">Dental &amp; Optical</h3><div class="muted small" style="margin:2px 0 12px">Pay and claim. Submit the claim within {{ $window }} days of the receipt date and hand the original receipt to HR.</div>
+                <div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:26px">RM {{ $rm($f['dentalLeft']) }}</b><span class="muted">left of RM {{ $rm($f['dentalLimit']) }}{{ $dFull ? '' : ' (prorated)' }}</span></div>
+                <div class="hbar" style="max-width:none"><i style="width:{{ $dPct }}%;{{ $dPct >= 100 ? 'background:var(--red)' : '' }}"></i></div>
+                <div class="small muted" style="margin-top:6px">RM {{ $rm($f['dentalUsed']) }} used</div>
+                @if ($f['eligible'] && $subject->is($me))<div style="margin-top:10px"><a class="btn sm pri" href="{{ route('claims') }}"><x-ic name="receipt" :size="14" />Make A Dental &amp; Optical Claim</a></div>@endif
             </div>
         </div>
 
         <div class="card" style="margin-bottom:16px">
-            <h3 style="margin:0 0 10px">Panel Visits</h3>
+            <h3 style="margin:0 0 10px">{{ $subject->is($me) ? 'My' : 'Panel' }} Panel Clinic Visits · {{ $year }}</h3>
             <div class="tw"><table>
                 <thead><tr><th>Date</th><th>Clinic</th><th>For</th><th>Bill (RM)</th><th>Company Paid (RM)</th><th>You Pay (RM)</th><th></th></tr></thead>
                 <tbody>
@@ -58,14 +66,51 @@
         </div>
 
         <div class="card">
-            <h3 style="margin:0 0 10px">Dental And Optical Claims</h3>
+            <h3 style="margin:0 0 10px">{{ $subject->is($me) ? 'My' : '' }} Dental &amp; Optical Claims · {{ $year }}</h3>
             <div class="tw"><table>
-                <thead><tr><th>Claim</th><th>Receipt Date</th><th>Claimed (RM)</th><th>Approved (RM)</th><th>Status</th></tr></thead>
+                <thead><tr><th>Claim</th><th>Receipt Date</th><th>Claimed (RM)</th><th>Company Pays (RM)</th><th>Status</th></tr></thead>
                 <tbody>
                 @forelse ($claims as $c)
-                    <tr><td class="idc">{{ $c->code }}</td><td>{{ $c->receipt_on->format('j M y') }}</td><td>{{ $c->rm() }}</td><td>{{ $c->approved_sen !== null ? $c->rm($c->approved_sen) : '—' }}</td><td><span class="badge {{ $c->badge() }}">{{ $c->status }}</span></td></tr>
+                    <tr><td class="idc">{{ $c->code }}</td><td>{{ $c->receipt_on->format('j M y') }}</td><td>{{ $c->rm() }}</td><td>{{ $c->approved_sen !== null ? $c->rm($c->approved_sen) : '—' }}</td><td><span class="badge {{ $c->badge() }}">{{ $c->label() }}</span></td></tr>
                 @empty
                     <tr><td colspan="5" class="empty">No dental or optical claims</td></tr>
+                @endforelse
+                </tbody>
+            </table></div>
+        </div>
+
+        <div class="note blue" style="margin-top:var(--gap)"><x-ic name="shield" :size="14" /> <span>Medical certificates: only an MC from a <b>panel clinic</b> that bears your name is accepted. See the Policy tab.</span></div>
+
+    @elseif ($tab === 'visits' && $seesAll)
+        <div class="grid g4" style="margin-bottom:var(--gap)">
+            <x-tile><x-slot name="label">Visits This Year</x-slot> {{ $visitStats['n'] }}</x-tile>
+            <x-tile><x-slot name="label">Total Bills</x-slot> RM {{ $rm($visitStats['bills']) }}</x-tile>
+            <x-tile><x-slot name="label">Paid By The Company</x-slot> <span style="color:#16a34a">RM {{ $rm($visitStats['company']) }}</span></x-tile>
+            <x-tile><x-slot name="label">Borne By Employees</x-slot> <span style="color:#d97706">RM {{ $rm($visitStats['employee']) }}</span></x-tile>
+        </div>
+        <div class="card">
+            <div class="calbar" style="margin:0 0 8px"><div><h3 style="margin:0">Panel Clinic Visits · {{ $year }}</h3><div class="muted small">Recorded by HR from each clinic statement. The company pays the clinic directly.</div></div>@if ($isHr)<button type="button" class="btn pri" wire:click="openVisit"><x-ic name="plus" :size="15" />Record A Visit</button>@endif</div>
+            <div class="tb">
+                <div class="sbx"><x-ic name="search" :size="17" /><input wire:model.live.debounce.250ms="search" placeholder="Search by name, clinic or type…" autocomplete="off"></div>
+                <div class="tbf"><span class="cnt">{{ $allVisits->count() }} Visits</span></div>
+            </div>
+            <div class="tw"><table>
+                <thead><tr><th>ID</th><th>Employee</th><th>Date</th><th>Clinic</th><th>Type</th><th>Bill</th><th>Company Pays</th><th>Employee Pays</th><th></th></tr></thead>
+                <tbody>
+                @forelse ($allVisits as $v)
+                    <tr wire:key="av{{ $v->id }}" @if ($v->voided) style="opacity:.5" @endif>
+                        <td class="idc">PV-{{ str_pad((string) $v->id, 3, '0', STR_PAD_LEFT) }}</td>
+                        <td><span class="who"><x-avatar :employee="$v->employee" /><b>{{ $v->employee->name }}</b></span></td>
+                        <td style="white-space:nowrap" data-sort="{{ $v->visit_on->format('Y-m-d') }}">{{ $v->visit_on->format('j M y') }}</td>
+                        <td>{{ $v->clinic }}</td>
+                        <td>{{ $v->kind }}@if ($v->letter_path) <a class="chip" href="{{ route('panel.letter', $v) }}" title="Panel letter"><x-ic name="file" :size="12" />Letter</a>@endif @if ($v->voided) <span class="badge b-grey">Voided</span>@endif</td>
+                        <td>{{ $rm($v->bill_sen) }}</td>
+                        <td><b>{{ $v->voided ? '—' : $rm($v->company_pays_sen) }}</b></td>
+                        <td>{!! $v->voided ? '—' : ($v->employee_pays_sen ? '<span style="color:#b45309;font-weight:600">'.$rm($v->employee_pays_sen).'</span>' : '<span class="muted">0.00</span>') !!}</td>
+                        <td><div class="acts">@if ($isHr && ! $v->voided)<button type="button" class="ibtn no" wire:click="openVoid({{ $v->id }})" data-tip="Void This Record"><x-ic name="x" :size="15" /></button>@endif</div></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="9" class="empty">No visits recorded</td></tr>
                 @endforelse
                 </tbody>
             </table></div>
@@ -93,14 +138,30 @@
         </table></div></div>
 
     @else
-        <div class="card" style="max-width:820px"><ul class="plain" style="line-height:1.75;margin:0;padding-left:18px">
-            <li><b>Panel clinics:</b> confirmed employees, for yourself only. Up to RM{{ $rm($panelAll) }} a year for basic consultation and basic medication at HealthMetrics panel clinics. The company pays the clinic directly. Without the HealthMetrics App there is no reimbursement. Any excess is yours.</li>
-            <li><b>Not covered (you pay):</b> pregnancy-related, annual check-up, special prescriptions, vitamins, supplements, vaccinations and tests without the panel's official letter. HR records them as Not Covered.</li>
-            <li><b>Dental and optical:</b> confirmed employees, for yourself only, up to RM{{ $rm($dentalAll) }} a year. Pay first, then send a claim with the receipt within {{ $window }} days of the receipt date. The company pays up to the balance. The original receipt must reach HR.</li>
-            <li><b>Joined after 1 January:</b> both yearly limits are prorated by your joining date.</li>
-            <li><b>Medical certificates:</b> sick leave needs an MC from a panel clinic that bears your name. HR marks it Verified or Not Acceptable; a non-panel MC turns the sick leave into unpaid leave.</li>
-            <li><b>Abuse:</b> tampering with, producing or buying a fake MC, or abusing the benefits, leads to a final warning or termination, and a police report may be recommended. The company may verify MCs and bills with the clinics.</li>
-        </ul></div>
+        <div class="grid g2" style="align-items:start">
+            <div class="card"><h3>Panel Clinics</h3><ol class="pol">
+                <li><b>Confirmed employees only</b>, for self only.</li>
+                <li>Maximum <b>RM{{ number_format($panelAll / 100) }} per year</b> for medical expenses at all HealthMetrics panel clinics. Any excess amount is borne by the employee.</li>
+                <li>The company pays <b>directly</b> for basic consultation and basic medication at panel clinics only.</li>
+                <li>Just show your <b>HealthMetrics App</b> at the panel clinic for treatment. With the app, the clinic does not charge you.</li>
+                <li>Without the app, the clinic charges you and there is <b>no reimbursement</b> from the company.</li></ol></div>
+            <div class="card"><h3>Dental &amp; Optical</h3><ol class="pol">
+                <li><b>All confirmed employees</b>, for self only.</li>
+                <li><b>RM{{ number_format($dentalAll / 100) }} per year</b> subsidy for any dental treatment or optical.</li>
+                <li><b>Pay and claim</b> basis. Any excess over RM{{ number_format($dentalAll / 100) }} is borne by the employee.</li>
+                <li>Submit the <b>original receipt</b> to the Human Resources Department for acknowledgement.</li>
+                <li>Submit the claim within <b>{{ $window }} days</b> after the date on the original receipt.</li></ol></div>
+        </div>
+        <div class="card" style="margin-top:var(--gap)"><h3>Special Attention</h3><ol class="pol">
+            <li>For employees who do not join for the full year as at 1 January, the annual limit is <b>prorated</b> by joining date.</li>
+            <li>The company does <b>not</b> cover any pregnancy-related check-up or medication.</li>
+            <li>The company does <b>not</b> cover any annual medical check-up.</li>
+            <li>Special prescriptions, vitamins, supplements, vaccinations and tests are <b>not eligible</b>.</li>
+            <li>Any further check-up or test needs an <b>official letter from the panel</b> for the Human Resources Manager's approval. Otherwise the employee covers the cost.</li>
+            <li>A medical certificate (MC) from a <b>panel</b> clinic is <b>acceptable</b> and must bear the employee's name.</li>
+            <li>An MC from a <b>non-panel</b> clinic is <b>not acceptable</b>.</li>
+            <li>The company reserves the right to verify the MC and the medical bill with the panel clinics.</li>
+            <li>Final warning or termination, and a recommendation to file a police report, if an employee abuses the medical benefits or the MC (tampering with an MC, producing a fake MC, buying a fake MC, and so on).</li></ol></div>
     @endif
 
     @if ($visitOpen)

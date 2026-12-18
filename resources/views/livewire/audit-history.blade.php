@@ -20,7 +20,7 @@
                     </select>
                 @endif
                 @if ($filtered)<button type="button" class="btn sm" wire:click="clearFilters"><x-ic name="x" :size="14" />Clear Filters</button>@endif
-                <span class="cnt">{{ $logs->count() }} {{ $logs->count() === 1 ? 'Entry' : 'Entries' }}</span>
+                <span class="cnt">{{ $total }} {{ $total === 1 ? 'Entry' : 'Entries' }}</span>
             </div>
         </div>
         <div class="tw">
@@ -32,15 +32,16 @@
                         <td class="idc">AU-{{ str_pad($l->id, 4, '0', STR_PAD_LEFT) }}</td>
                         <td style="white-space:nowrap">{{ $l->created_at->format('j M y · H:i') }}</td>
                         <td>{{ $l->actor_name }}<br><span class="muted small">{{ $l->actor_role }}</span></td>
-                        <td><span class="badge b-blue">{{ $l->action }}</span></td>
+                        <td><span class="badge {{ preg_match('/reject|fail|exit|cancel|remove|not passed/i', $l->action) ? 'b-red' : (preg_match('/approve|hire|confirm|promot|convert/i', $l->action) ? 'b-green' : 'b-blue') }}">{{ $l->action }}</span></td>
                         <td>{{ $l->target ?? '—' }}</td>
-                        <td>{{ $l->detail ?? '—' }}</td>
+                        <td class="small">{{ $redact($l) ?? '—' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="empty">No entries</td></tr>
                 @endforelse
                 </tbody>
             </table>
+            @if ($total > $logs->count())<div class="small muted" style="padding:8px">Showing the newest {{ $logs->count() }} of {{ $total }}. Use search or the filters to narrow.</div>@endif
         </div>
     </div>
 </div>

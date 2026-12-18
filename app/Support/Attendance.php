@@ -261,7 +261,7 @@ class Attendance
         $last = $month->endOfMonth()->min(today()->toImmutable());
         $records = AttendanceRecord::where('employee_id', $e->id)->whereBetween('work_date', [$first->format('Y-m-d'), $month->endOfMonth()->format('Y-m-d')])->get()->keyBy(fn ($r) => $r->work_date->format('Y-m-d'));
         $rows = [];
-        $t = ['working' => 0, 'present' => 0, 'late' => 0, 'absent' => 0, 'leave' => 0, 'short' => 0, 'minutes' => 0, 'deducted' => 0];
+        $t = ['working' => 0, 'present' => 0, 'late' => 0, 'absent' => 0, 'leave' => 0, 'short' => 0, 'shortOpen' => 0, 'minutes' => 0, 'deducted' => 0, 'required' => 0, 'rate' => null];
         for ($d = $first; $d->lte($last); $d = $d->addDay()) {
             $r = $records->get($d->format('Y-m-d'));
             $status = self::status($e, $d, $r);
@@ -278,8 +278,14 @@ class Attendance
                 $t['present']++;
                 $t['late'] += $r->late ? 1 : 0;
                 $t['minutes'] += $worked ?? 0;
+                if ($worked !== null) {
+                    $t['required'] += self::requiredMinutes($e, $d);
+                }
                 if ($short > 0) {
                     $t['short']++;
+                    if ($r->decision !== 'accepted') {
+                        $t['shortOpen']++;
+                    }
                 }
                 if ($r->decision === 'deducted') {
                     $t['deducted'] += (int) $r->deduct_minutes;
@@ -291,6 +297,9 @@ class Attendance
                 $t['leave'] += $status === 'On leave' ? 1 : 0.5;
             }
         }
+
+        $base = $t['working'] - $t['leave'];
+        $t['rate'] = $base > 0 ? (int) round(min($t['present'], $base) / $base * 100) : null;
 
         return ['rows' => $rows, 'totals' => $t];
     }

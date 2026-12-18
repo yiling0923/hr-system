@@ -22,14 +22,25 @@ class Nav
                 ['route' => 'approvals', 'label' => 'Approvals', 'icon' => 'inbox'],
                 ['route' => 'org', 'label' => 'Org Chart', 'icon' => 'org'],
             ]],
-            ['group' => 'People', 'items' => array_values(array_filter([$people, ['route' => 'documents', 'label' => 'Documents', 'icon' => 'file'], $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null]))],
+            ['group' => 'People', 'items' => array_values(array_filter([$people, $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null, ['route' => 'documents', 'label' => 'Documents', 'icon' => 'file']]))],
             $time,
-            ['group' => 'Pay', 'items' => [['route' => 'claims', 'label' => 'Claims', 'icon' => 'receipt'], ['route' => 'benefits', 'label' => 'Medical Benefits', 'icon' => 'heart'], ['route' => 'payslips', 'label' => 'My Payslips', 'icon' => 'wallet'], ...($me->seesAll() ? [['route' => 'payroll', 'label' => 'Payroll', 'icon' => 'wallet']] : [])]],
             ...($me->canRecruit() ? [['group' => 'Hiring', 'items' => [['route' => 'recruitment', 'label' => 'Recruitment', 'icon' => 'briefcase']]]] : []),
+            ['group' => 'Pay', 'items' => [['route' => 'claims', 'label' => 'Claims', 'icon' => 'receipt'], ['route' => 'benefits', 'label' => 'Benefits', 'icon' => 'heart'], ['route' => 'payslips', 'label' => 'My Payslips', 'icon' => 'wallet'], ...($me->seesAll() ? [['route' => 'payroll', 'label' => 'Payroll', 'icon' => 'wallet']] : [])]],
             ['group' => 'Admin', 'items' => [
                 ['route' => 'audit', 'label' => 'Audit History', 'icon' => 'shield'],
             ]],
         ];
+    }
+
+    /** Counts shown beside sidebar items: what waits in Approvals, and candidates needing a first step in Recruitment. */
+    public static function badges(Employee $me): array
+    {
+        $b = ['approvals' => Approvals::count($me)];
+        if ($me->canRecruit()) {
+            $b['recruitment'] = \App\Models\Candidate::whereIn('stage', ['Applied', 'Hire decision'])->get()->filter(fn ($c) => $me->canManageCandidate($c))->count();
+        }
+
+        return $b;
     }
 
     public static function active(array $item): bool

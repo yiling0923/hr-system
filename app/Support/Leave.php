@@ -162,7 +162,10 @@ class Leave
             self::fail('from', "This is {$days} day".($days == 1 ? '' : 's')." but you only have {$left} {$type} day".($left == 1 ? '' : 's').' left this year.');
         }
         if ($type === 'Sick' && ! $mc) {
-            self::fail('mc', 'Upload the medical certificate (MC).');
+            self::fail('mc', 'Attach your MC. Only an MC from a panel clinic that bears your name is accepted.');
+        }
+        if ($type === 'Sick' && (empty($d['mc_panel']) || empty($d['mc_bears_name']))) {
+            self::fail('mc', 'Tick to confirm the MC is from a panel clinic and bears your name.');
         }
 
         return DB::transaction(function () use ($e, $type, $from, $to, $half, $reason, $days, $d, $mc) {
@@ -229,11 +232,13 @@ class Leave
     }
 
     /** An MC that is not from a panel clinic, or does not bear the name, is not acceptable: the sick leave becomes unpaid. */
-    public static function rejectMc(LeaveRequest $r, Employee $hr): void
+    public static function rejectMc(LeaveRequest $r, Employee $hr, ?string $reason = null): void
     {
         self::mcCheckable($r);
-        $r->update(['mc_status' => 'Not acceptable', 'mc_checked_by' => $hr->id, 'mc_checked_at' => now(), 'type' => 'Unpaid', 'converted_from' => 'Sick']);
-        Audit::record('MC Not Acceptable', $r->code, $r->employee->name.': the sick leave is now unpaid leave', $r->employee, null, null, $hr);
+        $reason = trim((string) $reason);
+        $r->update(['mc_status' => 'Not acceptable', 'mc_checked_by' => $hr->id, 'mc_checked_at' => now(), 'type' => 'Unpaid', 'converted_from' => 'Sick']
+            + ($reason !== '' ? ['decision_note' => mb_substr('Sick leave converted to unpaid: MC not acceptable ('.$reason.')', 0, 250)] : []));
+        Audit::record('MC Not Acceptable', $r->code, $r->employee->name.': the sick leave is now unpaid leave'.($reason !== '' ? '. Reason: '.$reason : ''), $r->employee, null, null, $hr);
     }
 
     private static function mcCheckable(LeaveRequest $r): void
@@ -245,13 +250,13 @@ class Leave
 
     // ---- birthday gift (RM 100, outside payroll) ----
 
-    public static function giveGift(Employee $target, Employee $hr, ?string $note = null, ?int $year = null): BirthdayGift
+    public static function giveGift(Employee $target, Employee $hr, ?string $note = null, ?int $year = null, ?string $on = null): BirthdayGift
     {
         $year ??= (int) today()->format('Y');
         if (BirthdayGift::where('employee_id', $target->id)->where('year', $year)->exists()) {
             self::fail('gift', 'This gift is already marked as given.');
         }
-        $g = BirthdayGift::create(['employee_id' => $target->id, 'year' => $year, 'given_on' => today(), 'given_by' => $hr->id, 'note' => $note ? mb_substr($note, 0, 120) : null]);
+        $g = BirthdayGift::create(['employee_id' => $target->id, 'year' => $year, 'given_on' => $on ?: today(), 'given_by' => $hr->id, 'note' => $note ? mb_substr($note, 0, 120) : null]);
         Audit::record('Birthday Gift Given', $target->name, 'RM 100 for '.$year.($note ? ". {$note}" : ''), $target, null, null, $hr);
 
         return $g;

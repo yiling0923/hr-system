@@ -90,9 +90,6 @@ class Index extends Component
         $me = $this->me();
         $q = Employee::visibleTo($me)->with(['department', 'manager'])->orderBy('code');
 
-        if ($this->status === '') {
-            $q->where('status', '!=', EmploymentStatus::Exited->value);
-        }
         $q->when($this->department, fn ($q) => $q->where('department_id', $this->department))
             ->when($this->level, fn ($q) => $q->where('level', $this->level))
             ->when($this->status, fn ($q) => $q->where('status', $this->status))
@@ -101,12 +98,14 @@ class Index extends Component
 
         if (trim($this->search) !== '') {
             $term = trim($this->search);
-            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
-            $q->where(function ($w) use ($like, $term, $me) {
-                $w->where('name', 'like', $like)->orWhere('code', 'like', $like)->orWhere('work_email', 'like', $like)
-                    ->orWhere('team', 'like', $like)->orWhereHas('department', fn ($d) => $d->where('name', 'like', $like));
+            // spaces and hyphens are ignored, so "ln001" finds LN-001
+            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], str_replace([' ', '-'], '', mb_strtolower($term))).'%';
+            $n = fn ($c) => "lower(replace(replace(coalesce($c,''), ' ', ''), '-', ''))";
+            $q->where(function ($w) use ($like, $term, $me, $n) {
+                $w->whereRaw($n('name').' like ?', [$like])->orWhereRaw($n('code').' like ?', [$like])->orWhereRaw($n('work_email').' like ?', [$like])
+                    ->orWhereRaw($n('team').' like ?', [$like])->orWhereHas('department', fn ($d) => $d->whereRaw($n('name').' like ?', [$like]));
                 if ($me->seesAll()) {
-                    $w->orWhere('personal_email', 'like', $like);
+                    $w->orWhereRaw($n('personal_email').' like ?', [$like]);
                     // IC and passport numbers are encrypted, so they are found by their exact number
                     $w->orWhere('id_number_hash', hash_hmac('sha256', Employee::normaliseId($term), config('app.key')));
                 }
@@ -164,6 +163,61 @@ class Index extends Component
 
         // only rows this person can see AND that are currently shown
         return $this->query()->whereIn('id', $this->selected)->get();
+    }
+
+    // ---- bulk extend probation (HR, GM, CEO, and a Head for their own department) ----
+
+    public bool $extOpen = false;
+
+    public string $extMonths = '1';
+
+    public string $extReason = '';
+
+    private function extendable()
+    {
+        $me = $this->me();
+
+        return ($this->selectedRows() ?? collect())->filter(fn ($e) => in_array($e->status, [EmploymentStatus::Probation, EmploymentStatus::PromotionProbation], true) && $me->canDecideLifecycle($e));
+    }
+
+    public function openExtend(): void
+    {
+        if (! $this->selected) {
+            return;
+        }
+        if ($this->extendable()->isEmpty()) {
+            $this->dispatch('toast', message: 'Select people on probation first', error: true);
+
+            return;
+        }
+        $this->reset('extMonths', 'extReason');
+        $this->resetValidation();
+        $this->extOpen = true;
+    }
+
+    public function closeExtend(): void
+    {
+        $this->extOpen = false;
+    }
+
+    public function applyExtend(): void
+    {
+        $this->validate(['extMonths' => ['required', 'in:1,2,3'], 'extReason' => ['required', 'string', 'min:3', 'max:200']], [], ['extMonths' => 'length', 'extReason' => 'reason']);
+        $me = $this->me();
+        $all = $this->selectedRows() ?? collect();
+        $ok = $this->extendable();
+        $done = 0;
+        foreach ($ok as $e) {
+            try {
+                \App\Support\Lifecycle::extend($e, (int) $this->extMonths, trim($this->extReason), $me);
+                $done++;
+            } catch (\Illuminate\Validation\ValidationException) {
+            }
+        }
+        $skipped = $all->count() - $done;
+        $this->extOpen = false;
+        $this->selected = [];
+        $this->dispatch('toast', message: "Extended {$done}".($skipped ? " · skipped {$skipped} (not eligible)" : ''), error: ! $done);
     }
 
     // ---- bulk edit (CEO, GM and HR) ----
@@ -310,7 +364,7 @@ class Index extends Component
         return view('livewire.people.index', [
             'me' => $me,
             'rows' => $rows,
-            'total' => (clone $visible)->where('status', '!=', EmploymentStatus::Exited->value)->count(),
+            'total' => (clone $visible)->count(),
             'departments' => $me->seesAll() ? Department::orderBy('name')->get() : collect(),
             'levels' => Level::cases(),
             'statuses' => EmploymentStatus::cases(),
@@ -320,6 +374,8 @@ class Index extends Component
             'selectedRows' => $this->bulkOpen ? ($this->selectedRows() ?? collect()) : collect(),
             'filtered' => $this->search !== '' || $this->department !== '' || $this->level !== '' || $this->status !== '' || $this->team !== '' || $this->manager !== '',
             'canBulk' => $me->seesAll(),
+            'extendRows' => $this->extOpen ? $this->extendable() : collect(),
+            'dups' => Employee::query()->get(['id', 'name'])->groupBy(fn ($e) => str_replace([' ', '-'], '', mb_strtolower($e->name)))->filter(fn ($g) => $g->count() > 1)->flatten()->pluck('id')->all(),
         ]);
     }
 }

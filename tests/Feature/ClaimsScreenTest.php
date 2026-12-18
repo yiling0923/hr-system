@@ -74,7 +74,7 @@ class ClaimsScreenTest extends TestCase
     public function test_benefits_pages(): void
     {
         $this->signInAs('Rex');
-        $this->get('/benefits')->assertOk()->assertSee('Medical Benefits');
+        $this->get('/benefits')->assertOk()->assertSee('Benefits');
         Livewire::test(BenefitsIndex::class)->call('openVisit')->assertForbidden();
         $this->signInAs('Ellie');
         $rex = Employee::where('name', 'Rex')->first();

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\People;
 
+use App\Livewire\Concerns\EditsEmployeeDetails;
 use App\Livewire\Concerns\InformationFormFields;
 use App\Models\Employee;
 use App\Models\EmployeeDetail;
@@ -26,6 +27,7 @@ use Livewire\WithFileUploads;
  */
 class InformationForm extends Component
 {
+    use EditsEmployeeDetails;
     use InformationFormFields;
     use WithFileUploads;
 
@@ -47,8 +49,7 @@ class InformationForm extends Component
         $this->employee = $employee;
         $d = $employee->details;
 
-        $this->nationality = $employee->nationality;
-        $this->date_of_birth = $employee->date_of_birth?->format('Y-m-d') ?? '';
+        $this->loadContact($employee, true);
         $this->available_on = $d?->available_on?->format('Y-m-d') ?? $employee->joined_on?->format('Y-m-d') ?? '';
         if ($d) {
             foreach (['address', 'marital_status', 'employment_desired', 'work_status', 'permit_no', 'highest_qualification', 'service_branch', 'service_rank', 'service_from', 'service_to', 'service_discharge', 'service_explanation', 'emergency_name', 'emergency_relation', 'emergency_phone', 'bank', 'conviction_explanation'] as $f) {
@@ -103,9 +104,12 @@ class InformationForm extends Component
         $sub = $this->submissionId ? \App\Models\FormSubmission::where('status', 'Submitted')->find($this->submissionId) : null;
         $hasForm = (bool) $e->details?->form_path || (bool) $sub;
 
+        $this->tidyContact();
         $this->tidyForm();
-        $rules = $this->formRules() + ['form' => [$hasForm ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']];
-        $this->validate($rules, ['form.required' => 'Please attach the scan of the signed form.', 'form.mimes' => 'The scan must be a PDF, JPG or PNG file.', 'form.max' => 'The scan must be 10 MB or smaller.'] + $this->formMessages(), $this->formAttributes());
+        $rules = $this->formRules() + $this->contactRules(true) + ['form' => [$hasForm ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']];
+        $this->validate($rules, ['form.required' => 'Please attach the scan of the signed form.', 'form.mimes' => 'The scan must be a PDF, JPG or PNG file.', 'form.max' => 'The scan must be 10 MB or smaller.'] + $this->contactMessages() + $this->formMessages(), $this->formAttributes());
+
+        $this->applyContact($e, $me, true);
 
         DB::transaction(function () use ($e, $me, $hasForm, $sub) {
             $path = $e->details?->form_path;

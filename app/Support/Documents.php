@@ -46,8 +46,9 @@ class Documents
             self::fail('type', 'Choose the type of document.');
         }
         $title = trim((string) ($in['title'] ?? ''));
-        if ($title === '' || mb_strlen($title) > 120) {
-            self::fail('title', 'Give the document a title (up to 120 characters).');
+        $title = $title === '' ? (string) $in['type'] : $title;
+        if (mb_strlen($title) > 120) {
+            self::fail('title', 'Keep the title to 120 characters.');
         }
         $exp = trim((string) ($in['expires_on'] ?? ''));
         if ($exp !== '' && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $exp)) {
@@ -81,6 +82,9 @@ class Documents
                 self::fail('name', 'Give the template a name (up to 80 characters).');
             }
             $template = DocumentTemplate::create(['slug' => \Illuminate\Support\Str::slug($name).'-'.substr(bin2hex(random_bytes(2)), 0, 4), 'name' => $name, 'description' => trim((string) $description) ?: null]);
+        }
+        elseif (trim((string) $description) !== '' && trim((string) $description) !== $template->description) {
+            $template->update(['description' => trim((string) $description)]);
         }
         $version = (int) $template->versions()->max('version') + 1;
         $isUpload = $file instanceof UploadedFile;

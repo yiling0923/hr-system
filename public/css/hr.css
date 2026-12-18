@@ -468,3 +468,35 @@ a.kt{cursor:pointer;transition:border-color .15s,box-shadow .15s}a.kt:hover{bord
 .kt-v.kt-long{font-size:15px;line-height:1.3;letter-spacing:0}
 .kt-s{font-size:11px;color:var(--muted);padding-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kt-s:empty{display:none}
+
+/* area A: palette rows, drawer extras, approvals table, dashboard lists */
+.pal .it.on{background:var(--pri-l)}.pal .it{cursor:pointer}
+.bar .srch{cursor:pointer}
+.chp b{font-weight:700}
+.nrow-link{cursor:pointer}
+
+/* area D: payslip preview, payroll, documents */
+.slip{--s-ink:#1b2540;--s-mut:#6b7a99;--s-mut2:#44506b;--s-ln:#c8d1e3;--s-hd:#eef2f8;color:var(--s-ink);font-size:12.5px}
+.slip .lh{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:8px;border-bottom:2px solid var(--s-ink)}
+.slip .co{font-size:17px}.slip .ti{text-align:right}.slip h2{margin:0;font-size:20px}.slip .mut{color:var(--s-mut);font-size:11.5px}
+.slip .pp{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--s-ln);color:var(--s-mut)}.slip .pp b{margin-left:6px;color:var(--s-ink)}
+.slip .emp{width:100%;border-collapse:collapse;margin:8px 0 12px}.slip .emp td{padding:3px 6px 3px 0;vertical-align:top}.slip .emp .k{color:var(--s-mut);width:17%}.slip .emp .v{font-weight:600;width:33%}
+.slip .amt{width:100%;border-collapse:collapse;border:1px solid var(--s-ln)}.slip .amt th{background:var(--s-hd);text-align:left;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--s-mut2);padding:6px 9px}
+.slip .amt td{padding:5px 9px;border-bottom:1px solid #eef1f7}.slip .amt .r{text-align:right;white-space:nowrap}.slip .amt .sp,.slip .amt th.sp{border-left:1px solid var(--s-ln)}.slip .amt tr.tot td{font-weight:700;background:#f7f9fc;border-top:1px solid var(--s-ln)}
+.slip .net{display:flex;justify-content:space-between;border-top:2px solid var(--s-ink);border-bottom:2px solid var(--s-ink);margin-top:14px;padding:9px 12px;font-weight:700;font-size:15px}
+.slip .words{margin-top:6px;color:var(--s-mut2);font-size:12px}.slip .er{margin-top:12px;color:var(--s-mut2)}
+.slip .ytd{width:100%;border-collapse:collapse;margin-top:14px;border:1px solid #d5dcea}.slip .ytd caption{text-align:left;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--s-mut2);padding-bottom:4px}
+.slip .ytd th,.slip .ytd td{text-align:right;padding:5px 8px;border-left:1px solid #d5dcea}.slip .ytd th{background:#f7f9fc;font-size:11px}.slip .ytd th:first-child,.slip .ytd td:first-child{border-left:0}
+.slip .ft{margin-top:14px;padding-top:8px;border-top:1px solid var(--s-ln);font-size:10.5px;color:var(--s-mut);text-align:center}
+.rstr td{color:var(--muted)}
+.setg{display:grid;gap:0}
+.sech{margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.sech:first-child{margin-top:0}
+
+/* area B: recruitment, candidate page, onboarding */
+.st.sk i{background:var(--soft);border-style:dashed;color:var(--muted)}.st.sk b{color:var(--muted)}
+.ibi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft)}
+.fhelp{font-size:12px;color:var(--muted);margin-top:4px}
+.ibtn.ok{color:var(--pri);border-color:var(--pri);background:var(--pri-l)}
+.hact .btn.more{padding:9px 12px}
+.drawer .dfoot .row{display:flex;gap:8px}
+.names{display:flex;gap:6px;flex-wrap:wrap}.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px}

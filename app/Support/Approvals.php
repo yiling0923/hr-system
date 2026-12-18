@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  */
 class Approvals
 {
-    public const KINDS = ['Leave', 'Medical Certificate', 'Leave Notice', 'Claim', 'Opening', 'Offer', 'Probation', 'Interview', 'Pay Run'];
+    public const KINDS = ['Leave', 'Medical Certificate', 'Leave Notice', 'Claim', 'Opening', 'Offer', 'Probation', 'Interview', 'Pay Run', 'Exit'];
 
     /** @return Collection<int, array{key: string, kind: string, who: ?Employee, title: string, detail: string, at: ?\Carbon\CarbonInterface, url: string, bulk: bool, step: ?string}> */
     public static function for(Employee $me): Collection
@@ -29,18 +29,18 @@ class Approvals
 
         foreach (LeaveRequest::with('employee')->where('status', 'Pending')->where('auto_recorded', false)->orderBy('id')->get() as $r) {
             if ($me->canApproveLeave($r->employee)) {
-                $items->push(self::item("leave:{$r->id}", 'Leave', $r->employee, "{$r->type} leave · ".self::days($r->days), $r->from_on->format('j M y').($r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : '').($r->reason ? ' · '.$r->reason : ''), $r->created_at, route('leave', ['tab' => 'approve']), true, 'Approve'));
+                $items->push(self::item("leave:{$r->id}", 'Leave', $r->employee, "{$r->type} leave · ".self::days($r->days), $r->from_on->format('j M y').($r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : '').($r->reason ? ' · '.$r->reason : ''), $r->created_at, route('leave', ['tab' => 'approve']), true, 'Approve', $r->from_on));
             }
         }
         if ($me->isHr()) {
             foreach (LeaveRequest::with('employee')->where('type', 'Sick')->where('mc_status', 'Pending check')->whereNotIn('status', ['Rejected', 'Cancelled'])->orderBy('id')->get() as $r) {
-                $items->push(self::item("mc:{$r->id}", 'Medical Certificate', $r->employee, 'MC to check · '.$r->code, $r->from_on->format('j M y').' · panel clinic and bears the name?', $r->created_at, route('leave', ['tab' => 'approve']), true, 'Verify'));
+                $items->push(self::item("mc:{$r->id}", 'Medical Certificate', $r->employee, 'MC to check · '.$r->code, $r->from_on->format('j M y').' · panel clinic and bears the name?', $r->created_at, route('leave', ['tab' => 'approve']), true, 'Verify', $r->from_on));
             }
         }
         if ($me->isGm() || $me->isHr()) {
             foreach (LeaveRequest::with(['employee', 'acknowledgedBy'])->where('auto_recorded', true)->whereDate('to_on', '>=', today())->orderBy('from_on')->get() as $r) {
                 if (! $r->acknowledgedBy->contains('id', $me->id)) {
-                    $items->push(self::item("notice:{$r->id}", 'Leave Notice', $r->employee, "Away {$r->from_on->format('j M y')}".($r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : ''), 'The CEO recorded this leave. Acknowledge that you have seen it.', $r->created_at, route('leave', ['tab' => 'approve']), false, 'Acknowledge'));
+                    $items->push(self::item("notice:{$r->id}", 'Leave Notice', $r->employee, "Away {$r->from_on->format('j M y')}".($r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : ''), 'The CEO recorded this leave. Acknowledge that you have seen it.', $r->created_at, route('leave', ['tab' => 'approve']), false, 'Acknowledge', $r->from_on));
                 }
             }
         }
@@ -60,15 +60,15 @@ class Approvals
                 $items->push(self::item("offer:{$c->id}", 'Offer', null, "{$c->name} · {$c->opening->title}", 'Ready for the hire decision', $c->updated_at, route('candidates.show', $c->code), false, 'Decide'));
             }
         }
-        $soon = today()->addDays(14);
+        $soon = today()->addDays(30);
         foreach (Employee::visibleTo($me)->with('department')->whereIn('status', [EmploymentStatus::Probation->value, EmploymentStatus::Intern->value, EmploymentStatus::PromotionProbation->value])->whereDate('period_end', '<=', $soon->format('Y-m-d'))->get() as $e) {
             if ($me->canDecideLifecycle($e)) {
-                $items->push(self::item("probation:{$e->id}", 'Probation', $e, $e->status->value.' ends '.$e->period_end->format('j M y'), $e->period_end->lt(today()) ? 'Overdue: decide now' : 'Decide before it ends', $e->period_end, route('probation'), false, 'Decide'));
+                $items->push(self::item("probation:{$e->id}", 'Probation', $e, $e->status->value.' ends '.$e->period_end->format('j M y'), $e->period_end->lt(today()) ? 'Overdue: decide now' : 'Decide before it ends', $e->period_end, route('probation'), false, 'Decide', $e->period_end));
             }
         }
         foreach (Interview::with(['candidate', 'interviewers', 'scorecards'])->whereNull('result')->where('starts_at', '<=', now())->get() as $iv) {
             if ($iv->interviewers->contains('id', $me->id) && ! $iv->scorecards->contains('employee_id', $me->id)) {
-                $items->push(self::item("interview:{$iv->id}", 'Interview', null, "Scorecard · {$iv->candidate->name}", 'Round '.$iv->round.' · '.$iv->starts_at->format('j M y'), $iv->starts_at, route('candidates.show', $iv->candidate->code), false, 'Score'));
+                $items->push(self::item("interview:{$iv->id}", 'Interview', null, "Scorecard · {$iv->candidate->name}", 'Round '.$iv->round.' · '.$iv->starts_at->format('j M y'), $iv->starts_at, route('candidates.show', $iv->candidate->code), false, 'Score', $iv->starts_at));
             }
         }
         foreach (PayRun::where('status', 'Pending Approval')->get() as $run) {
@@ -77,12 +77,43 @@ class Approvals
             }
         }
 
+        if ($me->isHr()) {
+            foreach (Employee::where('status', EmploymentStatus::Exited->value)->whereHas('exit', fn ($q) => $q->where('status', 'Open'))->get() as $e) {
+                $items->push(self::item("exit:{$e->id}", 'Exit', $e, $e->name, 'Exit checklist still open', $e->last_working_day, route('onboarding', ['tab' => 'exit', 'focus' => $e->code]), false, 'Open', $e->last_working_day));
+            }
+        }
+
         return $items->values();
     }
 
-    private static function item(string $key, string $kind, ?Employee $who, string $title, string $detail, $at, string $url, bool $bulk, ?string $step): array
+    /** The inbox chip each kind belongs to. */
+    public const GROUPS = ['Leave' => 'Leave', 'Medical Certificate' => 'Leave', 'Opening' => 'Hiring', 'Offer' => 'Hiring', 'Probation' => 'Probation & Interns', 'Interview' => 'Interviews', 'Claim' => 'Claims', 'Pay Run' => 'Payroll', 'Leave Notice' => 'Notices', 'Exit' => 'Notices'];
+
+    private static function item(string $key, string $kind, ?Employee $who, string $title, string $detail, $at, string $url, bool $bulk, ?string $step, $due = null): array
     {
-        return compact('key', 'kind', 'who', 'title', 'detail', 'at', 'url', 'bulk', 'step');
+        $group = self::GROUPS[$kind] ?? $kind;
+        [$id] = [strtoupper(str_replace(':', '-', $key))];
+        $need = match ($kind) {
+            'Medical Certificate' => ['Verify', 'b-amber'],
+            'Leave Notice' => ['For Information', 'b-grey'],
+            'Probation' => ['Decision', 'b-orange'],
+            'Exit' => ['Reminder', 'b-red'],
+            'Interview' => ['Scorecard', 'b-teal'],
+            'Claim' => match ($step) { 'Check' => ['HR Check', 'b-orange'], 'Pay' => ['To Pay', 'b-blue'], default => ['Approval', 'b-amber'] },
+            default => ['Approval', 'b-amber'],
+        };
+        $when = null;
+        if ($due) {
+            $d = (int) today()->diffInDays($due->copy()->startOfDay(), false);
+            $verb = in_array($kind, ['Probation'], true) ? 'Ends' : 'Starts';
+            $when = $d < 0 ? ['Overdue '.(-$d).'d', 'b-red'] : ($d === 0 ? [$verb.' Today', 'b-red'] : [$verb.' In '.$d.' '.($d === 1 ? 'Day' : 'Days'), $d <= 14 ? 'b-amber' : 'b-blue']);
+        }
+
+        if ($kind === 'Exit' && $due) {
+            $when = ['Left '.$due->format('j M y'), 'b-red'];
+        }
+
+        return compact('key', 'kind', 'who', 'title', 'detail', 'at', 'url', 'bulk', 'step', 'group', 'id', 'need', 'when', 'due');
     }
 
     private static function days(float $d): string

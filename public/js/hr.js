@@ -113,3 +113,20 @@
   });
   document.addEventListener('DOMContentLoaded', function () { run(); obs.observe(document.body, { childList: true, subtree: true }); });
 })();
+
+/* area B: copy a meeting link (data-copy) */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-copy]'); if (!b) return;
+  var done = function () { window.dispatchEvent(new CustomEvent('toast-local')); if (window.Livewire) Livewire.dispatch('toast', { message: 'Meeting link copied' }); };
+  try { navigator.clipboard.writeText(b.getAttribute('data-copy')).then(done, function () {}); } catch (x) {}
+});
+
+/* area A: Ctrl K search palette and the top-bar search box */
+(function () {
+  function openPalette() { if (window.Livewire) Livewire.dispatch('open-palette'); }
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); openPalette(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'palBtn') { e.preventDefault(); openPalette(); }
+  });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#palBtn')) openPalette(); });
+})();

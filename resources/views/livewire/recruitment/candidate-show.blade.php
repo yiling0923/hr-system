@@ -12,22 +12,36 @@
             </div>
         </div>
         @if ($manage)
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-                @if ($nextRound)<button type="button" class="btn pri" wire:click="openBook"><x-ic name="calendar" :size="15" />Book Interview {{ $nextRound }}</button>@endif
+            <div class="hact">
+                @if ($nextRound)<button type="button" class="btn pri" wire:click="openBook"><x-ic name="calendar" :size="15" />Book {{ $nextRound === 2 && $c->stage === \App\Enums\CandidateStage::HireDecision ? '2nd Interview' : 'Interview '.$nextRound }}</button>@endif
                 @if ($canToHire)<button type="button" class="btn {{ $nextRound ? '' : 'pri' }}" wire:click="toHireDecision"><x-ic name="check" :size="15" />Go To Hire Decision</button>@endif
-                @if ($c->stage === \App\Enums\CandidateStage::HireDecision)<button type="button" class="btn pri" wire:click="openHire"><x-ic name="userplus" :size="15" />Make Hire Decision</button>@endif
-                @if ($c->stage->isActive())<button type="button" class="btn danger" wire:click="openReject"><x-ic name="x" :size="15" />Reject</button>@endif
-                <a class="btn" href="{{ route('candidates.edit', $c) }}"><x-ic name="edit" :size="15" />Edit</a>
+                @if ($c->stage === \App\Enums\CandidateStage::HireDecision)
+                    <button type="button" class="btn pri" wire:click="openHire('Probation')"><x-ic name="userplus" :size="15" />Hire As Probation</button>
+                    <button type="button" class="btn pri" wire:click="openHire('Intern')"><x-ic name="userplus" :size="15" />Hire As Intern</button>
+                @endif
+                <button type="button" class="btn more" wire:click="toggleMenu" data-tip="More"><x-ic name="more" :size="18" /></button>
+                @if ($menu)
+                    <div class="dmenu" wire:click.outside="$set('menu', false)">
+                        <a href="{{ route('candidates.edit', $c) }}"><x-ic name="edit" :size="15" />Edit Details</a>
+                        <a wire:click="openResume"><x-ic name="upload" :size="15" />Replace Resume</a>
+                        @if ($c->stage->isActive())<a class="dg" wire:click="openReject"><x-ic name="x" :size="15" />Reject Candidate</a>@endif
+                    </div>
+                @endif
             </div>
         @endif
     </div>
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-        @foreach ($steps as $i => $s)
-            @php $done = $c->stage === \App\Enums\CandidateStage::Hired ? true : $i < $cur; $is = $i === $cur && $c->stage !== \App\Enums\CandidateStage::Rejected && $c->stage !== \App\Enums\CandidateStage::Hired; @endphp
-            <span class="stp {{ $done ? 'dn' : ($is ? 'cu' : '') }}"><i>{{ $done ? '✓' : $i + 1 }}</i>{{ $s->value }}{{ $s === \App\Enums\CandidateStage::Interview2 ? ' (optional)' : '' }}</span>
-        @endforeach
-        @if ($c->stage === \App\Enums\CandidateStage::Rejected)<span class="stp" style="border-color:var(--red);color:var(--red)">Rejected</span>@endif
+    <div class="card" style="margin-bottom:14px;padding:18px 22px">
+        <div class="lc">
+            @foreach ($steps as $i => $st)
+                @php
+                    $rej = $c->stage === \App\Enums\CandidateStage::Rejected;
+                    $cls = $rej ? ($i < $cur ? 'd' : ($i === $cur ? 'x' : '')) : ($c->stage === \App\Enums\CandidateStage::Hired || $i < $cur ? 'd' : ($i === $cur ? 'c' : ''));
+                    if ($i === 2 && ! $rej && $cur > 2 && ! $ivs->firstWhere('round', 2)) { $cls = 'sk'; }
+                @endphp
+                <div class="st {{ $cls }}"><i>@if ($cls === 'd')<x-ic name="check" :size="14" />@elseif ($cls === 'x')<x-ic name="x" :size="14" />@else{{ $i + 1 }}@endif</i><b>{{ $st->value }}{{ $i === 2 ? ' (optional)' : '' }}</b><small>{{ $rej && $i === $cur ? 'Rejected' : $subs[$i] }}</small></div>
+            @endforeach
+        </div>
     </div>
 
     @if ($c->stage === \App\Enums\CandidateStage::Rejected && $c->reject_reason)
@@ -64,13 +78,21 @@
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
                         <b>Round {{ $iv->round }} · {{ $iv->starts_at->format('j M y · H:i') }}</b>
                         @if ($iv->result)<span class="badge {{ $iv->result === 'Passed' ? 'b-green' : 'b-red' }}">{{ $iv->result }}</span>
-                        @else<span class="badge {{ $iv->starts_at->isPast() ? 'b-red' : 'b-grey' }}">{{ $iv->starts_at->isPast() ? 'Result Needed' : 'Scheduled' }}</span>@endif
+                        @else<span class="badge {{ $iv->starts_at->isPast() ? 'b-red' : 'b-grey' }}">Scheduled</span>@endif
                     </div>
-                    <div class="small muted" style="margin:4px 0">{{ $iv->mode }}@if ($iv->link) · <a class="lnk" href="{{ $iv->link }}" target="_blank" rel="noopener noreferrer">Meeting link</a>@endif @if ($iv->place) · {{ $iv->place }}@endif</div>
+                    <div class="small muted" style="margin:4px 0">{{ $iv->mode }}</div>
+                    <div class="small" style="display:flex;gap:8px;align-items:center;margin:2px 0 6px">
+                        @if ($iv->mode === 'Online')
+                            @if ($iv->link)<a class="lnk" href="{{ $iv->link }}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;gap:6px;align-items:center"><x-ic name="video" :size="14" />Join Meeting</a><button type="button" class="ibtn" style="width:26px;height:26px;border-radius:8px" data-copy="{{ $iv->link }}" data-tip="Copy Link"><x-ic name="copy" :size="13" /></button>@else<span class="muted small">No meeting link yet</span>@endif
+                        @else
+                            <span class="small">{{ $iv->place ?: 'No location set' }}</span>
+                        @endif
+                        @if ($manage && ! $iv->result)<button type="button" class="ibtn" style="margin-left:auto" wire:click="openEditIv({{ $iv->id }})" data-tip="Edit Interview / Set Meeting Link"><x-ic name="edit" :size="15" /></button>@endif
+                    </div>
                     <div class="small">Interviewers: {{ $iv->interviewers->pluck('name')->implode(', ') }}</div>
                     @foreach ($iv->scorecards as $sc)
                         @if ($manage || $sc->employee_id === $me->id)
-                            <div class="small" style="margin-top:6px"><b>{{ $sc->employee->name }}</b>: {{ $sc->score }}/5 · {{ $sc->recommendation }}@if ($sc->comment) — {{ $sc->comment }}@endif</div>
+                            <div class="small" style="border-top:1px solid var(--line);margin-top:8px;padding-top:6px"><b>{{ $sc->employee->name }}</b> <span class="badge b-grey">{{ $sc->score }}/5</span> <span class="badge {{ str_contains(strtolower($sc->recommendation), 'yes') ? 'b-green' : 'b-red' }}">{{ $sc->recommendation }}</span>@if ($sc->comment)<br>{{ $sc->comment }}@endif</div>
                         @endif
                     @endforeach
                     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
@@ -127,7 +149,12 @@
                 <div class="mh"><div class="mt"><h3>Interview Result — Round {{ $cardIv->round }}</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
                     <div class="fld"><label>Result</label><select wire:model.live="rResult"><option value="Passed">Passed — Go On</option><option value="Rejected">Rejected</option></select></div>
-                    <div class="fld"><label>{{ $rResult === 'Rejected' ? 'Reason (Required)' : 'Note (Optional)' }}</label><textarea wire:model="rNote" rows="2"></textarea>@error('rNote')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="row2">
+                        <div class="fld"><label>Score (1 Poor To 5 Excellent)</label><select wire:model="rScore">@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select>@error('rScore')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Recommendation</label><select wire:model="rRec">@foreach ($recs as $r)<option>{{ $r }}</option>@endforeach</select></div>
+                    </div>
+                    <div class="fld"><label>Scorecard Notes</label><textarea wire:model="rCard" rows="2" placeholder="What stood out? Strengths, concerns, follow-ups"></textarea>@error('rCard')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>{{ $rResult === 'Rejected' ? 'Reject Reason (Required)' : 'Decision Note (Optional)' }}</label><textarea wire:model="rNote" rows="2"></textarea>@error('rNote')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri {{ $rResult === 'Rejected' ? 'danger' : '' }}">Save Result</button></div>
             </form>
@@ -140,21 +167,51 @@
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri danger">Reject</button></div>
             </form>
         </div>
+    @elseif ($modal === 'editiv' && $cardIv)
+        <div class="ov" wire:key="m-editiv">
+            <form class="mdl" wire:submit="saveEditIv">
+                <div class="mh"><div class="mt"><h3>Edit Interview</h3><div class="ms">Round {{ $cardIv->round }} · {{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
+                <div class="mb">
+                    <div class="row2">
+                        <div class="fld"><label>Date</label><input type="date" wire:model="eDate">@error('eDate')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Time</label><input type="time" wire:model="eTime">@error('eTime')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    </div>
+                    <div class="fld"><label>Mode</label><select wire:model.live="eMode"><option>Online</option><option>In person</option></select></div>
+                    @if ($eMode === 'Online')
+                        <div class="fld"><label>Meeting Link</label><input wire:model="eLink" placeholder="https://meet.google.com/…">@error('eLink')<div class="ferr">{{ $message }}</div>@enderror<div class="fhelp">Only interviewers and managers of this candidate can see the link.</div></div>
+                    @else
+                        <div class="fld"><label>Location / Room</label><input wire:model="ePlace" maxlength="150" placeholder="e.g. Meeting room 2, level 3">@error('ePlace')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    @endif
+                </div>
+                <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Save Changes</button></div>
+            </form>
+        </div>
+    @elseif ($modal === 'resume')
+        <div class="ov" wire:key="m-resume">
+            <form class="mdl" wire:submit="saveResume">
+                <div class="mh"><div class="mt"><h3>Replace Resume</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
+                <div class="mb"><div class="fld"><label>New Resume</label><input type="file" wire:model="newResume" accept=".pdf,.doc,.docx" style="height:auto;padding:8px"><div wire:loading wire:target="newResume" class="muted small">Uploading…</div>@error('newResume')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+                <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Replace</button></div>
+            </form>
+        </div>
     @elseif ($modal === 'hire')
         <div class="ov" wire:key="m-hire">
             <form class="mdl wide" wire:submit="saveHire">
                 <div class="mh"><div class="mt"><h3>Hire Decision</h3><div class="ms">{{ $c->name }} · {{ $c->opening->title }} · {{ $c->opening->department->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
-                    <div class="fld"><label>Hire As</label><select wire:model.live="hKind"><option value="Probation">Probation ({{ config('hr.probation_months') }} months)</option><option value="Intern">Intern</option></select>@error('hKind')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    @if ($hKind === 'Intern')
-                        <div class="fld"><label>Internship Length</label><select wire:model="hMonths"><option value="3">3 months</option><option value="6">6 months</option></select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="row2">
+                        <div class="fld"><label>Join As</label><select wire:model.live="hKind"><option value="Probation">Probation</option><option value="Intern">Intern</option></select>@error('hKind')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Period</label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}">{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    </div>
+                    @if ($hKind !== 'Intern')
+                        <div class="fld"><label>Level</label><select wire:model="hLevel">@foreach ($hireLevels as $l)<option>{{ $l }}</option>@endforeach</select>@error('hLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @endif
                     <div class="row2">
                         <div class="fld"><label>Start Date</label><input type="date" wire:model="hStart" min="{{ today()->format('Y-m-d') }}">@error('hStart')<div class="ferr">{{ $message }}</div>@enderror</div>
                         <div class="fld"><label>Monthly Salary (RM)</label><input wire:model="hSalary" inputmode="decimal">@error('hSalary')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
                     <div class="fld"><label>Team (Optional)</label><input wire:model="hTeam" maxlength="60">@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <p class="small muted" style="margin:0">Saving creates the employee record and the onboarding checklist straight away. There is no extra approval step.</p>
+                    <p class="small muted" style="margin:0">Interns can be 3 or 6 months; afterwards they can be moved to probation and stay in the company. Saving creates the employee record and the onboarding checklist straight away. There is no extra approval step.</p>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Hire And Start Onboarding</button></div>
             </form>

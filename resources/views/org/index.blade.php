@@ -1,12 +1,11 @@
 @php
-    $person = function ($e, $cls = 'pr') use ($me) {
-        $tag = $me->canView($e) ? 'a' : 'span';
-        $href = $me->canView($e) ? ' href="'.route('people.show', $e).'"' : '';
-        return compact('tag', 'href');
+    $person = function ($e, $cls = 'pr') {
+        // a click opens the side drawer (a limited view for people you may not open in full)
+        return ['tag' => 'div', 'href' => ' role="button" tabindex="0" style="cursor:pointer" onclick="Livewire.dispatch(\'peek\', { code: \''.$e->code.'\' })"'];
     };
 @endphp
 <x-layouts.app title="Org Chart">
-    <div class="top"><div><h1>Org Chart</h1><p class="sub">{{ $total }} people · {{ $depts->count() }} departments · click a person to open their profile</p></div></div>
+    <div class="top"><div><h1>Organisation Chart</h1><p class="sub">{{ $total }} people · {{ $depts->count() }} departments · click a person to open their details</p></div></div>
 
     <div class="grid g6" style="margin-bottom:var(--gap)">
         @foreach ($tiles as $label => $n)<x-tile><x-slot name="label">{{ $label }}</x-slot> {{ $n }}</x-tile>@endforeach

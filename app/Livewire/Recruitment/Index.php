@@ -35,6 +35,25 @@ class Index extends Component
     #[Url(except: '')]
     public string $source = '';
 
+    #[Url(except: '')]
+    public string $dept = '';
+
+    #[Url(except: 'list')]
+    public string $layout = 'list';
+
+    /** Candidate shown in the quick-view drawer. */
+    public ?int $peek = null;
+
+    public string $peekTab = 'ov';
+
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    // bulk reject
+    public bool $bulkRejecting = false;
+
+    public string $bulkReason = '';
+
     // new-opening form
     public bool $openingForm = false;
 
@@ -70,7 +89,84 @@ class Index extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'opening', 'stage', 'source');
+        $this->reset('search', 'opening', 'stage', 'source', 'dept');
+    }
+
+    public function setLayout(string $l): void
+    {
+        $this->layout = $l === 'board' ? 'board' : 'list';
+    }
+
+    public function peekCandidate(int $id): void
+    {
+        abort_unless(Auth::user()->employee->canViewCandidate(Candidate::findOrFail($id)), 403);
+        $this->peek = $id;
+        $this->peekTab = 'ov';
+    }
+
+    public function closePeek(): void
+    {
+        $this->peek = null;
+    }
+
+    /** Candidates the person may bulk-act on: ones they manage that are still in the pipeline. */
+    private function bulkable(): \Illuminate\Support\Collection
+    {
+        $me = $this->me();
+
+        return Candidate::with('opening')->whereIn('id', array_map('intval', $this->selected))->get()
+            ->filter(fn (Candidate $c) => $c->stage->isActive() && $me->canManageCandidate($c))->values();
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+    }
+
+    public function openBulkReject(): void
+    {
+        if ($this->bulkable()->isEmpty()) {
+            $this->dispatch('toast', message: 'Select candidates first', error: true);
+
+            return;
+        }
+        $this->bulkReason = '';
+        $this->resetValidation();
+        $this->bulkRejecting = true;
+    }
+
+    public function bulkReject(): void
+    {
+        $this->validate(['bulkReason' => ['required', 'string', 'min:3', 'max:200']], [], ['bulkReason' => 'reason']);
+        $cs = $this->bulkable();
+        foreach ($cs as $c) {
+            $c->update(['stage' => CandidateStage::Rejected, 'reject_reason' => trim($this->bulkReason)]);
+            Audit::record('Candidate Rejected', $c->code, "{$c->name}. Reason: ".trim($this->bulkReason).' (bulk)');
+        }
+        $this->selected = [];
+        $this->bulkRejecting = false;
+        $this->dispatch('toast', message: 'Rejected '.$cs->count().' candidates');
+    }
+
+    public function exportCsv()
+    {
+        $me = $this->me();
+        $cs = Candidate::with('opening')->whereIn('id', array_map('intval', $this->selected))->get()->filter(fn (Candidate $c) => $me->canViewCandidate($c));
+        if ($cs->isEmpty()) {
+            $this->dispatch('toast', message: 'Nothing selected', error: true);
+
+            return null;
+        }
+        Audit::record('Exported', 'candidates.csv', $cs->count().' rows exported');
+
+        return response()->streamDownload(function () use ($cs, $me) {
+            $o = fopen('php://output', 'w');
+            fputcsv($o, ['ID', 'Name', 'IC number', 'Email', 'Opening', 'Source', 'Stage', 'Applied']);
+            foreach ($cs as $c) {
+                fputcsv($o, [$c->code, $c->name, $me->canManageCandidate($c) ? $c->id_number : \App\Support\IdNumber::mask($c->id_number), $c->email, $c->opening->title, $c->source, $c->stage->value, $c->applied_on->format('Y-m-d')]);
+            }
+            fclose($o);
+        }, 'candidates.csv', ['Content-Type' => 'text/csv']);
     }
 
     /** Candidates this person manages (HR, GM, CEO: all; a Head: their department's openings) plus candidates they interview. */
@@ -163,7 +259,7 @@ class Index extends Component
         $me = $this->me();
         $o = JobOpening::findOrFail($id);
         abort_unless($me->seesAll() || ($me->isHead() && $o->department_id === $me->department_id), 403);
-        if ($o->status === JobOpening::OPEN) {
+        if (in_array($o->status, [JobOpening::OPEN, JobOpening::PENDING], true)) {
             $o->update(['status' => JobOpening::CLOSED]);
             Audit::record('Opening Closed', $o->code, $o->title);
             $this->dispatch('toast', message: "{$o->code} closed");
@@ -175,9 +271,11 @@ class Index extends Component
         $me = $this->me();
         $all = $this->candidatesQuery()->get();
 
-        $rows = $all->filter(fn (Candidate $c) => match ($this->view) {
+        $searching = trim($this->search) !== '' || $this->stage !== '';
+        $rows = $all->filter(fn (Candidate $c) => $searching ? true : match ($this->view) {
             'active' => $c->stage->isActive(), 'hired' => $c->stage === CandidateStage::Hired, 'rejected' => $c->stage === CandidateStage::Rejected, default => true,
         })
+            ->when($this->dept, fn ($r) => $r->filter(fn ($c) => (string) $c->opening->department_id === $this->dept))
             ->when($this->opening, fn ($r) => $r->where('job_opening_id', (int) $this->opening))
             ->when($this->stage, fn ($r) => $r->filter(fn ($c) => $c->stage->value === $this->stage))
             ->when($this->source, fn ($r) => $r->where('source', $this->source))
@@ -189,12 +287,17 @@ class Index extends Component
             })
             ->sortByDesc(fn ($c) => $c->applied_on->format('Y-m-d').$c->code)->values();
 
-        $openings = JobOpening::with(['department', 'manager', 'requester'])
+        $openings = JobOpening::with(['department', 'manager', 'requester'])->withCount('candidates')
             ->when(! $me->seesAll(), fn ($q) => $q->where('department_id', $me->department_id))
             ->orderByRaw("case status when 'Pending approval' then 0 when 'Open' then 1 else 2 end")->orderByDesc('id')->get();
 
+        $boardStages = $searching || $this->view === 'all' ? CandidateStage::cases()
+            : match ($this->view) { 'hired' => [CandidateStage::Hired], 'rejected' => [CandidateStage::Rejected], default => array_values(array_filter(CandidateStage::cases(), fn ($s) => $s->isActive())) };
+        $bulkIds = $rows->filter(fn ($c) => $c->stage->isActive() && $me->canManageCandidate($c))->pluck('id')->map(fn ($i) => (string) $i)->all();
+
         return view('livewire.recruitment.index', [
-            'me' => $me,
+            'me' => $me, 'searching' => $searching, 'boardStages' => $boardStages, 'bulkIds' => $bulkIds,
+            'peekCand' => ($pc = $this->peek ? Candidate::with(['opening.department', 'interviews.interviewers', 'interviews.scorecards.employee', 'employee'])->find($this->peek) : null) && $me->canViewCandidate($pc) ? $pc : null,
             'rows' => $rows,
             'counts' => ['active' => $all->filter(fn ($c) => $c->stage->isActive())->count(), 'hired' => $all->where('stage', CandidateStage::Hired)->count(), 'rejected' => $all->where('stage', CandidateStage::Rejected)->count(), 'all' => $all->count()],
             'tiles' => [
@@ -206,11 +309,11 @@ class Index extends Component
             'openOpenings' => $openings->where('status', JobOpening::OPEN),
             'openings' => $openings,
             'stages' => CandidateStage::cases(),
-            'sources' => $all->pluck('source')->unique()->sort()->values(),
+            'sources' => ['Referral', 'Job board', 'Walk-in', 'Agency', 'Other'],
             'departments' => $me->seesAll() ? Department::where('code', '!=', 'EXEC')->orderBy('name')->get() : Department::whereKey($me->department_id)->get(),
             'managers' => Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->level->rank() <= Level::Senior1->rank())->values(),
             'levels' => [Level::Head, Level::Senior2, Level::Senior1, Level::Junior2, Level::Junior1],
-            'filtered' => $this->search !== '' || $this->opening !== '' || $this->stage !== '' || $this->source !== '',
+            'filtered' => $this->search !== '' || $this->opening !== '' || $this->stage !== '' || $this->source !== '' || $this->dept !== '',
             'canRaise' => $me->canRaiseOpening(),
             'canAdd' => $openings->where('status', JobOpening::OPEN)->isNotEmpty(),
         ]);

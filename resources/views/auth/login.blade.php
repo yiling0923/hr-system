@@ -11,7 +11,7 @@
     <div class="lgp">
         <div class="logo" style="color:#fff;padding:0"><i>LN</i><div>LN HR<small style="color:#fff;opacity:.75">Worldwide Resources</small></div></div>
         <h1>Everything about your people, in one place.</h1>
-        <p>Records, leave, attendance, hiring and onboarding for everyone at LN Worldwide Resources.</p>
+        <p>Records, leave, attendance, hiring and onboarding for all {{ $people }} people across {{ $depts }} departments.</p>
         <div class="lgf">
             @foreach ([['users', 'Org Chart And Employee Records'], ['calendar', 'Leave, Public Holidays And Attendance'], ['briefcase', 'Recruitment Through To Onboarding'], ['shield', 'Every Action Kept In An Audit History']] as [$i, $t])
                 <div><span><x-ic :name="$i" :size="18" /></span>{{ $t }}</div>

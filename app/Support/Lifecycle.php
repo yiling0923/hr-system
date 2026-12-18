@@ -88,16 +88,19 @@ class Lifecycle
     // ---- internship ----
 
     /** Convert an intern to probation: they stay in the company. */
-    public static function convertIntern(Employee $e, Level $level, Employee $actor): void
+    public static function convertIntern(Employee $e, Level $level, Employee $actor, ?int $months = null): void
     {
         if ($e->status !== S::Intern) {
             self::fail('Only an intern can be converted to probation.');
         }
-        if (! in_array($level, [Level::Junior1, Level::Junior2], true)) {
-            self::fail('Choose Junior 1 or Junior 2.');
+        if (! in_array($level, [Level::Junior1, Level::Junior2, Level::Senior1], true)) {
+            self::fail('Choose Junior 1, Junior 2 or Senior 1.');
         }
-        DB::transaction(function () use ($e, $level, $actor) {
-            $months = (int) config('hr.probation_months');
+        $months ??= (int) config('hr.probation_months');
+        if (! in_array($months, [1, 2, 3, 6], true)) {
+            self::fail('Probation is 1, 2, 3 or 6 months.');
+        }
+        DB::transaction(function () use ($e, $level, $actor, $months) {
             $e->update(['status' => S::Probation, 'level' => $level, 'probation_months' => $months, 'period_start' => today(), 'period_end' => today()->addMonths($months)]);
             self::note($e, 'convert', "Internship converted to probation as {$level->value} ({$months} months)", $actor);
             Audit::record('Intern Converted', $e->name, "Now {$level->value} on {$months}-month probation", $e, null, null, $actor);
@@ -122,8 +125,8 @@ class Lifecycle
         if (! in_array($new, self::promotionOptions($e->level), true)) {
             self::fail("{$e->level->value} cannot be promoted to {$new->value}.");
         }
-        if (! in_array($months, [2, 3], true)) {
-            self::fail('Promotion probation is 2 or 3 months.');
+        if (! in_array($months, [2, 3, 6], true)) {
+            self::fail('Promotion probation is 2, 3 or 6 months.');
         }
         $dept = $e->department;
         if ($new === Level::Head && $dept->head_employee_id && $dept->head_employee_id !== $e->id) {

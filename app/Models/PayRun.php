@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
 
 class PayRun extends Model
 {
@@ -34,6 +35,23 @@ class PayRun extends Model
     public function payer(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'paid_by');
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(PayRunEvent::class)->orderByDesc('id');
+    }
+
+    /** PR-2611 for November 2026. */
+    public function code(): string
+    {
+        return 'PR-'.substr($this->month, 2, 2).substr($this->month, 5, 2);
+    }
+
+    public function log(string $text, ?Employee $who = null): void
+    {
+        $who ??= Auth::user()?->employee;
+        $this->events()->create(['actor_id' => $who?->id, 'actor_name' => $who?->name ?? 'System', 'text' => mb_substr($text, 0, 300)]);
     }
 
     public function start(): CarbonImmutable

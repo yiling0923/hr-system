@@ -41,7 +41,8 @@ class PayrollScreenTest extends TestCase
     public function test_staff_cannot_open_payroll_but_see_their_own_payslips_when_paid(): void
     {
         $this->signInAs('Rex');
-        $this->get('/payroll')->assertForbidden();
+        $this->get('/payroll')->assertOk()->assertSee('My Payslips')->assertDontSee('New Pay Run')->assertDontSee('Statutory Settings');   // staff only get their own payslips tab
+        $this->get('/payroll?tab=rates')->assertOk()->assertDontSee('Statutory Settings');
         $this->get('/payslips')->assertOk()->assertSee('No payslips yet');
 
         $hr = Employee::where('name', 'Ellie')->first();
@@ -49,7 +50,7 @@ class PayrollScreenTest extends TestCase
         $line = $run->lines()->where('employee_id', Employee::where('name', 'Rex')->first()->id)->first();
         $this->get(route('payslip', $line))->assertForbidden();                    // not paid yet
         $run->update(['status' => 'Paid']);
-        $this->get('/payslips')->assertSee('March 2026');
+        $this->get('/payslips')->assertSee('Paid On');
         $res = $this->get(route('payslip', $line))->assertOk();
         $this->assertStringStartsWith('%PDF', $res->getContent());
         $other = PayLine::where('employee_id', Employee::where('name', 'Wilson Chia')->first()->id)->first();
@@ -59,14 +60,16 @@ class PayrollScreenTest extends TestCase
     public function test_hr_prepares_the_run_and_the_gm_approves_it(): void
     {
         $this->signInAs('Ellie');
-        $this->get('/payroll')->assertOk()->assertSee('Prepare Pay Run');
+        $this->get('/payroll')->assertOk()->assertSee('New Pay Run');
         Livewire::test(Index::class)->call('openPrepare')->set('month', '2026-03')->call('prepare')->assertRedirect(route('payroll.show', '2026-03'));
         $run = PayRun::first();
-        $this->get(route('payroll.show', '2026-03'))->assertOk()->assertSee('March 2026');
+        $this->get(route('payroll.show', '2026-03'))->assertOk()->assertSee('PR-2603');
         $c = Livewire::test(Show::class, ['run' => $run]);
         $line = $run->lines()->where('employee_id', Employee::where('name', 'Rex')->first()->id)->first();
-        $c->call('openEdit', $line->id)->set('eAllowance', '100')->call('saveEdit')->assertHasErrors('eNote')->set('eNote', 'Allowance')->call('saveEdit')->assertHasNoErrors();
-        $c->call('submit');
+        $c->call('openEdit', $line->id)->set('eAllowance', '100')->set('eOtherDesc', 'Advance')->set('eOther', '10')->set('eNote', 'Allowance')->call('saveEdit')->assertHasNoErrors();
+        $this->assertSame('Advance', $line->fresh()->other_desc);
+        $this->assertDatabaseHas('pay_run_events', ['pay_run_id' => $run->id, 'text' => 'Pay run created']);
+        $c->call('ask', 'submit')->call('submit');
         $this->assertSame('Pending Approval', $run->fresh()->status);
 
         $this->signInAs('Leon Ong');                                                // the GM
@@ -99,7 +102,7 @@ class PayrollScreenTest extends TestCase
     public function test_rates_tab_is_view_only_for_the_gm(): void
     {
         $this->signInAs('Leon Ong');
-        $this->get('/payroll?tab=rates')->assertOk()->assertSee('demo values');
+        $this->get('/payroll?tab=rates')->assertOk()->assertSee('Demo rates');
         Livewire::test(Index::class)->call('saveRates')->assertForbidden();
     }
 }

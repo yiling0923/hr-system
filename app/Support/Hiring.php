@@ -44,14 +44,14 @@ class Hiring
             $opening = $c->opening;
             $intern = $d['kind'] === 'Intern';
             $start = \Carbon\CarbonImmutable::parse($d['start_on']);
-            $months = $intern ? (int) $d['intern_months'] : (int) config('hr.probation_months');
+            $months = (int) ($d['months'] ?? ($intern ? ($d['intern_months'] ?? 3) : config('hr.probation_months')));
 
             $emp = new Employee([
                 'code' => self::nextEmployeeCode(),
                 'name' => $c->name,
                 'department_id' => $opening->department_id,
                 'team' => $d['team'] ?: null,
-                'level' => $intern ? Level::Intern : Level::from($opening->level),
+                'level' => $intern ? Level::Intern : Level::from($d['level'] ?? $opening->level),
                 'status' => $intern ? EmploymentStatus::Intern : EmploymentStatus::Probation,
                 'personal_email' => $c->email,
                 'phone' => $c->phone,

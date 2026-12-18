@@ -207,7 +207,16 @@ class CandidateForm extends Component
 
     public function render()
     {
+        $similar = collect();
+        $n = mb_strtolower(preg_replace('/\s+/', ' ', trim($this->name)));
+        if ($n !== '' && mb_strlen($n) >= 3) {
+            $same = fn ($name) => ($m = mb_strtolower($name)) === $n || str_contains($m, $n) || str_contains($n, $m);
+            $similar = Candidate::where('id', '!=', $this->candidate?->id ?? 0)->get(['name', 'code'])->filter(fn ($c) => $same($c->name))->map(fn ($c) => "candidate {$c->name} ({$c->code})")
+                ->concat(Employee::get(['name', 'code'])->filter(fn ($e) => $same($e->name))->map(fn ($e) => "employee {$e->name} ({$e->code})"))->take(3)->values();
+        }
+
         return view('livewire.recruitment.candidate-form', [
+            'similar' => $this->candidate ? collect() : $similar,
             'isNew' => ! $this->candidate,
             'openings' => $this->candidate ? collect() : $this->openings(),
             'sources' => self::SOURCES,

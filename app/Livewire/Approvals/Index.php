@@ -16,6 +16,21 @@ use Livewire\Component;
 /** One inbox for everything waiting for me. Bulk approve or reject for leave, medical certificates and the manager and HR-check stages of claims. */
 class Index extends Component
 {
+    use \App\Livewire\Concerns\LifecycleDecisions;
+
+    public ?int $lcId = null;
+
+    protected function lcSubject(): \App\Models\Employee
+    {
+        return \App\Models\Employee::findOrFail($this->lcId);
+    }
+
+    public function decideProbation(int $id, string $modal): void
+    {
+        $this->lcId = $id;
+        $this->openLc($modal);
+    }
+
     #[Url(except: '')]
     public string $kind = '';
 
@@ -139,8 +154,9 @@ class Index extends Component
     public function render()
     {
         $all = Approvals::for($this->me());
-        $rows = $this->kind === '' ? $all : $all->where('kind', $this->kind)->values();
+        $rows = $this->kind === '' ? $all : $all->where('group', $this->kind)->values();
+        $groups = collect(['Leave', 'Hiring', 'Probation & Interns', 'Interviews', 'Claims', 'Payroll', 'Notices'])->mapWithKeys(fn ($g) => [$g => $all->where('group', $g)->count()]);
 
-        return view('livewire.approvals.index', ['all' => $all, 'rows' => $rows, 'kinds' => $all->groupBy('kind')->map->count(), 'ticked' => $this->chosen()->count()]);
+        return view('livewire.approvals.index', ['all' => $all, 'rows' => $rows, 'kinds' => $groups, 'ticked' => $this->chosen()->count(), 'e' => $this->lcModal && $this->lcId ? \App\Models\Employee::find($this->lcId) : null, 'canDecideFor' => fn ($emp) => $emp && $this->me()->canDecideLifecycle($emp)]);
     }
 }

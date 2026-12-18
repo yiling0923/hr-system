@@ -1,13 +1,17 @@
 <div style="position:relative" wire:poll.60s>
-    <button type="button" class="ibtn" wire:click="toggle" data-tip="Notifications" style="position:relative"><x-ic name="bell" />@if ($badge)<span class="nbadge">{{ $badge > 9 ? '9+' : $badge }}</span>@endif</button>
+    <button type="button" class="ibtn" wire:click="toggle" data-tip="Approvals" style="position:relative"><x-ic name="bell" />@if ($badge)<span class="nbadge">{{ $badge > 9 ? '9+' : $badge }}</span>@endif</button>
     @if ($open)
         <div class="pop" style="width:340px;top:46px;right:-10px" wire:click.outside="close">
-            <h4>Waiting For You</h4>
-            @if ($waiting->isEmpty())<p class="muted small" style="margin:0 0 10px">Nothing is waiting for you.</p>
-            @else
-                @foreach ($waiting->groupBy('kind') as $k => $items)<div class="nrow"><span>{{ $k }}</span><b>{{ $items->count() }}</b></div>@endforeach
-                <a class="btn sm pri" href="{{ route('approvals') }}" style="margin:8px 0 12px;display:inline-flex">Open Approvals</a>
-            @endif
+            <div style="display:flex;justify-content:space-between;align-items:center"><h4>Approvals ({{ $waiting->count() }})</h4><a class="btn sm" href="{{ route('approvals') }}">Open All</a></div>
+            @forelse ($waiting->take(5) as $i)
+                @if ($i['who'])
+                    <div class="pm" wire:click="$dispatch('peek', { code: '{{ $i['who']->code }}' })" style="cursor:pointer"><x-avatar :employee="$i['who']" class="sm" /><div style="min-width:0"><b style="display:block">{{ $i['who']->name }}</b><small class="muted">{{ \Illuminate\Support\Str::limit($i['title'].' · '.$i['detail'], 48) }}</small></div></div>
+                @else
+                    <a class="pm" href="{{ $i['url'] }}"><span class="av sm" style="background:var(--pri-l);color:var(--pri)">{{ strtoupper(mb_substr($i['title'], 0, 1)) }}</span><div style="min-width:0"><b style="display:block">{{ \Illuminate\Support\Str::limit($i['title'], 40) }}</b><small class="muted">{{ \Illuminate\Support\Str::limit($i['detail'], 48) }}</small></div></a>
+                @endif
+            @empty
+                <div class="empty">All caught up.</div>
+            @endforelse
             <h4>About You</h4>
             @forelse ($about as $a)
                 <div class="nrow" style="align-items:flex-start;flex-direction:column;gap:1px">

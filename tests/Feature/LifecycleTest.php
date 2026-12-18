@@ -106,10 +106,10 @@ class LifecycleTest extends TestCase
         $this->assertSame(today()->addMonths(3)->format('Y-m-d'), $e->period_end->format('Y-m-d'));
     }
 
-    public function test_an_intern_can_only_be_converted_to_junior_1_or_2(): void
+    public function test_an_intern_can_only_be_converted_to_junior_1_junior_2_or_senior_1(): void
     {
         $this->expectException(ValidationException::class);
-        Lifecycle::convertIntern($this->emp('Oswald'), Level::Senior1, $this->hr);
+        Lifecycle::convertIntern($this->emp('Oswald'), Level::Senior2, $this->hr);
     }
 
     public function test_ending_an_internship_starts_an_exit(): void

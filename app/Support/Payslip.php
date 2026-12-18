@@ -3,135 +3,219 @@
 namespace App\Support;
 
 use App\Models\PayLine;
+use App\Models\PayRun;
 
 /** The payslip PDF (A4) and the exports for a pay run. */
 class Payslip
 {
-    /** 1234.50 → "One Thousand Two Hundred Thirty-Four Ringgit And Fifty Sen Only". */
+    /** 1234.50 → "Ringgit Malaysia One Thousand Two Hundred and Thirty Four and Sen Fifty Only". */
     public static function words(int $sen): string
     {
         $rm = intdiv(abs($sen), 100);
         $c = abs($sen) % 100;
-        $out = ($rm === 0 ? 'Zero' : self::num($rm)).' Ringgit';
-        if ($c) {
-            $out .= ' And '.self::num($c).' Sen';
-        }
 
-        return ($sen < 0 ? 'Minus ' : '').$out.' Only';
+        return ($sen < 0 ? 'Minus ' : '').'Ringgit Malaysia '.self::num($rm).($c ? ' and Sen '.self::num($c) : '').' Only';
     }
 
     private static function num(int $n): string
     {
-        $ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-        $tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-        if ($n < 20) {
-            return $ones[$n];
+        if ($n === 0) {
+            return 'Zero';
         }
-        if ($n < 100) {
-            return $tens[intdiv($n, 10)].($n % 10 ? '-'.$ones[$n % 10] : '');
+        $out = [];
+        foreach ([[1000000, 'Million'], [1000, 'Thousand']] as [$v, $name]) {
+            if ($n >= $v) {
+                $out[] = self::hundreds(intdiv($n, $v)).' '.$name;
+                $n %= $v;
+            }
         }
-        if ($n < 1000) {
-            return $ones[intdiv($n, 100)].' Hundred'.($n % 100 ? ' '.self::num($n % 100) : '');
-        }
-        if ($n < 1000000) {
-            return self::num(intdiv($n, 1000)).' Thousand'.($n % 1000 ? ' '.self::num($n % 1000) : '');
+        if ($n > 0) {
+            $out[] = self::hundreds($n);
         }
 
-        return self::num(intdiv($n, 1000000)).' Million'.($n % 1000000 ? ' '.self::num($n % 1000000) : '');
+        return implode(' ', $out);
+    }
+
+    private static function below100(int $n): string
+    {
+        $ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        $tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        return $n < 20 ? $ones[$n] : $tens[intdiv($n, 10)].($n % 10 ? ' '.$ones[$n % 10] : '');
+    }
+
+    private static function hundreds(int $n): string
+    {
+        return $n >= 100 ? self::below100(intdiv($n, 100)).' Hundred'.($n % 100 ? ' and '.self::below100($n % 100) : '') : self::below100($n);
     }
 
     private static function mask(?string $v): string
     {
         $v = (string) $v;
 
-        return $v === '' ? '—' : str_repeat('•', max(0, strlen($v) - 4)).substr($v, -4);
+        return $v === '' ? '-' : str_repeat('•', max(0, strlen($v) - 4)).substr($v, -4);
     }
 
-    public static function pdf(PayLine $l): string
+    private static function money(int $sen): string
+    {
+        return number_format($sen / 100, 2);
+    }
+
+    /** Everything a payslip shows, shared by the PDF and the preview on screen. */
+    public static function data(PayLine $l): array
     {
         $e = $l->employee()->with('department', 'details')->first();
         $run = $l->run;
-        $rm = fn (int $s) => Payroll::rm($s);
-        $navy = [27, 42, 107];
-        $grey = [110, 118, 140];
-        $p = new SimplePdf;
-
-        $p->box(0, 0, SimplePdf::W, 84, $navy);
-        $p->text(40, 38, 'LN Worldwide Resources', 17, true, 'left', [255, 255, 255]);
-        $p->text(40, 58, 'Payslip', 11, false, 'left', [200, 210, 255]);
-        $p->text(555, 38, $run->label(), 15, true, 'right', [255, 255, 255]);
-        $p->text(555, 58, 'Pay period '.$run->start()->format('j M y').' - '.$run->start()->endOfMonth()->format('j M y'), 9.5, false, 'right', [200, 210, 255]);
-
-        $y = 112;
-        $info = [['Employee', $e->name], ['Employee ID', $e->code], ['Department', $e->department->name], ['Position', $e->level->value], ['Date Joined', $e->joined_on?->format('j M y') ?? '—']];
-        $info2 = [[$e->idLabel(), self::mask($e->id_number)], ['EPF No.', self::mask($e->details?->epf_no)], ['Tax No.', self::mask($e->details?->tax_no)], ['Bank', ($e->details?->bank ?: '—')], ['Account No.', self::mask($e->details?->bank_account)]];
-        foreach ($info as $i => [$k, $v]) {
-            $p->text(40, $y + $i * 16, $k, 9, false, 'left', $grey)->text(125, $y + $i * 16, $v, 9.5, true);
+        $d = $e->details;
+        $earn = [[$l->intern ? 'Intern allowance' : 'Basic salary', $l->basic_sen]];
+        $cut = $l->unpaid_sen + $l->absent_sen + $l->short_sen;
+        if ($cut) {
+            $days = round((float) $l->unpaid_days + $l->absent_days + ($l->short_minutes ? $l->short_minutes / (int) config('hr.attendance.required_minutes') : 0), 2);
+            $earn[] = ['Less: unpaid leave / absent ('.rtrim(rtrim(number_format($days, 2), '0'), '.').' day'.($days == 1.0 ? '' : 's').')', -$cut];
         }
-        foreach ($info2 as $i => [$k, $v]) {
-            $p->text(310, $y + $i * 16, $k, 9, false, 'left', $grey)->text(392, $y + $i * 16, $v, 9.5, true);
-        }
-
-        $y = 212;
-        $p->box(40, $y, 250, 20, [236, 240, 252])->text(48, $y + 14, 'Earnings', 10, true)->text(282, $y + 14, 'RM', 9, true, 'right');
-        $p->box(305, $y, 250, 20, [236, 240, 252])->text(313, $y + 14, 'Deductions', 10, true)->text(547, $y + 14, 'RM', 9, true, 'right');
-
-        $earn = [['Basic salary'.($l->paid_days < $l->month_days ? " ({$l->paid_days}/{$l->month_days} days)" : ''), $l->basic_sen]];
         if ($l->allowance_sen) {
-            $earn[] = ['Allowance', $l->allowance_sen];
+            $earn[] = ['Allowances', $l->allowance_sen];
         }
         if ($l->bonus_sen) {
             $earn[] = ['Bonus', $l->bonus_sen];
         }
-        $cut = [];
-        if ($l->unpaid_sen) {
-            $cut[] = ['Unpaid leave ('.rtrim(rtrim(number_format($l->unpaid_days, 1), '0'), '.').($l->unpaid_days == 1.0 ? ' day' : ' days').')', $l->unpaid_sen];
+        $ded = [];
+        if ($l->epf_ee_sen) {
+            $ded[] = ['EPF employee ('.rtrim(rtrim(number_format(self::epfRate($l), 2), '0'), '.').'%)', $l->epf_ee_sen];
         }
-        if ($l->absent_sen) {
-            $cut[] = ['Absent ('.$l->absent_days.($l->absent_days == 1 ? ' day' : ' days').')', $l->absent_sen];
+        if ($l->socso_ee_sen) {
+            $ded[] = ['SOCSO employee', $l->socso_ee_sen];
         }
-        if ($l->short_sen) {
-            $cut[] = ['Short hours ('.Attendance::hm($l->short_minutes).')', $l->short_sen];
+        if ($l->eis_ee_sen) {
+            $ded[] = ['EIS employee', $l->eis_ee_sen];
         }
-        $ded = [['EPF (employee)', $l->epf_ee_sen], ['SOCSO (employee)', $l->socso_ee_sen], ['EIS (employee)', $l->eis_ee_sen], ['PCB (monthly tax)', $l->pcb_sen]];
+        if ($l->pcb_sen) {
+            $ded[] = ['PCB (monthly tax)'.($l->pcb_overridden ? '' : ' - estimate'), $l->pcb_sen];
+        }
         if ($l->other_deduction_sen) {
-            $ded[] = ['Other deduction', $l->other_deduction_sen];
+            $ded[] = [$l->other_desc ?: 'Other deduction', $l->other_deduction_sen];
         }
-        // pay reductions are shown under earnings as negatives so that gross adds up
-        foreach ($cut as [$k, $v]) {
-            $earn[] = [$k, -$v];
-        }
-        $rows = max(count($earn), count($ded));
-        for ($i = 0; $i < $rows; $i++) {
-            $ry = $y + 38 + $i * 17;
-            if (isset($earn[$i])) {
-                $p->text(48, $ry, $earn[$i][0], 9.5)->text(282, $ry, ($earn[$i][1] < 0 ? '-' : '').$rm(abs($earn[$i][1])), 9.5, false, 'right');
-            }
-            if (isset($ded[$i])) {
-                $p->text(313, $ry, $ded[$i][0], 9.5)->text(547, $ry, $rm($ded[$i][1]), 9.5, false, 'right');
-            }
-        }
-        $ty = $y + 38 + $rows * 17 + 6;
-        $p->line(40, $ty - 12, 290, $ty - 12)->line(305, $ty - 12, 555, $ty - 12);
-        $p->text(48, $ty, 'Gross pay', 10, true)->text(282, $ty, $rm($l->gross_sen), 10, true, 'right');
-        $p->text(313, $ty, 'Total deductions', 10, true)->text(547, $ty, $rm($l->deductionsSen()), 10, true, 'right');
+        $er = array_values(array_filter([['EPF employer', $l->epf_er_sen], ['SOCSO employer', $l->socso_er_sen], ['EIS employer', $l->eis_er_sen], ['HRD levy', $l->hrd_er_sen]], fn ($x) => $x[1]));
+        $employment = $l->intern ? 'Intern' : (in_array($e->status->value, ['Probation', 'Promotion probation'], true) ? 'Probation' : 'Confirmed');
+        $no = 'PS-'.str_replace('-', '', $run->month).'-'.$e->code;
+        $info = [
+            ['Name', $e->name], ['Employee ID', $e->code], [$e->idLabel(), $e->id_number ?: '-'], ['Department', $e->department->name], ['Position', $e->level->value], ['Employment', $employment],
+            ['EPF no.', $d?->epf_no ?: '-'], ['SOCSO no.', '-'], ['Income tax no.', $d?->tax_no ?: '-'],
+            ['Bank', $d?->bank ? $d->bank.($d->bank_account ? ' '.self::mask($d->bank_account) : '') : '-'],
+            ['Days paid', "{$l->paid_days} of {$l->month_days} calendar days"], ['Payslip no.', $no],
+        ];
 
-        $ny = $ty + 28;
-        $p->box(40, $ny, 515, 50, [240, 246, 255], [190, 205, 245]);
-        $p->text(54, $ny + 22, 'NET PAY', 10, true, 'left', $grey)->text(541, $ny + 24, 'RM '.$rm($l->net_sen), 18, true, 'right', $navy);
-        $p->text(54, $ny + 40, self::words($l->net_sen), 9, false, 'left', $grey);
+        return [
+            'earn' => $earn, 'ded' => $ded, 'er' => $er, 'info' => $info, 'no' => $no, 'ytd' => Payroll::ytd($l), 'months' => Payroll::ytdMonths($l),
+            'from' => $run->start()->format('d M Y'), 'to' => $run->start()->endOfMonth()->format('d M Y'),
+            'pay' => $run->paid_at ? $run->paid_at->format('d M Y') : 'Not paid yet',
+        ];
+    }
 
-        $ey = $ny + 84;
-        $p->text(40, $ey, 'Employer contributions (not deducted from your pay)', 10, true);
-        foreach ([['EPF (employer)', $l->epf_er_sen], ['SOCSO (employer)', $l->socso_er_sen], ['EIS (employer)', $l->eis_er_sen]] as $i => [$k, $v]) {
-            $p->text(48, $ey + 20 + $i * 16, $k, 9.5)->text(282, $ey + 20 + $i * 16, $rm($v), 9.5, false, 'right');
+    private static function epfRate(PayLine $l): float
+    {
+        return $l->gross_sen > 0 ? round($l->epf_ee_sen / $l->gross_sen * 100, 2) : 0;
+    }
+
+    public static function pdf(PayLine $l): string
+    {
+        $x = self::data($l);
+        $run = $l->run;
+        $rm = fn (int $s) => self::money($s);
+        $dk = [27, 37, 64];
+        $grey = [107, 122, 153];
+        $mid = [68, 80, 107];
+        $ln = [200, 209, 227];
+        $p = new SimplePdf;
+        $M = 42;
+        $R = 553;
+
+        $y = 48;
+        $p->text($M, $y, 'LN Worldwide Resources', 17, true, 'left', $dk)->text($R, $y, 'PAYSLIP', 20, true, 'right', $dk);
+        $y += 14;
+        $p->text($M, $y, 'Private & Confidential', 9, false, 'left', $grey)->text($R, $y, $run->start()->format("M 'y"), 10, false, 'right', $grey);
+        $y += 10;
+        $p->line($M, $y, $R, $y, 1.6, $dk);
+        $y += 16;
+        $p->text($M, $y, 'Pay period:', 9.5, false, 'left', $grey)->text($M + 55, $y, $x['from'].' to '.$x['to'], 9.5, true, 'left', $dk)
+            ->text($M + 250, $y, 'Payment date:', 9.5, false, 'left', $grey)->text($M + 318, $y, $x['pay'], 9.5, true, 'left', $dk)->text($R, $y, 'Currency: MYR', 9.5, true, 'right', $dk);
+        $y += 9;
+        $p->line($M, $y, $R, $y, 0.6, $ln);
+        $y += 18;
+        for ($i = 0; $i < count($x['info']); $i += 2) {
+            foreach ([0, 1] as $k) {
+                if (! isset($x['info'][$i + $k])) {
+                    continue;
+                }
+                [$a, $b] = $x['info'][$i + $k];
+                $p->text($M + $k * 260, $y, $a, 9, false, 'left', $grey)->text($M + $k * 260 + 78, $y, (string) $b, 9.5, true, 'left', $dk);
+            }
+            $y += 16;
         }
-        $y2 = Payroll::ytd($l);
-        $p->text(305, $ey, 'Year to date', 10, true);
-        foreach ([['Gross pay', $y2['gross']], ['EPF (employee)', $y2['epf']], ['SOCSO + EIS (employee)', $y2['socso'] + $y2['eis']], ['PCB (monthly tax)', $y2['pcb']], ['Net pay', $y2['net']]] as $i => [$k, $v]) {
-            $p->text(313, $ey + 20 + $i * 16, $k, 9.5)->text(547, $ey + 20 + $i * 16, $rm($v), 9.5, false, 'right');
+        $y += 6;
+
+        $cw = ($R - $M) / 2;
+        $x2 = $M + $cw;
+        $n = max(count($x['earn']), count($x['ded']), 1);
+        $rowH = 19;
+        $bodyH = $n * $rowH + $rowH;
+        $p->box($M, $y, $R - $M, 22, [238, 242, 248], $ln);
+        $p->text($M + 10, $y + 15, 'EARNINGS', 8.5, true, 'left', $mid)->text($x2 - 10, $y + 15, 'AMOUNT (RM)', 8.5, true, 'right', $mid)
+            ->text($x2 + 10, $y + 15, 'DEDUCTIONS', 8.5, true, 'left', $mid)->text($R - 10, $y + 15, 'AMOUNT (RM)', 8.5, true, 'right', $mid);
+        $top = $y;
+        $y += 22;
+        $p->box($M, $y, $R - $M, $bodyH + 4, [255, 255, 255], $ln);
+        $p->line($x2, $top, $x2, $y + $bodyH + 4, 0.6, $ln);
+        for ($i = 0; $i < $n; $i++) {
+            $ty = $y + 14 + $i * $rowH;
+            if (isset($x['earn'][$i])) {
+                [$a, $b] = $x['earn'][$i];
+                $p->text($M + 10, $ty, $a, 9.5, false, 'left', $dk)->text($x2 - 10, $ty, ($b < 0 ? '-' : '').$rm(abs($b)), 9.5, false, 'right', $dk);
+            }
+            if (isset($x['ded'][$i])) {
+                [$a, $b] = $x['ded'][$i];
+                $p->text($x2 + 10, $ty, $a, 9.5, false, 'left', $dk)->text($R - 10, $ty, $rm($b), 9.5, false, 'right', $dk);
+            } elseif ($i === 0 && ! $x['ded']) {
+                $p->text($x2 + 10, $ty, 'No deductions', 9.5, false, 'left', $grey);
+            }
         }
-        $p->line(40, 790, 555, 790)->text(40, 806, 'This is a computer-generated payslip. Keep it private: it shows your pay.', 8.5, false, 'left', $grey);
+        $ty = $y + 14 + $n * $rowH + 4;
+        $p->line($M, $ty - 14, $R, $ty - 14, 0.6, $ln);
+        $p->box($M + 0.5, $ty - 13.5, $R - $M - 1, $rowH + 3.5, [247, 249, 252]);
+        $p->text($M + 10, $ty, 'Gross pay', 9.5, true, 'left', $dk)->text($x2 - 10, $ty, $rm($l->gross_sen), 9.5, true, 'right', $dk)
+            ->text($x2 + 10, $ty, 'Total deductions', 9.5, true, 'left', $dk)->text($R - 10, $ty, $rm($l->deductionsSen()), 9.5, true, 'right', $dk);
+        $y += $bodyH + 4 + 22;
+
+        $p->box($M, $y, $R - $M, 34, [255, 255, 255], $dk)->line($M, $y, $R, $y, 1.6, $dk)->line($M, $y + 34, $R, $y + 34, 1.6, $dk);
+        $p->text($M + 14, $y + 21, 'NET PAY', 12, true, 'left', $dk)->text($R - 14, $y + 21, 'RM '.$rm($l->net_sen), 13, true, 'right', $dk);
+        $y += 48;
+        $p->text($M, $y, self::words($l->net_sen), 9, false, 'left', $mid);
+        $y += 22;
+        if ($x['er']) {
+            $p->text($M, $y, 'Employer contributions (not deducted from your pay):', 9, true, 'left', $dk);
+            $y += 13;
+            $p->text($M, $y, implode('   |   ', array_map(fn ($e) => $e[0].' '.$rm($e[1]), $x['er'])), 9, false, 'left', $mid);
+            $y += 24;
+        }
+        $t = $x['ytd'];
+        $p->text($M, $y, sprintf('YEAR TO DATE  (%s, %d month%s)', substr($run->month, 0, 4), $x['months'], $x['months'] === 1 ? '' : 's'), 8.5, true, 'left', $mid);
+        $y += 8;
+        $cols = [['Gross pay', $t['gross']], ['EPF employee', $t['epf']], ['SOCSO + EIS', $t['socso'] + $t['eis']], ['PCB', $t['pcb']], ['Net pay', $t['net']]];
+        $yw = ($R - $M) / 5;
+        $p->box($M, $y, $R - $M, 17, [247, 249, 252], [213, 220, 234])->box($M, $y + 17, $R - $M, 17, [255, 255, 255], [213, 220, 234]);
+        foreach ($cols as $i => [$a, $b]) {
+            if ($i) {
+                $p->line($M + $i * $yw, $y, $M + $i * $yw, $y + 34, 0.6, [213, 220, 234]);
+            }
+            $p->text($M + ($i + 1) * $yw - 8, $y + 12, $a, 8.5, true, 'right', $mid)->text($M + ($i + 1) * $yw - 8, $y + 29, $rm($b), 9, false, 'right', $dk);
+        }
+        $y += 52;
+        if ($l->adjust_note) {
+            $p->text($M, $y, 'Note: '.$l->adjust_note, 9, false, 'left', $mid);
+        }
+        $p->line($M, 790, $R, 790, 0.6, [213, 220, 234]);
+        $p->text(SimplePdf::W / 2, 806, 'This is a computer-generated payslip and does not require a signature.', 8.5, false, 'center', $grey);
+        $p->text(SimplePdf::W / 2, 818, 'Payslip no. '.$x['no'].'  |  Generated '.now()->format('d M Y'), 8.5, false, 'center', $grey);
 
         return $p->output();
     }
@@ -139,10 +223,10 @@ class Payslip
     // ---- exports (HR) ----
 
     /** @return array{csv: string, left_out: list<string>} bank transfer file; people without bank details are left out and named. */
-    public static function bankFile(\App\Models\PayRun $run): array
+    public static function bankFile(PayRun $run): array
     {
         $out = fopen('php://temp', 'r+');
-        fputcsv($out, ['Bank', 'Account Number', 'Account Name', 'Amount (RM)', 'Reference']);
+        fputcsv($out, ['ID', 'Name', 'Bank', 'Account no.', 'Net pay (RM)']);
         $left = [];
         foreach ($run->lines()->with('employee.details')->get()->sortBy(fn ($l) => $l->employee->code) as $l) {
             $d = $l->employee->details;
@@ -151,19 +235,21 @@ class Payslip
 
                 continue;
             }
-            fputcsv($out, [$d->bank, $d->bank_account, $l->employee->name, number_format($l->net_sen / 100, 2, '.', ''), 'Salary '.$run->label()]);
+            fputcsv($out, [$l->employee->code, $l->employee->name, $d->bank, $d->bank_account, number_format($l->net_sen / 100, 2, '.', '')]);
         }
         rewind($out);
 
         return ['csv' => stream_get_contents($out), 'left_out' => $left];
     }
 
-    public static function statutoryFile(\App\Models\PayRun $run): string
+    public static function statutoryFile(PayRun $run): string
     {
         $out = fopen('php://temp', 'r+');
-        fputcsv($out, ['ID', 'Name', 'Gross (RM)', 'EPF Employee', 'EPF Employer', 'SOCSO Employee', 'SOCSO Employer', 'EIS Employee', 'EIS Employer', 'PCB']);
-        foreach ($run->lines()->with('employee')->get()->sortBy(fn ($l) => $l->employee->code) as $l) {
-            fputcsv($out, array_merge([$l->employee->code, $l->employee->name], array_map(fn ($s) => number_format($s / 100, 2, '.', ''), [$l->gross_sen, $l->epf_ee_sen, $l->epf_er_sen, $l->socso_ee_sen, $l->socso_er_sen, $l->eis_ee_sen, $l->eis_er_sen, $l->pcb_sen])));
+        fputcsv($out, ['ID', 'Name', 'EPF no.', 'SOCSO no.', 'Tax no.', 'Gross', 'EPF employee', 'EPF employer', 'SOCSO employee', 'SOCSO employer', 'EIS employee', 'EIS employer', 'PCB', 'HRD levy']);
+        foreach ($run->lines()->with('employee.details')->get()->sortBy(fn ($l) => $l->employee->code) as $l) {
+            $d = $l->employee->details;
+            fputcsv($out, array_merge([$l->employee->code, $l->employee->name, $d?->epf_no, '', $d?->tax_no],
+                array_map(fn ($s) => number_format($s / 100, 2, '.', ''), [$l->gross_sen, $l->epf_ee_sen, $l->epf_er_sen, $l->socso_ee_sen, $l->socso_er_sen, $l->eis_ee_sen, $l->eis_er_sen, $l->pcb_sen, $l->hrd_er_sen])));
         }
         rewind($out);
 

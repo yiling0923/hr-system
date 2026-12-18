@@ -12,6 +12,17 @@ use Livewire\Component;
 /** One pay run: the people, the figures, and the steps (prepare, submit, approve, pay). */
 class Show extends Component
 {
+    use ViewsSlip;
+
+    /** submit | approve: the confirm window that is open */
+    public string $confirm = '';
+
+    public bool $cannotPayOpen = false;
+
+    public bool $bankWarnOpen = false;
+
+    public string $eOtherDesc = '';
+
     public PayRun $run;
 
     public ?int $editId = null;
@@ -66,11 +77,18 @@ class Show extends Component
 
     public function refreshRun(): void
     {
-        $this->run(fn ($r) => Payroll::refresh($this->me(), $r), 'Leave, attendance and salary pulled again');
+        $this->run(fn ($r) => Payroll::refresh($this->me(), $r), 'Recalculated');
+    }
+
+    public function ask(string $what): void
+    {
+        abort_unless(in_array($what, ['submit', 'approve'], true), 404);
+        $this->confirm = $what;
     }
 
     public function submit(): void
     {
+        $this->confirm = '';
         try {
             $warn = Payroll::submit($this->me(), $this->fresh());
         } catch (ValidationException $e) {
@@ -78,11 +96,12 @@ class Show extends Component
 
             return;
         }
-        $this->dispatch('toast', message: $warn ? 'Submitted. '.count($warn).' details are still missing' : 'Submitted for approval');
+        $this->dispatch('toast', message: 'Sent to the GM / CEO for approval'.($warn ? '. '.count($warn).' details are still missing' : ''));
     }
 
     public function approve(): void
     {
+        $this->confirm = '';
         $this->run(fn ($r) => Payroll::approve($this->me(), $r), 'Pay run approved');
     }
 
@@ -112,14 +131,41 @@ class Show extends Component
     {
         abort_unless($this->me()->isHr(), 403);
         $this->paidNote = '';
+        if (Payroll::withoutBank($this->fresh())->isNotEmpty() && $this->run->status === 'Approved') {
+            $this->cannotPayOpen = true;
+
+            return;
+        }
         $this->paidOpen = true;
     }
 
     public function savePaid(): void
     {
-        if ($this->run(fn ($r) => Payroll::markPaid($this->me(), $r, $this->paidNote), 'Marked as paid and locked')) {
+        if ($this->run(fn ($r) => Payroll::markPaid($this->me(), $r, $this->paidNote), 'Paid — payslips released')) {
             $this->paidOpen = false;
         }
+    }
+
+    /** Bank file: warn first when some people have no bank details and would be left out. */
+    public function bank(bool $force = false): void
+    {
+        abort_unless($this->me()->isHr() && in_array($this->fresh()->status, ['Approved', 'Paid'], true), 403);
+        $miss = Payroll::withoutBank($this->run);
+        if ($miss->isNotEmpty() && ! $force) {
+            $this->bankWarnOpen = true;
+
+            return;
+        }
+        $this->bankWarnOpen = false;
+        $this->dispatch('toast', message: $miss->isNotEmpty() ? 'Bank file exported · '.$miss->count().' left out (no bank details)' : 'Bank file exported');
+        $this->js("window.location.href = '".route('payroll.bank', $this->run)."'");
+    }
+
+    public function statutory(): void
+    {
+        abort_unless($this->me()->isHr() && in_array($this->fresh()->status, ['Approved', 'Paid'], true), 403);
+        $this->dispatch('toast', message: 'Statutory summary exported');
+        $this->js("window.location.href = '".route('payroll.statutory', $this->run)."'");
     }
 
     public function openEdit(int $id): void
@@ -133,6 +179,7 @@ class Show extends Component
         $this->eOther = $f($l->other_deduction_sen);
         $this->ePcb = $l->pcb_overridden ? number_format($l->pcb_sen / 100, 2, '.', '') : '';
         $this->eNote = (string) $l->adjust_note;
+        $this->eOtherDesc = (string) $l->other_desc;
         $this->resetValidation();
     }
 
@@ -140,22 +187,23 @@ class Show extends Component
     {
         $this->resetValidation();
         try {
-            Payroll::adjust($this->me(), PayLine::where('pay_run_id', $this->run->id)->findOrFail($this->editId), $this->eAllowance, $this->eBonus, $this->eOther, $this->ePcb, $this->eNote);
+            Payroll::adjust($this->me(), PayLine::where('pay_run_id', $this->run->id)->findOrFail($this->editId), $this->eAllowance, $this->eBonus, $this->eOther, $this->ePcb, $this->eNote, $this->eOtherDesc);
         } catch (ValidationException $e) {
             foreach ($e->errors() as $field => $msgs) {
-                $this->addError(['allowance' => 'eAllowance', 'bonus' => 'eBonus', 'other' => 'eOther', 'pcb' => 'ePcb', 'note' => 'eNote'][$field] ?? 'eNote', $msgs[0]);
+                $this->addError(['allowance' => 'eAllowance', 'bonus' => 'eBonus', 'other' => 'eOther', 'pcb' => 'ePcb', 'note' => 'eNote', 'otherDesc' => 'eOtherDesc'][$field] ?? 'eNote', $msgs[0]);
             }
 
             return;
         }
         $this->editId = null;
-        $this->dispatch('toast', message: 'Pay line updated');
+        $this->dispatch('toast', message: 'Pay line saved');
     }
 
     public function closeModals(): void
     {
         $this->editId = null;
-        $this->backOpen = $this->paidOpen = false;
+        $this->backOpen = $this->paidOpen = $this->cannotPayOpen = $this->bankWarnOpen = false;
+        $this->confirm = '';
         $this->resetValidation();
     }
 
@@ -165,11 +213,14 @@ class Show extends Component
         $run = $this->fresh();
         $all = $run->lines()->with('employee.department', 'employee.details')->get()->sortBy(fn ($l) => $l->employee->code)->values();
         $lines = $all->filter(fn (PayLine $l) => Payroll::canSeeLine($me, $l))->values();   // the GM never sees the CEO's line, and the totals leave it out
+        $hiddenLines = $all->reject(fn (PayLine $l) => Payroll::canSeeLine($me, $l))->values();
 
         return view('livewire.payroll.show', [
             'run' => $run, 'lines' => $lines, 'isHr' => $me->isHr(), 'canApprove' => Payroll::canApprove($me, $run),
-            'hidden' => $all->count() - $lines->count(),
-            'tot' => ['gross' => $lines->sum('gross_sen'), 'ded' => $lines->sum(fn ($l) => $l->deductionsSen()), 'net' => $lines->sum('net_sen'), 'er' => $lines->sum(fn ($l) => $l->employerSen())],
+            'hidden' => $hiddenLines->count(), 'all' => $all, 'visibleIds' => $lines->pluck('id')->all(),
+            'tot' => ['gross' => $lines->sum('gross_sen'), 'ded' => $lines->sum(fn ($l) => $l->deductionsSen() - $l->other_deduction_sen), 'net' => $lines->sum('net_sen'), 'er' => $lines->sum(fn ($l) => $l->gross_sen + $l->employerSen())],
+            'noBankNames' => Payroll::withoutBank($run)->pluck('name'),
+            'events' => $run->events()->get(), 'slip' => $this->slipView(),
             'missing' => $lines->mapWithKeys(fn ($l) => [$l->id => Payroll::missing($l->employee)]),
             'editing' => $this->editId ? PayLine::with('employee')->find($this->editId) : null,
         ]);

@@ -41,5 +41,15 @@ return [
         'eis_er_bp' => 20,
         'wage_ceiling_sen' => 600000,       // SOCSO and EIS are worked out on wages up to RM6,000
         'intern_eis' => 1,                  // 1 = interns pay EIS too, 0 = switched off
+        'intern_epf' => 1,                  // same for EPF
+        'intern_socso' => 1,                // same for SOCSO
+        'hrd_bp' => 0,                      // HRD Corp levy, employer only (0 = off, 100 = 1.00%)
+        'day_divisor' => 26,                // one day of pay = monthly pay / this
+        'rates_effective' => '2026-01-01',  // "effective from" date shown on the rates
+        'relief_self_sen' => 900000,        // tax estimate reliefs (yearly)
+        'relief_spouse_sen' => 400000,
+        'relief_child_sen' => 200000,
+        'relief_epf_sen' => 400000,
+        'relief_socso_sen' => 35000,
     ],
 ];

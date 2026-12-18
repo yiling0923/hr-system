@@ -37,6 +37,11 @@ class Index extends Component
     #[Url(except: '')]
     public string $status = '';
 
+    #[Url(except: '')]
+    public string $dept = '';
+
+    public string $calDay = '';
+
     /** @var array<int, string> ticked request ids */
     public array $selected = [];
 
@@ -64,14 +69,25 @@ class Index extends Component
 
     public string $rejectNote = '';
 
+    // MC not acceptable (HR): 'one:ID' or 'bulk'
+    public ?string $mcNoFor = null;
+
+    public string $mcNote = '';
+
+    // confirm modal for bulk approve / verify / cancel
+    public ?string $bulkAsk = null;
+
     // birthday gift
     public ?int $giftFor = null;
+
+    public string $giftOn = '';
 
     public string $giftNote = '';
 
     public function mount(): void
     {
         $this->month = $this->month !== '' ? $this->month : today()->format('Y-m');
+        $this->calDay = today()->format('Y-m-d');
     }
 
     private function me(): Employee
@@ -101,9 +117,36 @@ class Index extends Component
         $this->month = $this->selectedMonth()->addMonths($by)->format('Y-m');
     }
 
+    public function thisMonth(): void
+    {
+        $this->month = today()->format('Y-m');
+        $this->calDay = today()->format('Y-m-d');
+    }
+
+    public function pickDay(string $date): void
+    {
+        try {
+            $this->calDay = CarbonImmutable::createFromFormat('Y-m-d', $date)->format('Y-m-d');
+        } catch (\Throwable) {
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset('type', 'status', 'dept', 'search');
+        $this->selected = [];
+    }
+
+    /** Header checkbox: tick every selectable row shown, or clear them all. */
+    public function toggleAll(array $ids): void
+    {
+        $ids = array_map('strval', $ids);
+        $this->selected = count(array_diff($ids, $this->selected)) === 0 ? [] : $ids;
+    }
+
     public function updated($name): void
     {
-        if (in_array($name, ['search', 'type', 'status'], true)) {
+        if (in_array($name, ['search', 'type', 'status', 'dept'], true)) {
             $this->selected = [];
         }
     }
@@ -145,6 +188,7 @@ class Index extends Component
     {
         $me = $this->me();
         $this->resetValidation();
+        $this->rBearsName = $this->rPanel;
         if ($this->rType === 'Sick' && $this->rMc) {
             $this->validate(['rMc' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']], ['rMc.mimes' => 'The MC must be a PDF, JPG or PNG file.', 'rMc.max' => 'The MC must be 10 MB or smaller.'], ['rMc' => 'MC']);
         }
@@ -257,12 +301,34 @@ class Index extends Component
         }
     }
 
-    public function rejectMc(int $id): void
+    public function askMcNo(string $which): void
     {
         abort_unless($this->me()->isHr(), 403);
-        if ($this->run(fn () => Leave::rejectMc($this->find($id), $this->me()))) {
-            $this->dispatch('toast', message: 'MC not acceptable: the sick leave is now unpaid');
+        $this->mcNoFor = $which;
+        $this->mcNote = '';
+        $this->resetValidation();
+    }
+
+    public function saveMcNo(): void
+    {
+        abort_unless($this->me()->isHr(), 403);
+        $this->validate(['mcNote' => ['required', 'string', 'min:3', 'max:150']], [], ['mcNote' => 'reason']);
+        $me = $this->me();
+        if ($this->mcNoFor === 'bulk') {
+            $done = 0;
+            foreach ($this->selectedRequests() as $r) {
+                if ($r->mc_status === 'Pending check' && $this->run(fn () => Leave::rejectMc($r, $me, $this->mcNote))) {
+                    $done++;
+                }
+            }
+            $this->selected = [];
+            $msg = "Marked not acceptable {$done}";
+        } else {
+            $this->run(fn () => Leave::rejectMc($this->find((int) substr((string) $this->mcNoFor, 4)), $me, $this->mcNote));
+            $msg = 'MC not acceptable: the sick leave is now unpaid';
         }
+        $this->mcNoFor = null;
+        $this->dispatch('toast', message: $msg);
     }
 
     public function acknowledge(int $id): void
@@ -293,6 +359,42 @@ class Index extends Component
         $this->selected = [];
     }
 
+    /** Which of the ticked rows each bulk action applies to. */
+    private function eligible(string $mode, Collection $rows): Collection
+    {
+        $me = $this->me();
+
+        return $rows->filter(fn (LeaveRequest $r) => match ($mode) {
+            'ok', 'no' => $r->status === 'Pending' && $me->canApproveLeave($r->employee),
+            'mcok', 'mcno' => $me->isHr() && $r->mc_status === 'Pending check' && ! in_array($r->status, ['Rejected', 'Cancelled'], true),
+            'cancel' => $r->employee_id === $me->id && $r->status === 'Pending',
+            default => false,
+        })->values();
+    }
+
+    /** Open the confirm (or reason) modal for a bulk action. */
+    public function askBulk(string $mode): void
+    {
+        $rows = $this->selectedRequests();
+        if ($this->eligible($mode, $rows)->isEmpty()) {
+            $this->dispatch('toast', message: ['ok' => 'Select pending requests you can approve', 'no' => 'Select pending requests you can approve', 'mcok' => 'Select sick leave with an MC to verify', 'mcno' => 'Select sick leave with an MC to verify', 'cancel' => 'Select your own pending requests'][$mode] ?? 'Nothing to do', error: true);
+
+            return;
+        }
+        match ($mode) {
+            'no' => $this->askReject('bulk'),
+            'mcno' => $this->askMcNo('bulk'),
+            default => $this->bulkAsk = $mode,
+        };
+    }
+
+    public function confirmBulk(): void
+    {
+        $mode = (string) $this->bulkAsk;
+        $this->bulkAsk = null;
+        $this->bulk($mode);
+    }
+
     public function bulk(string $mode): void
     {
         $me = $this->me();
@@ -303,7 +405,6 @@ class Index extends Component
             $ok = match ($mode) {
                 'ok' => $r->status === 'Pending' && $me->canApproveLeave($r->employee) && $this->run(fn () => Leave::approve($r, $me)),
                 'mcok' => $me->isHr() && $r->mc_status === 'Pending check' && $this->run(fn () => Leave::verifyMc($r, $me)),
-                'mcno' => $me->isHr() && $r->mc_status === 'Pending check' && $this->run(fn () => Leave::rejectMc($r, $me)),
                 'cancel' => $r->employee_id === $me->id && $r->status === 'Pending' && $this->run(fn () => Leave::cancel($r, $me)),
                 default => false,
             };
@@ -320,14 +421,15 @@ class Index extends Component
         abort_unless($this->me()->isHr(), 403);
         $this->giftFor = $employeeId;
         $this->giftNote = '';
+        $this->giftOn = today()->format('Y-m-d');
     }
 
     public function saveGift(): void
     {
         abort_unless($this->me()->isHr(), 403);
-        $this->validate(['giftNote' => ['nullable', 'string', 'max:120']], [], ['giftNote' => 'note']);
+        $this->validate(['giftNote' => ['nullable', 'string', 'max:120'], 'giftOn' => ['required', 'date_format:Y-m-d', 'before_or_equal:today']], [], ['giftNote' => 'note', 'giftOn' => 'date']);
         $e = Employee::findOrFail($this->giftFor);
-        if ($this->run(fn () => Leave::giveGift($e, $this->me(), trim($this->giftNote) ?: null))) {
+        if ($this->run(fn () => Leave::giveGift($e, $this->me(), trim($this->giftNote) ?: null, $this->selectedMonth()->year, $this->giftOn))) {
             $this->dispatch('toast', message: "Gift for {$e->name} marked as given");
         }
         $this->giftFor = null;
@@ -336,7 +438,7 @@ class Index extends Component
     public function undoGift(int $employeeId): void
     {
         abort_unless($this->me()->isHr(), 403);
-        Leave::undoGift(Employee::findOrFail($employeeId), $this->me());
+        Leave::undoGift(Employee::findOrFail($employeeId), $this->me(), $this->selectedMonth()->year);
         $this->dispatch('toast', message: 'Gift marked as not given');
     }
 
@@ -347,24 +449,65 @@ class Index extends Component
         return LeaveRequest::with(['employee.department', 'decider'])->orderByDesc('from_on')->orderByDesc('id');
     }
 
+    /** Search, type, status and department filters shared by every list tab. */
+    private function filtered(Collection $rows): Collection
+    {
+        $q = mb_strtolower(trim($this->search));
+
+        return $rows->filter(fn (LeaveRequest $r) => ($this->type === '' || $r->type === $this->type)
+            && ($this->status === '' || $r->status === $this->status)
+            && ($this->dept === '' || (string) $r->employee->department_id === $this->dept)
+            && ($q === '' || str_contains(mb_strtolower($r->employee->name.' '.$r->reason.' '.$r->code), $q)))->values();
+    }
+
+    /**
+     * @return array{weeks: array, bars: array, people: int, day: array}
+     */
     private function calendar(Collection $people): array
     {
         $first = $this->selectedMonth();
         $last = $first->endOfMonth();
         $reqs = LeaveRequest::with('employee')->whereIn('status', ['Pending', 'Approved'])->whereIn('employee_id', $people->pluck('id'))
-            ->whereDate('from_on', '<=', $last)->whereDate('to_on', '>=', $first)->get();
+            ->when($this->type, fn ($q) => $q->where('type', $this->type))
+            ->whereDate('from_on', '<=', $last)->whereDate('to_on', '>=', $first)->get()
+            ->when($this->dept !== '', fn ($c) => $c->filter(fn ($r) => (string) $r->employee->department_id === $this->dept))->values();
         $weeks = [];
+        $bars = [];
         $d = $first->startOfWeek();
         while ($d->lte($last)) {
+            $ws = $d;
+            $we = $d->addDays(6);
             $week = [];
             for ($i = 0; $i < 7; $i++) {
                 $week[] = ['date' => $d, 'in' => $d->month === $first->month, 'holiday' => WorkCalendar::holidayName($d), 'weekend' => $d->isWeekend(), 'leave' => $reqs->filter(fn ($r) => $r->covers($d))->values()];
                 $d = $d->addDay();
             }
+            $segs = $reqs->filter(fn ($r) => $r->from_on->lte($we) && $r->to_on->gte($ws))
+                ->sortBy(fn ($r) => $r->from_on->format('Y-m-d').$r->employee->name)->map(function ($r) use ($ws, $we) {
+                    $s0 = $r->from_on->lt($ws) ? $ws : $r->from_on;
+                    $e0 = $r->to_on->gt($we) ? $we : $r->to_on;
+
+                    return ['r' => $r, 'c0' => (int) $ws->diffInDays($s0), 'c1' => (int) $ws->diffInDays($e0), 'left' => $r->from_on->lt($ws), 'right' => $r->to_on->gt($we), 'lane' => 0];
+                })->values()->all();
+            $lanes = [];
+            foreach ($segs as $k => $g) {
+                $l = 0;
+                while (isset($lanes[$l]) && $lanes[$l] >= $g['c0']) {
+                    $l++;
+                }
+                $lanes[$l] = $g['c1'];
+                $segs[$k]['lane'] = $l;
+            }
+            $hasHol = collect($week)->contains(fn ($c) => $c['holiday']);
+            $top = $hasHol ? 70 : 46;
+            $bars[] = ['segs' => $segs, 'top' => $top, 'height' => max(116, $top + 2 + count($lanes) * 26 + 12)];
             $weeks[] = $week;
         }
+        $sel = CarbonImmutable::parse($this->calDay);
+        $selHol = WorkCalendar::holidayName($sel);
+        $dayList = ($sel->isWeekend() || $selHol) ? collect() : $reqs->filter(fn ($r) => $r->covers($sel))->sortBy(fn ($r) => $r->employee->name)->values();
 
-        return $weeks;
+        return ['weeks' => $weeks, 'bars' => $bars, 'people' => $reqs->pluck('employee_id')->unique()->count(), 'day' => ['date' => $sel, 'holiday' => $selHol, 'weekend' => $sel->isWeekend(), 'list' => $dayList]];
     }
 
     private function birthdays(): Collection
@@ -372,17 +515,31 @@ class Index extends Component
         $m = $this->selectedMonth();
         $year = $m->year;
         $gifts = BirthdayGift::where('year', $year)->get()->keyBy('employee_id');
-        $leaves = LeaveRequest::where('type', 'Birthday')->whereIn('status', ['Pending', 'Approved'])->whereYear('from_on', $year)->get()->groupBy('employee_id');
+        $leaves = LeaveRequest::where('type', 'Birthday')->whereIn('status', ['Pending', 'Approved'])->whereYear('from_on', $year)->whereMonth('from_on', $m->month)->get()->groupBy('employee_id');
+        $q = mb_strtolower(trim($this->search));
+        $thisMonth = $m->format('Y-m') === today()->format('Y-m');
 
         return Employee::active()->with('department')->whereNotNull('date_of_birth')->whereMonth('date_of_birth', $m->month)->get()
-            ->map(function (Employee $e) use ($m, $year, $gifts, $leaves) {
+            ->filter(fn (Employee $e) => $q === '' || str_contains(mb_strtolower($e->name.' '.$e->code.' '.$e->department->name), $q))
+            ->map(function (Employee $e) use ($m, $year, $gifts, $leaves, $thisMonth) {
                 $bday = Leave::birthday($e, $year);
                 $over = $m->endOfMonth()->lt(today());
                 $mine = $leaves->get($e->id, collect());
-                $leaveState = $mine->isNotEmpty() ? ($mine->every(fn ($r) => $r->to_on->lt(today())) ? 'Used' : 'Booked') : ($over ? 'Expired' : 'Not used');
+                if ($mine->contains('status', 'Pending')) {
+                    [$leaveLabel, $leaveBadge, $leaveState] = ['Waiting For Approval', 'b-amber', 'Booked'];
+                } elseif ($mine->isNotEmpty()) {
+                    $r = $mine->first();
+                    $taken = $r->from_on->lte(today());
+                    [$leaveLabel, $leaveBadge, $leaveState] = [($taken ? 'Taken ' : 'Booked ').$r->from_on->format('j M').($r->half ? ' (Half Day)' : ''), $taken ? 'b-green' : 'b-blue', $taken ? 'Used' : 'Booked'];
+                } else {
+                    [$leaveLabel, $leaveBadge, $leaveState] = $over ? ['Not Used — Expired', 'b-grey', 'Expired'] : ['Not Used Yet', 'b-purple', 'Not used'];
+                }
                 $gift = $gifts->get($e->id);
+                $giftState = $gift ? 'Given' : ($over ? 'Overdue' : 'Pending');
+                $giftLabel = $gift ? 'Given '.$gift->given_on->format('j M') : ($over ? 'Overdue' : ($thisMonth ? 'To Give' : 'Upcoming'));
 
-                return ['e' => $e, 'bday' => $bday, 'leave' => $leaveState, 'days' => $mine->sum('days'), 'gift' => $gift, 'giftState' => $gift ? 'Given' : ($over ? 'Overdue' : 'Pending')];
+                return ['e' => $e, 'bday' => $bday, 'leave' => $leaveState, 'leaveLabel' => $leaveLabel, 'leaveBadge' => $leaveBadge, 'days' => $mine->sum('days'), 'gift' => $gift, 'giftState' => $giftState, 'giftLabel' => $giftLabel,
+                    'giftBadge' => $gift ? 'b-green' : ($over ? 'b-red' : ($thisMonth ? 'b-amber' : 'b-grey'))];
             })->sortBy(fn ($row) => $row['bday']->day)->values();
     }
 
@@ -392,20 +549,18 @@ class Index extends Component
         $people = Employee::visibleTo($me)->active()->get();
         $scopeIds = $people->pluck('id');
 
-        $mine = $this->requestsQuery()->where('employee_id', $me->id)->get();
+        $mine = $this->filtered($this->requestsQuery()->where('employee_id', $me->id)->get());
         $toApprove = collect();
         $mcQueue = collect();
         if (in_array($this->tab, ['approve'], true)) {
-            $toApprove = $this->requestsQuery()->where('status', 'Pending')->get()->filter(fn ($r) => $me->canApproveLeave($r->employee))->values();
+            $toApprove = $this->filtered($this->requestsQuery()->where('status', 'Pending')->get()->filter(fn ($r) => $me->canApproveLeave($r->employee))->values());
             if ($me->isHr()) {
-                $mcQueue = $this->requestsQuery()->where('mc_status', 'Pending check')->whereNotIn('status', ['Rejected', 'Cancelled'])->get()->reject(fn ($r) => $toApprove->contains('id', $r->id))->values();
+                $mcQueue = $this->filtered($this->requestsQuery()->where('mc_status', 'Pending check')->whereNotIn('status', ['Rejected', 'Cancelled'])->get()->reject(fn ($r) => $toApprove->contains('id', $r->id))->values());
             }
         }
         $everyone = collect();
         if ($this->tab === 'everyone') {
-            $everyone = $this->requestsQuery()->whereIn('employee_id', $scopeIds)
-                ->when($this->type, fn ($q) => $q->where('type', $this->type))->when($this->status, fn ($q) => $q->where('status', $this->status))->get()
-                ->when(trim($this->search) !== '', fn ($c) => $c->filter(fn ($r) => str_contains(mb_strtolower($r->employee->name.' '.$r->reason.' '.$r->code), mb_strtolower(trim($this->search)))))->values();
+            $everyone = $this->filtered($this->requestsQuery()->whereIn('employee_id', $scopeIds)->get());
         }
 
         $approveCount = LeaveRequest::with('employee')->where('status', 'Pending')->get()->filter(fn ($r) => $me->canApproveLeave($r->employee))->count()
@@ -416,15 +571,24 @@ class Index extends Component
             : collect();
 
         $birthdayLeft = Leave::isBirthdayMonth($me) ? Leave::birthdayLeft($me) : null;
+        $cal = $this->tab === 'calendar' ? $this->calendar($people) : null;
+        $birthdays = $this->tab === 'birthdays' && $me->seesAll() ? $this->birthdays() : collect();
+
+        $everyoneTab = $me->seesAll() || $me->isHead();
 
         return view('livewire.leave.index', [
             'me' => $me,
             'mine' => $mine,
             'toApprove' => $toApprove, 'mcQueue' => $mcQueue, 'everyone' => $everyone, 'notices' => $notices,
             'approveCount' => $approveCount,
-            'weeks' => $this->tab === 'calendar' ? $this->calendar($people) : [],
+            'weeks' => $cal['weeks'] ?? [], 'bars' => $cal['bars'] ?? [], 'calPeople' => $cal['people'] ?? 0, 'calDayInfo' => $cal['day'] ?? null,
             'monthDate' => $this->selectedMonth(),
-            'birthdays' => $this->tab === 'birthdays' && $me->seesAll() ? $this->birthdays() : collect(),
+            'birthdays' => $birthdays,
+            'bdStats' => [
+                'total' => $birthdays->count(), 'toGive' => $birthdays->where('gift', null)->count(), 'given' => $birthdays->whereNotNull('gift')->count(),
+                'leave' => $birthdays->filter(fn ($b) => in_array($b['leave'], ['Used', 'Booked'], true))->count(),
+                'overdue' => $this->selectedMonth()->endOfMonth()->lt(today()),
+            ],
             'balances' => [
                 'Annual' => Leave::left($me, 'Annual'), 'Sick' => Leave::left($me, 'Sick'), 'Other' => Leave::left($me, 'Other'),
                 'Unpaid' => Leave::used($me, 'Unpaid'),
@@ -436,10 +600,15 @@ class Index extends Component
             'types' => array_values(array_filter(LeaveRequest::TYPES, fn ($t) => $t !== 'Birthday' || ($birthdayLeft ?? 0) > 0)),
             'allTypes' => LeaveRequest::TYPES,
             'canBirthdays' => $me->seesAll(),
-            'canEveryone' => $me->seesAll() || $me->isHead(),
+            'canEveryone' => $everyoneTab,
+            'canApproveTab' => $everyoneTab || $approveCount > 0,
             'selectedCount' => count($this->selected),
             'giftPerson' => $this->giftFor ? Employee::find($this->giftFor) : null,
-            'departments' => Department::count(),
+            'departments' => $me->seesAll() ? Department::orderBy('name')->get() : collect(),
+            'bulkRows' => $this->bulkAsk ? $this->eligible($this->bulkAsk, $this->selectedRequests()) : collect(),
+            'bulkLeft' => $this->bulkAsk ? $this->selectedRequests()->count() - $this->eligible($this->bulkAsk, $this->selectedRequests())->count() : 0,
+            'rejectRows' => $this->rejecting === 'bulk' ? $this->eligible('no', $this->selectedRequests()) : collect(),
+            'mcRows' => $this->mcNoFor === 'bulk' ? $this->eligible('mcno', $this->selectedRequests()) : collect(),
         ]);
     }
 }

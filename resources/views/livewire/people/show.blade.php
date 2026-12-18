@@ -10,14 +10,34 @@
                 <span class="badge {{ $e->status->badge() }}">{{ $e->status->value }}</span>
                 <span class="badge b-grey">{{ $e->department->name }}</span>
                 @if ($e->is_hr)<span class="badge b-teal">HR Admin</span>@endif
+                @if ($sameName->isNotEmpty())<span class="badge b-amber">Same name as {{ $sameName->pluck('code')->join(', ') }}</span>@endif
             </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-            @if ($canInvite)<button type="button" class="btn" wire:click="inviteLogin" wire:confirm="Send {{ $e->name }} a link to choose a password?"><x-ic name="mail" :size="15" />{{ $e->user ? 'Send Login Link' : 'Invite To Sign In' }}</button>@endif
-            @if ($canPromote)<button type="button" class="btn" wire:click="openPromote"><x-ic name="trend" :size="15" />Promote</button>@endif
-            @if ($canCancelExit)<button type="button" class="btn" wire:click="cancelExit" wire:confirm="Cancel the exit and keep {{ $e->name }}?"><x-ic name="redo" :size="15" />Cancel Exit</button>@endif
-            @if ($canExit)<button type="button" class="btn danger" wire:click="openExit"><x-ic name="logout" :size="15" />Start Exit</button>@endif
-            @if ($editMode)<a class="btn pri" href="{{ route('people.edit', $e) }}"><x-ic name="edit" :size="15" />Edit Details</a>@endif
+        @php
+            $st = $e->status->value;
+            $prob = in_array($st, ['Probation', 'Promotion probation'], true);
+            $hasMenu = ($canDecide && ($st === 'Intern' || $prob)) || $canInvite || $canCancelExit || $canExit || $editMode;
+        @endphp
+        <div class="hact">
+            @if ($canDecide && $st === 'Intern')<button type="button" class="btn pri" wire:click="openLc('convert')"><x-ic name="up" :size="15" />Convert To Probation</button>@endif
+            @if ($canDecide && $prob)
+                <button type="button" class="btn pri" wire:click="openLc('confirm')"><x-ic name="check" :size="15" />Confirm</button>
+                <button type="button" class="btn" wire:click="openLc('extend')"><x-ic name="redo" :size="15" />Extend</button>
+            @endif
+            @if ($canPromote)<button type="button" class="btn pri" wire:click="openPromote"><x-ic name="trend" :size="15" />Promote</button>@endif
+            @if ($hasMenu)
+                <button type="button" class="btn more" wire:click="toggleMenu" title="More"><x-ic name="more" :size="18" /></button>
+                @if ($menu)
+                    <div class="dmenu" wire:click.outside="toggleMenu" wire:click="toggleMenu">
+                        @if ($editMode)<a href="{{ route('people.edit', $e) }}"><x-ic name="edit" :size="15" />Edit Details</a>@endif
+                        @if ($canInvite)<a wire:click="inviteLogin" wire:confirm="Send {{ $e->name }} a link to choose a password?"><x-ic name="mail" :size="15" />{{ $e->user ? 'Send Login Link' : 'Invite To Sign In' }}</a>@endif
+                        @if ($canCancelExit)<a wire:click="cancelExit" wire:confirm="Cancel the exit and keep {{ $e->name }}?"><x-ic name="redo" :size="15" />Cancel Exit</a>@endif
+                        @if ($canDecide && $prob)<a class="dg" wire:click="openLc('notpassed')"><x-ic name="x" :size="15" />Not Passed</a>@endif
+                        @if ($canDecide && $st === 'Intern')<a class="dg" wire:click="openLc('endintern')"><x-ic name="logout" :size="15" />End Internship</a>@endif
+                        @if ($canExit && ! ($canDecide && $st === 'Intern'))<a class="dg" wire:click="openExit"><x-ic name="logout" :size="15" />Start Exit</a>@endif
+                    </div>
+                @endif
+            @endif
         </div>
     </div>
 
@@ -30,7 +50,7 @@
         @if ($period)
             @php $tot = max(1, $e->period_start->diffInDays($e->period_end)); $used = min($tot, max(0, (int) $e->period_start->diffInDays(today()))); $left = (int) today()->diffInDays($e->period_end, false); @endphp
             <div class="bar2 {{ $left <= 14 ? 'rd' : ($left <= 30 ? 'am' : '') }}" style="margin-top:14px"><i style="width:{{ round($used / $tot * 100) }}%"></i></div>
-            <small class="muted">Day {{ $used }} of {{ $tot }} · ends {{ $e->period_end->format('j M y') }}@if ($e->extensions->isNotEmpty()) · extended {{ $e->extensions->count() }}×@endif @if ($e->status->value === 'Promotion probation' && $e->prev_level) · if not passed, returns to {{ $e->prev_level }} and stays in the company @endif</small>
+            <small class="muted">Day {{ $used }} of {{ $tot }} · @if ($e->extensions->isNotEmpty())original end {{ ($e->extensions->sortBy('id')->first()->from_on ?? $e->period_end)->format('j M y') }} → extended to {{ $e->period_end->format('j M y') }}@else ends {{ $e->period_end->format('j M y') }}@endif @if ($e->status->value === 'Promotion probation' && $e->prev_level) · if not passed, returns to {{ $e->prev_level }} and stays in the company @endif</small>
         @endif
     </div>
 
@@ -203,6 +223,8 @@
             </div>
         </div>
     @endif
+
+    @include('livewire.people._lifecycle-modals')
 
     @if ($modal === 'promote')
         <div class="ov"><form class="mdl" wire:submit="savePromote">

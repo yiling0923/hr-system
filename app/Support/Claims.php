@@ -176,7 +176,7 @@ class Claims
         Audit::record('Claim Rejected', $c->code, "{$c->employee->name}: RM{$c->rm()} — ".trim($reason), $c->employee, actor: $me);
     }
 
-    public static function pay(Employee $me, Claim $c, string $reference): void
+    public static function pay(Employee $me, Claim $c, string $reference, ?string $paidOn = null): void
     {
         if (! self::canPay($me, $c)) {
             self::fail('claim', 'You cannot mark this claim as paid.');
@@ -185,7 +185,18 @@ class Claims
         if ($reference === '' || mb_strlen($reference) > 60) {
             self::fail('reference', 'Enter the bank transfer reference (up to 60 characters).');
         }
-        $c->update(['status' => 'Paid', 'paid_by' => $me->id, 'paid_at' => now(), 'payment_ref' => $reference]);
+        $when = now();
+        if ($paidOn !== null && $paidOn !== '') {
+            try {
+                $when = \Carbon\Carbon::createFromFormat('Y-m-d', $paidOn)->setTimeFrom(now());
+            } catch (\Throwable) {
+                self::fail('paid_on', 'Enter the date it was paid.');
+            }
+            if ($when->isFuture()) {
+                self::fail('paid_on', 'The paid-on date cannot be in the future.');
+            }
+        }
+        $c->update(['status' => 'Paid', 'paid_by' => $me->id, 'paid_at' => $when, 'payment_ref' => $reference]);
         Audit::record('Claim Paid', $c->code, "{$c->employee->name}: RM{$c->rm($c->approved_sen)}, ref {$reference}", $c->employee, actor: $me);
     }
 

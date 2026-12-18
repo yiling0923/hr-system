@@ -20,6 +20,15 @@ class Index extends Component
     #[Url(except: 'onboarding')]
     public string $tab = 'onboarding';
 
+    /** Code of the person just hired: shows the step-by-step banner until it is dismissed. */
+    #[Url(except: '')]
+    public string $new = '';
+
+    public function dismissBanner(): void
+    {
+        $this->new = '';
+    }
+
     public function mount(): void
     {
         abort_unless(Auth::user()->employee->canRecruit(), 403);
@@ -31,6 +40,11 @@ class Index extends Component
         abort_unless($me->isHr(), 403, 'Only HR can tick onboarding tasks.');
         $task = OnboardingTask::findOrFail($taskId);
         $onb = Onboarding::with('employee')->findOrFail($task->onboarding_id);
+        if ($task->key === 'form_signed') {
+            $this->dispatch('toast', message: 'This ticks itself when the Employee information form is saved', error: true);
+
+            return;
+        }
 
         if ($task->done_at) {
             $task->update(['done_at' => null, 'done_by' => null]);
@@ -88,11 +102,23 @@ class Index extends Component
             $task->update(['done_at' => now(), 'done_by' => $me->id]);
             Audit::record('Exit Task Done', $exit->employee->name, $task->title, $exit->employee);
         }
-        if ($exit->tasks()->whereNull('done_at')->count() === 0) {
-            $exit->update(['status' => 'Completed', 'completed_at' => now()]);
-            Audit::record('Exit Completed', $exit->employee->name, 'All exit tasks done', $exit->employee);
-            $this->dispatch('toast', message: $exit->employee->name.': exit checklist completed');
+    }
+
+    /** Close the exit checklist once every task is ticked. */
+    public function finishExit(int $exitId): void
+    {
+        $me = Auth::user()->employee;
+        abort_unless($me->isHr(), 403, 'Only HR can complete an exit.');
+        $exit = EmployeeExit::with('employee')->findOrFail($exitId);
+        abort_unless($exit->status === 'Open', 403);
+        if ($exit->tasks()->whereNull('done_at')->exists()) {
+            $this->dispatch('toast', message: 'Finish all tasks first', error: true);
+
+            return;
         }
+        $exit->update(['status' => 'Completed', 'completed_at' => now()]);
+        Audit::record('Exit Completed', $exit->employee->name, 'All exit tasks done', $exit->employee);
+        $this->dispatch('toast', message: $exit->employee->name.': exit checklist completed');
     }
 
     public function render()
@@ -104,12 +130,13 @@ class Index extends Component
 
         return view('livewire.onboarding.index', [
             'me' => $me,
+            'banner' => $this->new ? $all->first(fn ($o) => $o->employee->code === $this->new) : null,
             'open' => $all->where('status', 'Open')->values(),
             'done' => $all->where('status', 'Completed')->values(),
             'canTick' => $me->isHr(),
             'exitsOpen' => EmployeeExit::with(['employee.department', 'tasks'])->where('status', 'Open')
                 ->whereHas('employee', fn ($q) => $me->seesAll() ? $q : $q->where('department_id', $me->department_id))->orderBy('last_working_day')->get(),
-            'exitsDone' => EmployeeExit::with('employee.department')->where('status', 'Completed')
+            'exitsDone' => EmployeeExit::with(['employee.department', 'tasks'])->where('status', 'Completed')
                 ->whereHas('employee', fn ($q) => $me->seesAll() ? $q : $q->where('department_id', $me->department_id))->orderByDesc('completed_at')->limit(30)->get(),
         ]);
     }

@@ -78,7 +78,7 @@ class PayrollRulesTest extends TestCase
         $this->assertSame(0, $old['socso_ee']);
         $this->assertSame(5000, $old['socso_er']);
         $this->assertSame(0, $old['eis_ee']);
-        // interns pay EPF and SOCSO; EIS can be switched off
+        // interns pay EPF and SOCSO; each can be switched off
         $this->assertSame(800, Payroll::statutory(400000, 22, true)['eis_ee']);
         \App\Models\Setting::put('intern_eis', 0);
         $i = Payroll::statutory(400000, 22, true);
@@ -133,7 +133,6 @@ class PayrollRulesTest extends TestCase
         $run = Payroll::prepare($hr, '2026-03');
         $line = $run->lines()->where('employee_id', $this->emp('Rex')->id)->first();
         $before = $line->gross_sen;
-        $this->refuses(fn () => Payroll::adjust($hr, $line, '200', '', '', '', ''), 'note');
         $this->refuses(fn () => Payroll::adjust($hr, $line, 'abc', '', '', '', 'x'), 'allowance');
         Payroll::adjust($hr, $line, '200', '', '50', '12.34', 'Transport allowance');
         $line->refresh();
@@ -200,9 +199,9 @@ class PayrollRulesTest extends TestCase
 
     public function test_net_pay_in_words(): void
     {
-        $this->assertSame('One Thousand Two Hundred Thirty-Four Ringgit And Fifty Sen Only', Payslip::words(123450));
-        $this->assertSame('Zero Ringgit And Five Sen Only', Payslip::words(5));
-        $this->assertSame('Two Million Ringgit Only', Payslip::words(200000000));
+        $this->assertSame('Ringgit Malaysia One Thousand Two Hundred and Thirty Four and Sen Fifty Only', Payslip::words(123450));
+        $this->assertSame('Ringgit Malaysia Zero and Sen Five Only', Payslip::words(5));
+        $this->assertSame('Ringgit Malaysia Two Million Only', Payslip::words(200000000));
     }
 
     public function test_only_hr_changes_rates_and_it_is_audited(): void

@@ -30,6 +30,8 @@ class EditDetailsTest extends TestCase
         $rex = $this->emp('Rex');
 
         $this->signInAs('Ellie');
+        $this->get(route('people.edit', $rex))->assertRedirect(route('people.information', $rex));   // HR edits everything on the one full form
+        $this->signInAs('Ah Fa');
         $this->get(route('people.edit', $rex))->assertOk();
         $this->signInAs('Gan Siong Yi');
         $this->get(route('people.edit', $rex))->assertOk();                          // limited
@@ -39,9 +41,9 @@ class EditDetailsTest extends TestCase
         $this->get(route('people.edit', $rex))->assertForbidden();
     }
 
-    public function test_hr_saves_tidied_values_and_the_change_is_audited(): void
+    public function test_a_full_editor_saves_tidied_values_and_the_change_is_audited(): void
     {
-        $this->signInAs('Ellie');
+        $this->signInAs('Ah Fa');
         $rex = $this->emp('Rex');
 
         Livewire::test(Edit::class, ['employee' => $rex])
@@ -59,7 +61,7 @@ class EditDetailsTest extends TestCase
 
     public function test_bad_values_are_refused_and_nothing_is_saved(): void
     {
-        $this->signInAs('Ellie');
+        $this->signInAs('Ah Fa');
         $rex = $this->emp('Rex');
         $phone = $rex->phone;
 
@@ -73,7 +75,7 @@ class EditDetailsTest extends TestCase
 
     public function test_ic_numbers_are_checked_and_formatted(): void
     {
-        $this->signInAs('Ellie');
+        $this->signInAs('Ah Fa');
         $page = Livewire::test(Edit::class, ['employee' => $this->emp('Rex')]);
 
         foreach (['900230145566', '901301145566', '900101005566', '12345', '991399145566'] as $bad) {
@@ -85,7 +87,7 @@ class EditDetailsTest extends TestCase
 
     public function test_a_duplicate_ic_number_is_refused_with_the_owners_name(): void
     {
-        $this->signInAs('Ellie');
+        $this->signInAs('Ah Fa');
 
         Livewire::test(Edit::class, ['employee' => $this->emp('Chris')])
             ->set('id_number', '930328-02-3325')->call('save')
@@ -94,7 +96,7 @@ class EditDetailsTest extends TestCase
 
     public function test_a_passport_holder_needs_a_valid_passport_and_a_date_of_birth(): void
     {
-        $this->signInAs('Ellie');
+        $this->signInAs('Ah Fa');
         $chris = $this->emp('Chris');
         $page = Livewire::test(Edit::class, ['employee' => $chris])->set('id_type', 'passport')->set('nationality', 'Japanese');
 
@@ -111,7 +113,7 @@ class EditDetailsTest extends TestCase
 
     public function test_the_birth_date_is_filled_in_from_the_ic_when_left_blank(): void
     {
-        $this->signInAs('Ellie');
+        $this->signInAs('Ah Fa');
         $chris = $this->emp('Chris');
 
         Livewire::test(Edit::class, ['employee' => $chris])->set('id_number', '910909105566')->set('date_of_birth', '')->call('save')->assertHasNoErrors();
@@ -121,7 +123,7 @@ class EditDetailsTest extends TestCase
 
     public function test_salary_is_saved_in_sen_and_the_audit_line_does_not_carry_the_amount(): void
     {
-        $this->signInAs('Ellie');
+        $this->signInAs('Ah Fa');
         $rex = $this->emp('Rex');
 
         Livewire::test(Edit::class, ['employee' => $rex])->set('salary', '5234.50')->call('save')->assertHasNoErrors();
@@ -167,7 +169,7 @@ class EditDetailsTest extends TestCase
 
     public function test_work_email_must_be_unique(): void
     {
-        $this->signInAs('Ellie');
+        $this->signInAs('Ah Fa');
 
         Livewire::test(Edit::class, ['employee' => $this->emp('Chris')])
             ->set('work_email', $this->emp('Rex')->work_email)->call('save')->assertHasErrors('work_email');
@@ -175,7 +177,7 @@ class EditDetailsTest extends TestCase
 
     public function test_saving_with_no_changes_says_so_and_writes_nothing(): void
     {
-        $this->signInAs('Ellie');
+        $this->signInAs('Ah Fa');
 
         Livewire::test(Edit::class, ['employee' => $this->emp('Rex')])->call('save')->assertHasNoErrors();
 

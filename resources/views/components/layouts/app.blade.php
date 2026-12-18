@@ -10,7 +10,7 @@
     @livewireStyles
 </head>
 <body>
-@php $me = auth()->user()->employee; @endphp
+@php $me = auth()->user()->employee; $badges = \App\Support\Nav::badges($me); @endphp
 <div class="layout" id="layout">
     <aside class="side" id="side">
         <div class="logo"><i>LN</i><div>LN HR<small>Worldwide Resources</small></div></div>
@@ -18,7 +18,7 @@
             @foreach (\App\Support\Nav::for($me) as $group)
                 <div class="ng">{{ $group['group'] }}</div>
                 @foreach ($group['items'] as $i)
-                    <a href="{{ route($i['route'], $i['params'] ?? []) }}" class="{{ \App\Support\Nav::active($i) ? 'on' : '' }}" title="{{ $i['label'] }}"><x-ic :name="$i['icon']" /><span>{{ $i['label'] }}</span></a>
+                    <a href="{{ route($i['route'], $i['params'] ?? []) }}" class="{{ \App\Support\Nav::active($i) ? 'on' : '' }}" title="{{ $i['label'] }}"><x-ic :name="$i['icon']" /><span>{{ $i['label'] }}</span>@if (($badges[$i['route']] ?? 0) > 0)<em class="nb" style="font-style:normal">{{ $badges[$i['route']] }}</em>@endif</a>
                 @endforeach
             @endforeach
         </nav>
@@ -26,6 +26,7 @@
     <div class="mainwrap">
         <header class="bar">
             <button type="button" class="ibtn" id="railBtn" data-tip="Collapse Sidebar"><x-ic name="menu" /></button>
+            <div class="srch" id="palBtn" role="button" tabindex="0"><x-ic name="search" /><span>Search people, candidates, documents…</span><kbd>Ctrl K</kbd></div>
             <div style="flex:1"></div>
             <livewire:attendance.check-in />
             <livewire:notifications.bell />
@@ -38,6 +39,7 @@
                     <x-avatar :employee="$me" />
                     <div><b>{{ $me->name }}</b><div class="small muted">{{ $me->roleLabel() }} · {{ $me->department->name }}</div></div>
                 </div>
+                <a class="pm" href="{{ route('people.show', $me) }}" style="display:flex"><x-ic name="users" /> My Profile</a>
                 <form method="post" action="{{ route('logout') }}">@csrf
                     <button class="pm" style="width:100%;text-align:left"><x-ic name="logout" /> Sign Out</button>
                 </form>
@@ -48,6 +50,8 @@
         </main>
     </div>
 </div>
+<livewire:people.drawer />
+<livewire:search />
 <div id="toasts">@if (session('status'))<div class="toast" role="status"><x-ic name="check" :size="16" />{{ session('status') }}</div>@endif</div>
 <script src="{{ asset('js/hr.js') }}"></script>
 @livewireScripts

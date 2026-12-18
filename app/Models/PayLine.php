@@ -11,7 +11,7 @@ class PayLine extends Model
 
     protected function casts(): array
     {
-        return ['unpaid_days' => 'float', 'pcb_overridden' => 'boolean'];
+        return ['unpaid_days' => 'float', 'pcb_overridden' => 'boolean', 'intern' => 'boolean'];
     }
 
     public function run(): BelongsTo
@@ -31,6 +31,6 @@ class PayLine extends Model
 
     public function employerSen(): int
     {
-        return $this->epf_er_sen + $this->socso_er_sen + $this->eis_er_sen;
+        return $this->epf_er_sen + $this->socso_er_sen + $this->eis_er_sen + $this->hrd_er_sen;
     }
 }

@@ -76,7 +76,7 @@ class LifecycleScreensTest extends TestCase
         $this->signInAs('Ellie');
         $os = $this->emp('Oswald');
 
-        Livewire::test(Index::class)->call('open', 'convert', $os->id)->set('level', 'Senior 1')->call('convertIt')->assertHasErrors('level');
+        Livewire::test(Index::class)->call('open', 'convert', $os->id)->set('level', 'Senior 2')->call('convertIt')->assertHasErrors('level');
         Livewire::test(Index::class)->call('open', 'convert', $os->id)->set('level', 'Junior 2')->call('convertIt')->assertHasNoErrors();
         $this->assertSame(Level::Junior2, $os->fresh()->level);
 
@@ -151,7 +151,7 @@ class LifecycleScreensTest extends TestCase
 
     // ---- exit checklists ----
 
-    public function test_hr_ticks_the_exit_checklist_and_it_completes_by_itself(): void
+    public function test_hr_ticks_the_exit_checklist_and_it_completes_with_the_button(): void
     {
         $this->signInAs('Ellie');
         $x = $this->emp('Adam Koh')->exit;   // seeded "Exiting" person, 2 of 6 done
@@ -160,6 +160,8 @@ class LifecycleScreensTest extends TestCase
         foreach ($x->tasks()->whereNull('done_at')->get() as $t) {
             $page->call('toggleExit', $t->id);
         }
+        $this->assertSame('Open', $x->fresh()->status);
+        $page->call('finishExit', $x->id);
         $this->assertSame('Completed', $x->fresh()->status);
     }
 

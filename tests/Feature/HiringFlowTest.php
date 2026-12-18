@@ -46,7 +46,7 @@ class HiringFlowTest extends TestCase
 
     private function book($page, array $who = null)
     {
-        return $page->call('openBook')->set('bDate', today()->addDays(3)->format('Y-m-d'))->set('bTime', '10:00')->set('bWho', $who ?? [(string) $this->emp('Gan Siong Yi')->id])->call('saveBook');
+        return $page->call('openBook')->set('bDate', today()->addDays(3)->format('Y-m-d'))->set('bTime', '10:00')->set('bLink', 'https://meet.example.com/abc')->set('bWho', $who ?? [(string) $this->emp('Gan Siong Yi')->id])->call('saveBook');
     }
 
     // ---- interviews ----
@@ -175,7 +175,7 @@ class HiringFlowTest extends TestCase
         $this->signInAs('Ellie');
         $start = today()->addDays(10);
 
-        $this->hire('Farah Aziz', ['team' => 'Alpha', 'start' => $start->format('Y-m-d')])->assertHasNoErrors()->assertRedirect(route('onboarding', ['focus' => 'LN-052']));
+        $this->hire('Farah Aziz', ['team' => 'Alpha', 'start' => $start->format('Y-m-d')])->assertHasNoErrors()->assertRedirect(route('onboarding', ['focus' => 'LN-052', 'new' => 1]));
 
         $e = $this->emp('Farah Aziz');
         $this->assertSame('LN-052', $e->code);
@@ -290,12 +290,20 @@ class HiringFlowTest extends TestCase
 
         $page = Livewire::test(OnboardingIndex::class);
         foreach ($onb->tasks as $t) {
+            if ($t->key === 'form_signed') {
+                $page->call('toggle', $t->id);   // ticks itself when the form is saved, not by hand
+                $this->assertNull($t->fresh()->done_at);
+                $t->update(['done_at' => now(), 'done_by' => $this->emp('Ellie')->id]);
+
+                continue;
+            }
             $page->call('toggle', $t->id);
         }
+        $onb->fresh()->refreshStatus();
         $this->assertSame('Completed', $onb->fresh()->status);
         $this->assertNotNull($onb->fresh()->completed_at);
         $this->assertTrue(AuditLog::where('action', 'Onboarding Completed')->exists());
-        $this->assertSame(7, AuditLog::where('action', 'Onboarding Task Done')->count());
+        $this->assertSame(6, AuditLog::where('action', 'Onboarding Task Done')->count());
 
         $page->call('toggle', $onb->tasks->first()->id);   // un-tick one: reopens
         $this->assertSame('Open', $onb->fresh()->status);

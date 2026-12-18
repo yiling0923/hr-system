@@ -183,6 +183,14 @@ class Employee extends Model
     // ---- recruitment rules (docs/FLOW.md section 1) ----
 
     /** Sees the Recruitment pages: HR, GM, CEO and Heads of Department. */
+    /** Other people (not exited) with the same name once spaces and hyphens are ignored. */
+    public function sameNameAs(): \Illuminate\Support\Collection
+    {
+        $n = str_replace([' ', '-'], '', mb_strtolower($this->name));
+
+        return static::where('id', '!=', $this->id)->whereRaw("lower(replace(replace(name, ' ', ''), '-', '')) = ?", [$n])->get(['id', 'code', 'name']);
+    }
+
     public function canRecruit(): bool
     {
         return $this->seesAll() || $this->isHead();

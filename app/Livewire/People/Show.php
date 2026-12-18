@@ -15,6 +15,25 @@ use Livewire\Component;
 /** One person's profile. */
 class Show extends Component
 {
+    use \App\Livewire\Concerns\LifecycleDecisions;
+
+    public bool $menu = false;
+
+    protected function lcSubject(): Employee
+    {
+        return $this->employee;
+    }
+
+    protected function lcDone(): void
+    {
+        $this->employee->refresh();
+    }
+
+    public function toggleMenu(): void
+    {
+        $this->menu = ! $this->menu;
+    }
+
     public Employee $employee;
 
     #[Url(except: 'ov')]
@@ -155,6 +174,9 @@ class Show extends Component
             'canForm' => $me->canFillInformationForm(),
             'detail' => $this->tab === 'app' && $me->canSeeSensitive($e) ? $e->load(['details', 'education', 'previousJobs', 'references'])->details : null,
             'canApp' => $me->canSeeSensitive($e) && $me->seesAll(),
+            'canDecide' => $me->canDecideLifecycle($e),
+            'sameName' => $e->sameNameAs(),
+            'blankForm' => \App\Models\DocumentTemplate::where('slug', 'employee-information-form')->exists(),
             'period' => $e->period_end && in_array($e->status->value, ['Intern', 'Probation', 'Promotion probation'], true),
         ]);
     }

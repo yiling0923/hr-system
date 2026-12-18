@@ -20,6 +20,9 @@ class Index extends Component
     #[Url(except: 'my')]
     public string $tab = 'my';
 
+    #[Url(as: 'q', except: '')]
+    public string $search = '';
+
     #[Url(as: 'person', except: '')]
     public string $person = '';
 
@@ -61,7 +64,7 @@ class Index extends Component
 
     public function setTab(string $tab): void
     {
-        $this->tab = $tab === 'everyone' && $this->me()->seesAll() ? 'everyone' : ($tab === 'policy' ? 'policy' : 'my');
+        $this->tab = in_array($tab, ['everyone', 'visits'], true) && $this->me()->seesAll() ? $tab : ($tab === 'policy' ? 'policy' : 'my');
     }
 
     public function openVisit(): void
@@ -176,9 +179,22 @@ class Index extends Component
             $everyone = Employee::visibleTo($me)->active()->with('department')->orderBy('code')->get()->map(fn (Employee $e) => ['e' => $e] + $this->figures($e));
         }
 
+        $year = (int) today()->format('Y');
+        $allVisits = collect();
+        $visitStats = null;
+        if ($this->tab === 'visits' && $me->seesAll()) {
+            $q = mb_strtolower(trim($this->search));
+            $year_ = PanelVisit::with('employee', 'recorder')->whereYear('visit_on', $year)->orderByDesc('visit_on')->orderByDesc('id')->get();
+            $live = $year_->where('voided', false);
+            $visitStats = ['n' => $live->count(), 'bills' => $live->sum('bill_sen'), 'company' => $live->sum('company_pays_sen'), 'employee' => $live->sum('employee_pays_sen')];
+            $allVisits = $year_->filter(fn ($v) => $q === '' || str_contains(mb_strtolower($v->employee->name.' '.$v->clinic.' '.$v->kind.' '.$v->employee->code), $q))->values();
+        }
+        $myExcess = (int) PanelVisit::where('employee_id', $subject->id)->where('voided', false)->whereYear('visit_on', $year)->sum('employee_pays_sen');
+
         return view('livewire.benefits.index', [
+            'allVisits' => $allVisits, 'visitStats' => $visitStats, 'year' => $year, 'myExcess' => $myExcess,
             'me' => $me, 'subject' => $subject, 'f' => $this->figures($subject), 'everyone' => $everyone, 'isHr' => $me->isHr(), 'seesAll' => $me->seesAll(),
-            'visits' => PanelVisit::with('recorder')->where('employee_id', $subject->id)->orderByDesc('visit_on')->orderByDesc('id')->get(),
+            'visits' => PanelVisit::with('recorder')->where('employee_id', $subject->id)->whereYear('visit_on', $year)->orderByDesc('visit_on')->orderByDesc('id')->get(),
             'claims' => \App\Models\Claim::where('employee_id', $subject->id)->where('type', \App\Models\Claim::DENTAL)->orderByDesc('receipt_on')->get(),
             'kinds' => PanelVisit::KINDS, 'window' => Setting::int('claim_window_days'),
             'eligibleList' => $me->isHr() ? Employee::visibleTo($me)->active()->orderBy('name')->get()->filter(fn ($e) => Benefits::eligible($e)) : collect(),

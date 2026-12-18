@@ -25,7 +25,7 @@ class LoginController extends Controller
             }
         }
 
-        return view('auth.login', ['demo' => $demo, 'demoPassword' => 'password']);
+        return view('auth.login', ['demo' => $demo, 'demoPassword' => 'password', 'people' => Employee::active()->count(), 'depts' => \App\Models\Department::count()]);
     }
 
     public function store(Request $request): RedirectResponse

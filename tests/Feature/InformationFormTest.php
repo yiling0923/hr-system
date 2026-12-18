@@ -189,4 +189,20 @@ class InformationFormTest extends TestCase
 
         Livewire::test(Show::class, ['employee' => $e])->call('setTab', 'app')->assertDontSee('1131125686')->assertSee('5686');
     }
+
+    public function test_hr_edits_contact_and_pay_on_the_same_form(): void
+    {
+        $this->signInAs('Ellie');
+        $e = $this->emp('Catherine');
+        $page = $this->fill(Livewire::test(InformationForm::class, ['employee' => $e]))->set('form', $this->scan())
+            ->set('work_email', 'catherine@ln-worldwide.example')->set('salary', '3456.78')->set('phone', '0123456789');
+        $page->call('save')->assertHasNoErrors();
+
+        $e->refresh();
+        $this->assertSame('catherine@ln-worldwide.example', $e->work_email);
+        $this->assertSame(345678, $e->salary_sen);
+        $this->assertSame('012-3456789', $e->phone);
+        $this->assertSame('12 Jalan Ampang, Kuala Lumpur', $e->details->address);
+        $this->assertTrue(AuditLog::where('action', 'Details Edited')->where('employee_id', $e->id)->exists());
+    }
 }

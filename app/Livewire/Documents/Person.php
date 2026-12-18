@@ -59,7 +59,7 @@ class Person extends Component
             return;
         }
         $this->open = false;
-        $this->dispatch('toast', message: 'Document added');
+        $this->dispatch('toast', message: 'Document uploaded');
     }
 
     public function close(): void

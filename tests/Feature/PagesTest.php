@@ -30,7 +30,7 @@ class PagesTest extends TestCase
     {
         $this->signInAs('Rex');
 
-        $this->get('/')->assertOk()->assertSee('Rex')->assertSee('My Attendance Today')->assertDontSee('Headcount By Department');
+        $this->get('/')->assertOk()->assertSee('Rex')->assertSee('Upcoming Public Holidays')->assertDontSee('Headcount By Department');
     }
 
     public function test_the_sidebar_shows_only_built_pages(): void

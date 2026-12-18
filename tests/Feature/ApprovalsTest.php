@@ -119,8 +119,8 @@ class ApprovalsTest extends TestCase
     {
         $this->leave('Rex', '2026-03-24');
         $this->signInAs('Gan Siong Yi');
-        $this->get('/')->assertOk()->assertSee('Waiting For You');
-        Livewire::test(Bell::class)->assertSee('1')->call('toggle')->assertSee('Open Approvals');
+        $this->get('/')->assertOk()->assertSee('Approvals Inbox');
+        Livewire::test(Bell::class)->assertSee('1')->call('toggle')->assertSee('Open All');
         $this->signInAs('Ellie');
         $this->get('/')->assertOk()->assertSee('Headcount');
     }

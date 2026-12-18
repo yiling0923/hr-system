@@ -87,7 +87,7 @@ class AttendanceScreenTest extends TestCase
     public function test_my_month_and_team_tabs_and_csv(): void
     {
         $this->signInAs('Ellie');
-        $c = Livewire::test(Index::class)->call('setTab', 'my')->assertSee('March 2026');
+        $c = Livewire::test(Index::class)->call('setTab', 'my')->assertSee("March '26");
         $this->assertNotNull($c->viewData('monthRows'));
         Livewire::test(Index::class)->call('setTab', 'team')->assertSee('Team Summary')->call('exportCsv')->assertFileDownloaded();
         $this->signInAs('Rex');
