@@ -500,3 +500,25 @@ a.kt{cursor:pointer;transition:border-color .15s,box-shadow .15s}a.kt:hover{bord
 .hact .btn.more{padding:9px 12px}
 .drawer .dfoot .row{display:flex;gap:8px}
 .names{display:flex;gap:6px;flex-wrap:wrap}.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px}
+
+/* tighter spacing everywhere (owner: "make all the spacing small") */
+:root{--pad:12px;--gap:10px;--row:6px}
+.mainwrap .main{padding:10px 18px 24px}
+.bar{height:44px;padding:0 18px}
+.side{padding:10px 8px}.nav a{padding:5px 9px;margin:0}.nav .ng,.ng{margin-top:8px;margin-bottom:2px}
+h1{margin:0 0 2px}.sub{margin:0 0 8px}.top{margin-bottom:2px;gap:8px}
+.card{padding:12px 14px}.card h3{margin:0 0 8px}
+.grid{gap:10px}.row2{gap:10px}
+.fld{margin-bottom:8px}.fld label{margin-bottom:3px}
+.fld input,.fld select,.fld textarea{padding:6px 10px}.fld textarea{min-height:48px}
+.fgrid{gap:0 12px}.fcol .fgrid{gap:0 8px}.ef .efc{margin-bottom:10px}.ef .card.efc{margin-top:10px!important}
+.efbar{padding:8px 12px;bottom:8px}
+.mb{padding:8px 16px 2px}.mb .fld{margin-bottom:8px}.mf{padding:8px 16px 12px!important}
+td{padding:6px 10px}th{padding:6px 10px}
+.tabs{margin-bottom:8px}.tb{margin-bottom:8px}.tbf{margin-top:6px;gap:6px}
+.kv{gap:5px 10px}.btn{padding:6px 12px}
+.kt{padding:8px 12px 7px}.kt-top{margin-bottom:2px}
+.chips{margin-bottom:8px}.note{padding:8px 12px}
+.main [style*="margin-bottom:16px"]{margin-bottom:10px!important}.main [style*="margin-top:16px"]{margin-top:10px!important}
+.main [style*="margin-bottom:14px"]{margin-bottom:9px!important}.main [style*="margin-bottom:12px"]{margin-bottom:8px!important}
+.dbody{padding:12px 16px}
