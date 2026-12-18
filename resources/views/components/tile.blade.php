@@ -15,5 +15,5 @@
 @if ($href)<a class="card kt" href="{{ $href }}">@else<div class="card kt">@endif
     <div class="kt-top"><span class="kt-l">{{ $label ?? '' }}</span><span class="ov-ic t-{{ $tone }}"><x-ic :name="$icon" /></span></div>
     <b class="kt-v{{ $long ? ' kt-long' : '' }}">{{ $slot }}</b>
-    <span class="kt-s">@isset($sub){{ $sub }}@else&nbsp;@endisset</span>
+    @isset($sub)<span class="kt-s">{{ $sub }}</span>@endisset
 @if ($href)</a>@else</div>@endif
