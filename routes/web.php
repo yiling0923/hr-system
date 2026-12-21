@@ -72,6 +72,8 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])-
     Route::get('/recruitment/candidates/{candidate:code}/resume', ResumeController::class)->name('candidates.resume');
     Route::get('/probation', Lifecycle\Index::class)->name('probation');
     Route::get('/onboarding', Onboarding\Index::class)->name('onboarding');
+    Route::get('/permissions', \App\Livewire\Admin\Permissions::class)->name('permissions');
+    Route::get('/settings', \App\Livewire\Admin\Settings::class)->name('settings');
     Route::get('/audit-history', AuditHistory::class)->name('audit');
     Route::get('/account/password', [\App\Http\Controllers\AccountPasswordController::class, 'edit'])->name('account.password');
     Route::post('/account/password', [\App\Http\Controllers\AccountPasswordController::class, 'update'])->middleware('throttle:6,1')->name('account.password.update');

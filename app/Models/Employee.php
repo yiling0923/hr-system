@@ -220,12 +220,12 @@ class Employee extends Model
     /** HR can raise an opening for any department, a Head only for their own. The GM or CEO approves it. */
     public function canRaiseOpening(?int $departmentId = null): bool
     {
-        return $this->isHr() || ($this->isHead() && ($departmentId === null || $departmentId === $this->department_id));
+        return \App\Support\Permissions::allows('opening.raise', $this, null, $departmentId);
     }
 
     public function canDecideOpening(): bool
     {
-        return $this->isGm() || $this->isCeo();
+        return \App\Support\Permissions::allows('opening.decide', $this);
     }
 
     // ---- probation, promotion and exits (docs/FLOW.md sections 3 and 9) ----
@@ -237,13 +237,13 @@ class Employee extends Model
             return false;
         }
 
-        return $this->seesAll() || ($this->isHead() && $this->department_id === $target->department_id);
+        return \App\Support\Permissions::allows('lifecycle.decide', $this, $target);
     }
 
-    /** Promote: HR, GM, CEO. */
+    /** Promote: HR, GM, CEO (the Permissions page can change this). */
     public function canPromote(Employee $target): bool
     {
-        return $this->seesAll() && ! $this->is($target);
+        return ! $this->is($target) && \App\Support\Permissions::allows('promote', $this, $target);
     }
 
     /** Start an exit: HR, GM, CEO, or the Head for their own department. */
@@ -267,7 +267,7 @@ class Employee extends Model
             return false;
         }
 
-        return $this->id === $requester->manager_id || $this->isCeo() || $this->isHr() || ($this->isHead() && $this->department_id === $requester->department_id);
+        return \App\Support\Permissions::allows('leave.approve', $this, $requester);
     }
 
     /** First approval of a claim: their manager, the Head of their department, the GM or the CEO. HR checks claims in the next step, so HR does not approve here. Never your own. */
@@ -277,13 +277,19 @@ class Employee extends Model
             return false;
         }
 
-        return $this->id === $claimant->manager_id || $this->isGm() || $this->isCeo() || ($this->isHead() && $this->department_id === $claimant->department_id);
+        return \App\Support\Permissions::allows('claim.approve', $this, $claimant);
     }
 
     /** Public holidays are managed by HR, the GM and the CEO. */
     public function canManageHolidays(): bool
     {
-        return $this->seesAll();
+        return \App\Support\Permissions::allows('holidays.manage', $this);
+    }
+
+    /** Open the Permissions and Settings pages: system administrators, the CEO, HR and Heads of Department. */
+    public function canOpenAdmin(): bool
+    {
+        return $this->isSystem() || $this->isCeo() || $this->isHr() || $this->isHead();
     }
 
     // ---- who is who (the permission rules in docs/FLOW.md section 0) ----

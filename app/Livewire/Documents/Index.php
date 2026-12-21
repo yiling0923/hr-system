@@ -125,7 +125,7 @@ class Index extends Component
         $p = collect(self::POLICIES)->firstWhere(0, $id);
         abort_unless($p, 404);
         $pdf = new SimplePdf;
-        $pdf->text(56, 70, 'LN Worldwide Resources', 15, true)->text(56, 86, 'Private & Confidential', 9, false, 'left', [107, 122, 153])->line(56, 96, 539, 96, 1.6, [27, 37, 64]);
+        $pdf->text(56, 70, \App\Support\Company::name(), 15, true)->text(56, 86, 'Private & Confidential', 9, false, 'left', [107, 122, 153])->line(56, 96, 539, 96, 1.6, [27, 37, 64]);
         $pdf->text(56, 140, strtoupper($p[1]), 13, true)->text(56, 164, 'Version '.$p[2].' - placeholder for the demo. Upload your own file to replace it.', 10, false, 'left', [68, 80, 107]);
         Audit::record('Policy Downloaded', $p[1], $p[0].' '.$p[2]);
         $this->dispatch('toast', message: 'Downloaded '.$p[1]);

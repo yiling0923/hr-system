@@ -318,7 +318,7 @@ class Payroll
 
     public static function canApprove(Employee $me, PayRun $run): bool
     {
-        return $run->status === 'Pending Approval' && ($me->isGm() || $me->isCeo());
+        return $run->status === 'Pending Approval' && Permissions::allows('payroll.approve', $me);
     }
 
     public static function approve(Employee $me, PayRun $run): void

@@ -3,13 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Choose Password · LN HR</title>
+    <title>Choose Password · {{ \App\Support\Company::product() }}</title>
     <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
 </head>
 <body>
 <div class="lg5">
     <div class="lg5-curve"></div>
-    <div class="lg5-logo"><i>LN</i><div>LN HR<small>Worldwide Resources</small></div></div>
+    <div class="lg5-logo"><i>{{ \App\Support\Company::initials() }}</i><div>{{ \App\Support\Company::product() }}<small>{{ \App\Support\Company::tagline() }}</small></div></div>
     <div class="lg5-card">
 
             <h2>Choose Your Password</h2>
@@ -25,7 +25,7 @@
                 <button class="btn pri" style="width:100%">Save Password</button>
             </form>
     </div>
-    <div class="lg5-foot">LN Worldwide Resources · Internal Use Only</div>
+    <div class="lg5-foot">{{ \App\Support\Company::name() }} · Internal Use Only</div>
 </div>
 </body>
 </html>

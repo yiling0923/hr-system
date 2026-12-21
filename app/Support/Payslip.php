@@ -131,7 +131,7 @@ class Payslip
         $R = 553;
 
         $y = 48;
-        $p->text($M, $y, 'LN Worldwide Resources', 17, true, 'left', $dk)->text($R, $y, 'PAYSLIP', 20, true, 'right', $dk);
+        $p->text($M, $y, Company::name(), 17, true, 'left', $dk)->text($R, $y, 'PAYSLIP', 20, true, 'right', $dk);
         $y += 14;
         $p->text($M, $y, 'Private & Confidential', 9, false, 'left', $grey)->text($R, $y, $run->start()->format("M 'y"), 10, false, 'right', $grey);
         $y += 10;

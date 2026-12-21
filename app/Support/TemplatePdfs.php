@@ -9,7 +9,7 @@ class TemplatePdfs
     {
         $p = new SimplePdf;
         $p->box(0, 0, SimplePdf::W, 70, [27, 42, 107]);
-        $p->text(40, 32, 'LN Worldwide Resources', 15, true, 'left', [255, 255, 255])->text(40, 52, $sub, 9.5, false, 'left', [200, 210, 255]);
+        $p->text(40, 32, Company::name(), 15, true, 'left', [255, 255, 255])->text(40, 52, $sub, 9.5, false, 'left', [200, 210, 255]);
         $p->text(555, 42, $title, 14, true, 'right', [255, 255, 255]);
 
         return $p;

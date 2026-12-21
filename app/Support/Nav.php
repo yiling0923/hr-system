@@ -29,6 +29,7 @@ class Nav
             ['group' => 'Pay', 'items' => [['route' => 'claims', 'label' => 'Claims', 'icon' => 'receipt'], ['route' => 'benefits', 'label' => 'Benefits', 'icon' => 'heart'], ...($me->isSystem() ? [] : [['route' => 'payslips', 'label' => 'My Payslips', 'icon' => 'wallet']]), ...($me->seesAll() ? [['route' => 'payroll', 'label' => 'Payroll', 'icon' => 'wallet']] : [])]],
             ['group' => 'Admin', 'items' => [
                 ['route' => 'audit', 'label' => 'Audit History', 'icon' => 'shield'],
+                ...($me->canOpenAdmin() ? [['route' => 'permissions', 'label' => 'Permissions', 'icon' => 'shield'], ['route' => 'settings', 'label' => 'Settings', 'icon' => 'clip']] : []),
             ]],
         ];
     }

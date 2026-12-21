@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ ($title ?? null) ? $title.' · ' : '' }}LN HR</title>
+    <title>{{ ($title ?? null) ? $title.' · ' : '' }}{{ \App\Support\Company::product() }}</title>
     <script>try{if(localStorage.getItem('ln-hr-rail')==='1')document.documentElement.dataset.rail='1'}catch(e){}</script>
     <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
     @livewireStyles
@@ -13,7 +13,7 @@
 @php $me = auth()->user()->employee; $badges = \App\Support\Nav::badges($me); @endphp
 <div class="layout" id="layout">
     <aside class="side" id="side">
-        <div class="logo"><i>LN</i><div>LN HR<small>Worldwide Resources</small></div></div>
+        <div class="logo"><i>{{ \App\Support\Company::initials() }}</i><div>{{ \App\Support\Company::product() }}<small>{{ \App\Support\Company::tagline() }}</small></div></div>
         <nav class="nav">
             @foreach (\App\Support\Nav::for($me) as $group)
                 <div class="ng">{{ $group['group'] }}</div>

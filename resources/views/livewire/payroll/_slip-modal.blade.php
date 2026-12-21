@@ -3,7 +3,7 @@
     <div class="ov" wire:key="slip"><div class="mdl wide">
         <div class="mh"><div class="mt"><h3>Payslip</h3><div class="ms">{{ $l->employee->name }} · {{ $run->label() }}@if (! $run->isPaid()) · {{ $run->status }} (not released)@endif</div></div><button type="button" class="ibtn" wire:click="closeSlip"><x-ic name="x" /></button></div>
         <div class="mb"><div class="slip">
-            <div class="lh"><div><b class="co">LN Worldwide Resources</b><div class="mut">Private &amp; Confidential</div></div><div class="ti"><h2>PAYSLIP</h2><div class="mut">{{ $run->start()->format("M 'y") }}</div></div></div>
+            <div class="lh"><div><b class="co">{{ \App\Support\Company::name() }}</b><div class="mut">Private &amp; Confidential</div></div><div class="ti"><h2>PAYSLIP</h2><div class="mut">{{ $run->start()->format("M 'y") }}</div></div></div>
             <div class="pp"><span>Pay period:<b>{{ $d['from'] }} to {{ $d['to'] }}</b></span><span>Payment date:<b>{{ $d['pay'] }}</b></span><span>Currency:<b>MYR</b></span></div>
             <table class="emp">
                 @foreach (array_chunk($d['info'], 2) as $pair)

@@ -121,9 +121,9 @@
                         $shr = $row && $row['short'] > 0;
                     @endphp
                     @if (! $c['in'])
-                        <div class="acell oth {{ $c['date']->isWeekend() ? 'we' : '' }}"></div>
+                        <div class="acell oth {{ ! \App\Support\WorkCalendar::isWorkWeekday($c['date']) ? 'we' : '' }}"></div>
                     @else
-                        <div class="acell {{ $c['date']->isWeekend() ? 'we' : '' }} {{ $c['date']->isToday() ? 'td' : '' }} {{ $fx ? 'fx' : '' }} {{ $shr && ! $accepted ? 'shc' : '' }}" @if ($fx) wire:click="openCorrect({{ $subject->id }}, '{{ $ds }}')" title="Click to correct this day" @endif>
+                        <div class="acell {{ ! \App\Support\WorkCalendar::isWorkWeekday($c['date']) ? 'we' : '' }} {{ $c['date']->isToday() ? 'td' : '' }} {{ $fx ? 'fx' : '' }} {{ $shr && ! $accepted ? 'shc' : '' }}" @if ($fx) wire:click="openCorrect({{ $subject->id }}, '{{ $ds }}')" title="Click to correct this day" @endif>
                             <b>{{ $c['date']->day }}</b>
                             @if ($c['holiday'] && ! $r)<span class="badge b-teal" title="{{ $c['holiday'] }}">{{ $c['holiday'] }}</span>
                             @elseif ($st && ! in_array($st, ['Weekend', '—'], true))<span class="badge {{ $tone[$st] ?? 'b-grey' }}" title="{{ $st }}">{{ $st }}</span>@endif

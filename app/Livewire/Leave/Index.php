@@ -513,7 +513,7 @@ class Index extends Component
         }
         $sel = CarbonImmutable::parse($this->calDay);
         $selHol = WorkCalendar::holidayName($sel);
-        $dayList = ($sel->isWeekend() || $selHol) ? collect() : $reqs->filter(fn ($r) => $r->covers($sel))->sortBy(fn ($r) => $r->employee->name)->values();
+        $dayList = (! WorkCalendar::isWorkWeekday($sel) || $selHol) ? collect() : $reqs->filter(fn ($r) => $r->covers($sel))->sortBy(fn ($r) => $r->employee->name)->values();
 
         return ['weeks' => $weeks, 'bars' => $bars, 'people' => $reqs->pluck('employee_id')->unique()->count(), 'day' => ['date' => $sel, 'holiday' => $selHol, 'weekend' => $sel->isWeekend(), 'list' => $dayList]];
     }
