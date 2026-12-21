@@ -672,3 +672,11 @@ tbody tr.rowlink{cursor:pointer}
 .npop .pm:hover{background:#f3f7ff}
 .npop .btn.sm{background:#2f5fe8;border-color:#2f5fe8;color:#fff}
 .npop .empty{background:#fff;border-radius:10px}
+/* notification pop-up: tighter spacing */
+.npop{padding:10px 12px}
+.npop h4{margin:2px 0 4px;font-size:13px}
+.npop .pm,.npop .nrow{margin:2px 0;padding:4px 8px;gap:8px}
+.npop .pm b{font-size:12.5px}
+.npop .btn.sm{padding:3px 10px}
+.npop .empty{padding:8px}
+.npop p{margin:2px 0}
