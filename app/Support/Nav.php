@@ -21,6 +21,7 @@ class Nav
                 ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home'],
                 ['route' => 'approvals', 'label' => 'Approvals', 'icon' => 'inbox'],
                 ['route' => 'org', 'label' => 'Org Chart', 'icon' => 'org'],
+                ...($me->seesAll() ? [['route' => 'departments', 'label' => 'Departments & Teams', 'icon' => 'users']] : []),
             ]],
             ['group' => 'People', 'items' => array_values(array_filter([$people, $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null, ['route' => 'documents', 'label' => 'Documents', 'icon' => 'file']]))],
             $time,

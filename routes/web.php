@@ -40,6 +40,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/org-chart', OrgChartController::class)->name('org');
+    Route::get('/departments', \App\Livewire\Departments::class)->name('departments');
     Route::get('/people', People\Index::class)->name('people');
     Route::get('/people/{employee:code}', People\Show::class)->name('people.show');
     Route::get('/people/{employee:code}/information', People\InformationForm::class)->name('people.information');
