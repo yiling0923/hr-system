@@ -367,6 +367,7 @@ class HiringFlowTest extends TestCase
         $chris = (string) $this->emp('Chris')->id;
         $c = $this->show('Daniel Tan')->call('openInvite', $iv->id)->set('iSearch', 'chri')->assertSee('Chris')->assertDontSee('Adam Koh');
         $c->set('iWho', [$chris])->assertSee('Remove Chris');
+        $this->assertStringContainsString('wire:model.live="iWho"', $c->html(), 'ticking shows the person straight away');
         $c->call('removeInvitee', $chris)->assertSet('iWho', []);
     }
 }

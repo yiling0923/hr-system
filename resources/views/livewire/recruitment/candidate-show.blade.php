@@ -171,11 +171,11 @@
                             $q = mb_strtolower(trim($iSearch));
                             $shown = $q === '' ? $avail : $avail->filter(fn ($p) => str_contains(mb_strtolower($p->name), $q));
                         @endphp
-                        <div class="sbx" style="margin-bottom:8px"><x-ic name="search" :size="16" /><input wire:model.live.debounce.200ms="iSearch" placeholder="Search by name" autocomplete="off"></div>
+                        <div class="sbx sbx-l" style="margin-bottom:8px"><x-ic name="search" :size="18" /><input wire:model.live.debounce.200ms="iSearch" placeholder="Search by name" autocomplete="off"></div>
                         @if ($picked->isNotEmpty())
                             <div class="ipk">@foreach ($picked as $p)<span class="ipk-c" wire:key="pk{{ $p->id }}">{{ $p->name }}<button type="button" wire:click="removeInvitee('{{ $p->id }}')" aria-label="Remove {{ $p->name }}" data-tip="Remove"><x-ic name="x" :size="12" /></button></span>@endforeach</div>
                         @endif
-                        <div class="ivl ivl-d" style="max-height:300px">@forelse ($shown as $p)<label class="chk"><input type="checkbox" value="{{ $p->id }}" wire:model="iWho"> {{ $p->name }} <span class="muted small">· {{ $p->roleLabel() }}</span></label>@empty<span class="muted small" style="padding:6px">{{ $q !== '' ? 'No one found.' : 'Everyone in '.$c->opening->department->name.' is already invited.' }}</span>@endforelse</div>
+                        <div class="ivl ivl-d" style="max-height:300px">@forelse ($shown as $p)<label class="chk"><input type="checkbox" value="{{ $p->id }}" wire:model.live="iWho"> {{ $p->name }} <span class="muted small">· {{ $p->roleLabel() }}</span></label>@empty<span class="muted small" style="padding:6px">{{ $q !== '' ? 'No one found.' : 'Everyone in '.$c->opening->department->name.' is already invited.' }}</span>@endforelse</div>
                         @error('iWho')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <p class="small muted" style="margin:0">Already invited: {{ $cardIv->interviewers->pluck('name')->implode(', ') }}. They can then see the meeting link and fill in a scorecard.</p>
                 </div>
