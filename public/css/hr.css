@@ -896,3 +896,17 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .sbx.sbx-l{height:42px;padding:0 14px;border-radius:10px}.sbx.sbx-l input{font-size:14.5px}
 .ivl-d .chk{padding:3px 10px!important;margin:0 0 4px!important;min-height:0;font-size:13px;gap:8px}
 .ivl-d .chk input{width:16px;height:16px;margin:0}
+/* invite form: list on the left, who is being invited on the right */
+.mdl.inv2{width:720px;max-width:94vw}
+.inv2-g{display:grid;grid-template-columns:1.3fr 1fr;border-top:1px solid #e1e8f5}
+.inv2-l{padding:14px 16px 12px 20px}.inv2-r2{padding:14px 20px 12px 16px;background:#f8faff;border-left:1px solid #e1e8f5;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:340px}
+.inv2-list{margin-top:8px;max-height:330px;overflow:auto}
+.inv2-r{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:10px;cursor:pointer;margin:0 0 2px}.inv2-r:hover{background:#f1f5ff}.inv2-r.on{background:#eef3ff}
+.inv2-r input{position:absolute;opacity:0;pointer-events:none}
+.inv2-cb{width:18px;height:18px;border:2px solid #8497c2;border-radius:5px;display:inline-grid;place-items:center;color:transparent;flex:none}
+.inv2-r.on .inv2-cb{background:#2f5fe8;border-color:#2f5fe8;color:#fff}
+.inv2-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 10px Inter,system-ui,sans-serif;flex:none}.inv2-av.sm{width:22px;height:22px;font-size:9px}
+.inv2-r b{flex:1;font-size:13px}.inv2-tag{background:#f0f3fa;color:#44506b;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:600}
+.inv2-h{font:700 11px Inter,system-ui,sans-serif;color:#6b7896;letter-spacing:.06em;text-transform:uppercase}
+.inv2-r2 .ipk-c{padding:3px 6px 3px 4px;gap:7px}.ipk-c.plain{background:#fff;padding:3px 12px;font-weight:600}
+@media(max-width:700px){.inv2-g{grid-template-columns:1fr}.inv2-r2{border-left:0;border-top:1px solid #e1e8f5;min-height:0}}

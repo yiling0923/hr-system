@@ -160,26 +160,46 @@
             </form>
         </div>
     @elseif ($modal === 'invite' && $cardIv)
+        @php
+            $already = $cardIv->interviewers;
+            $avail = $people->reject(fn ($p) => $already->contains('id', $p->id));
+            $pickedIds = array_map('strval', $iWho);
+            $picked = $avail->filter(fn ($p) => in_array((string) $p->id, $pickedIds, true));
+            $q = mb_strtolower(trim($iSearch));
+            $shown = $q === '' ? $avail : $avail->filter(fn ($p) => str_contains(mb_strtolower($p->name), $q));
+            $tones = [['#e0e7ff', '#3730a3'], ['#d1fae5', '#065f46'], ['#dbeafe', '#1e40af'], ['#cffafe', '#155e75'], ['#fef3c7', '#92400e'], ['#fce7f3', '#9d174d'], ['#ede9fe', '#5b21b6'], ['#dcfce7', '#166534']];
+            $ini = function ($n) { $w = preg_split('/\s+/', trim(preg_replace('/\(.*?\)/', '', $n))); return strtoupper(mb_substr($w[0], 0, 1).(count($w) > 1 ? mb_substr(end($w), 0, 1) : mb_substr($w[0], 1, 1))); };
+        @endphp
         <div class="ov" wire:key="m-invite">
-            <form class="mdl wide" wire:submit="saveInvite">
+            <form class="mdl inv2" wire:submit="saveInvite">
                 <div class="mh"><div class="mt"><h3>Invite To The Interview</h3><div class="ms">Round {{ $cardIv->round }} · {{ $cardIv->starts_at->format('j M y · H:i') }} · {{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
-                <div class="mb">
-                    <div class="fld"><label>Who Else Joins ({{ $c->opening->department->name }})<span class="req">*</span></label>
-                        @php
-                            $avail = $people->reject(fn ($p) => $cardIv->interviewers->contains('id', $p->id));
-                            $picked = $avail->filter(fn ($p) => in_array((string) $p->id, array_map('strval', $iWho), true));
-                            $q = mb_strtolower(trim($iSearch));
-                            $shown = $q === '' ? $avail : $avail->filter(fn ($p) => str_contains(mb_strtolower($p->name), $q));
-                        @endphp
-                        <div class="sbx sbx-l" style="margin-bottom:8px"><x-ic name="search" :size="18" /><input wire:model.live.debounce.200ms="iSearch" placeholder="Search by name" autocomplete="off"></div>
-                        @if ($picked->isNotEmpty())
-                            <div class="ipk">@foreach ($picked as $p)<span class="ipk-c" wire:key="pk{{ $p->id }}">{{ $p->name }}<button type="button" wire:click="removeInvitee('{{ $p->id }}')" aria-label="Remove {{ $p->name }}" data-tip="Remove"><x-ic name="x" :size="12" /></button></span>@endforeach</div>
-                        @endif
-                        <div class="ivl ivl-d" style="max-height:300px">@forelse ($shown as $p)<label class="chk"><input type="checkbox" value="{{ $p->id }}" wire:model.live="iWho"> {{ $p->name }} <span class="muted small">· {{ $p->roleLabel() }}</span></label>@empty<span class="muted small" style="padding:6px">{{ $q !== '' ? 'No one found.' : 'Everyone in '.$c->opening->department->name.' is already invited.' }}</span>@endforelse</div>
-                        @error('iWho')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <p class="small muted" style="margin:0">Already invited: {{ $cardIv->interviewers->pluck('name')->implode(', ') }}. They can then see the meeting link and fill in a scorecard.</p>
+                <div class="inv2-g">
+                    <div class="inv2-l">
+                        <div class="sbx sbx-l"><x-ic name="search" :size="18" /><input wire:model.live.debounce.200ms="iSearch" placeholder="Search by name" autocomplete="off"></div>
+                        <div class="inv2-list">
+                            @forelse ($shown as $p)
+                                @php $t = $tones[$p->id % count($tones)]; $on = in_array((string) $p->id, $pickedIds, true); @endphp
+                                <label class="inv2-r {{ $on ? 'on' : '' }}" wire:key="ir{{ $p->id }}"><input type="checkbox" value="{{ $p->id }}" wire:model.live="iWho"><span class="inv2-cb"><x-ic name="check" :size="12" /></span><span class="inv2-av" style="background:{{ $t[0] }};color:{{ $t[1] }}">{{ $ini($p->name) }}</span><b>{{ $p->name }}</b><span class="inv2-tag">{{ $p->level->value }}</span></label>
+                            @empty
+                                <div class="muted small" style="padding:10px">{{ $q !== '' ? 'No one found.' : 'Everyone in '.$c->opening->department->name.' is already invited.' }}</div>
+                            @endforelse
+                        </div>
+                    </div>
+                    <div class="inv2-r2">
+                        <div class="inv2-h">To Invite ({{ $picked->count() }})<span class="req">*</span></div>
+                        @forelse ($picked as $p)
+                            @php $t = $tones[$p->id % count($tones)]; @endphp
+                            <span class="ipk-c" wire:key="pk{{ $p->id }}"><span class="inv2-av sm" style="background:{{ $t[0] }};color:{{ $t[1] }}">{{ $ini($p->name) }}</span>{{ $p->name }}<button type="button" wire:click="removeInvitee('{{ $p->id }}')" aria-label="Remove {{ $p->name }}" data-tip="Remove"><x-ic name="x" :size="12" /></button></span>
+                        @empty
+                            <div class="muted small">Nobody picked yet. Tick people on the left.</div>
+                        @endforelse
+                        @error('iWho')<div class="ferr">{{ $message }}</div>@enderror
+                        <div class="inv2-h" style="margin-top:16px">Already Invited</div>
+                        @foreach ($already as $p)<span class="ipk-c plain" wire:key="al{{ $p->id }}">{{ $p->name }}</span>@endforeach
+                        <p class="small muted" style="margin:14px 0 0">They can then see the meeting link and fill in a scorecard.</p>
+                    </div>
                 </div>
-                <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Invite</button></div>
+                <div class="mf"><span class="muted small" style="margin-right:auto">{{ $c->opening->department->name }} · {{ $people->count() }} {{ $people->count() === 1 ? 'person' : 'people' }}</span><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Invite {{ $picked->count() ?: '' }} {{ $picked->count() === 1 ? 'Person' : 'People' }}</button></div>
             </form>
         </div>
     @elseif ($modal === 'reject')
