@@ -805,3 +805,8 @@ tbody tr.rowlink{cursor:pointer}
 .req{color:#dc2626;font-weight:700;margin-left:1px}
 .sg-l b .req,.req{display:inline!important}
 .sg-l b .req{color:#dc2626!important;font-size:inherit!important;margin-top:0!important}
+/* tables run edge to edge inside their card (the header band and rows reach both sides), with only a small gap for the text */
+.card:has(>.tw){padding-left:0;padding-right:0;overflow:hidden}
+.card:has(>.tw)>:not(.tw){margin-left:12px;margin-right:12px}
+.card:has(>.tw) thead th:first-child,.card:has(>.tw) tbody td:first-child{padding-left:12px}
+.card:has(>.tw) thead th:last-child,.card:has(>.tw) tbody td:last-child{padding-right:12px}
