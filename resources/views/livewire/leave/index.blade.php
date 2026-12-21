@@ -4,7 +4,7 @@
 @endphp
 <div>
     <div class="top">
-        <div><h1>Leave</h1><p class="sub">Every request needs two approvals: your Head of Department (or the GM), then HR. Weekends and public holidays are not counted.</p></div>
+        <div><h1>Leave</h1><p class="sub">Requests are sent for approval. Weekends and public holidays are not counted.</p></div>
         <div><button type="button" class="btn pri" wire:click="openRequest"><x-ic name="plus" :size="15" />Request Leave</button></div>
     </div>
 
@@ -223,7 +223,7 @@
                 @endif
 
                 @if ($rType !== 'Birthday')
-                    <div class="lv-to">{{ $me->isCeo() ? 'Recorded straight away. The GM and HR will be notified.' : 'First approval: '.\App\Support\Leave::firstApproverName($me).'. Second approval: '.($me->isHr() ? 'the GM or CEO' : 'HR').'.' }}</div>
+                    <div class="lv-to">{{ $me->isCeo() ? 'Recorded straight away. The GM and HR will be notified.' : 'Sent to '.\App\Support\Leave::firstApproverName($me).' for approval' }}</div>
                     <div class="fld"><label>Reason</label><textarea wire:model="rReason" rows="2" placeholder="Short reason for your manager"></textarea>@error('rReason')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endif
             </div>
