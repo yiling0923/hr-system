@@ -88,4 +88,13 @@ class DepartmentsTest extends TestCase
             $c->assertDontSee($other->name);
         }
     }
+
+    public function test_the_bell_can_be_opened_more_than_once(): void
+    {
+        $this->signInAs('Ellie');
+        $c = Livewire::test(\App\Livewire\Notifications\Bell::class);
+        $c->call('toggle')->call('toggle')->call('toggle')->assertSet('open', true);
+        $this->assertNotNull(auth()->user()->fresh()->notifications_seen_at);
+        Livewire::test(\App\Livewire\Notifications\Bell::class)->call('toggle')->assertHasNoErrors();
+    }
 }

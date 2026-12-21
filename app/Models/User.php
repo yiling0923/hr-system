@@ -16,7 +16,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed'];
+        return ['password' => 'hashed', 'notifications_seen_at' => 'datetime'];
     }
 
     public function employee(): BelongsTo

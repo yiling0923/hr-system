@@ -1,7 +1,7 @@
 <div style="position:relative" wire:poll.60s>
     <button type="button" class="ibtn" wire:click="toggle" data-tip="Approvals" style="position:relative"><x-ic name="bell" />@if ($badge)<span class="nbadge">{{ $badge > 9 ? '9+' : $badge }}</span>@endif</button>
     @if ($open)
-        <div class="pop" style="width:340px;top:46px;right:-10px" wire:click.outside="close">
+        <div class="pop npop" style="width:340px;top:46px;right:-10px" wire:click.outside="close">
             <div style="display:flex;justify-content:space-between;align-items:center"><h4>Approvals ({{ $waiting->count() }})</h4><a class="btn sm" href="{{ route('approvals') }}">Open All</a></div>
             @forelse ($waiting->take(5) as $i)
                 @if ($i['who'])
