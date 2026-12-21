@@ -29,7 +29,7 @@ class PermissionsSettingsTest extends TestCase
 
     public function test_who_can_open_the_two_pages(): void
     {
-        foreach (['Ah Fa', 'Ellie', 'Gan Siong Yi'] as $n) {
+        foreach (['Ah Fa', 'Leon Ong', 'Ellie', 'Gan Siong Yi'] as $n) {
             $this->signInAs($n);
             $this->get('/permissions')->assertOk();
             $this->get('/settings')->assertOk();
@@ -90,5 +90,17 @@ class PermissionsSettingsTest extends TestCase
         Livewire::test(SettingsPage::class)->set('workDays', [])->call('save')->assertHasErrors('workDays');
         Livewire::test(SettingsPage::class)->set('earliest', '10:00')->set('latest', '09:00')->call('save')->assertHasErrors('latest');
         Livewire::test(SettingsPage::class)->set('timezone', 'Mars/Base')->call('save')->assertHasErrors('timezone');
+    }
+
+    public function test_the_staff_column_and_switching_page_access(): void
+    {
+        $this->assertArrayHasKey('staff', Permissions::ROLES);
+        $this->signInAs('Ah Fa');
+        $page = Livewire::test(PermissionsPage::class);
+        $page->set('rules.admin_open', ['head', 'gm', 'ceo', 'hr', 'staff'])->call('save');
+        $this->assertTrue($this->emp('Rex')->canOpenAdmin());
+        $page->set('rules.admin_open', ['ceo'])->call('save');
+        $this->assertFalse($this->emp('Leon Ong')->canOpenAdmin());
+        $this->assertFalse($this->emp('Rex')->canOpenAdmin());
     }
 }

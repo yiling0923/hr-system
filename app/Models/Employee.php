@@ -286,10 +286,10 @@ class Employee extends Model
         return \App\Support\Permissions::allows('holidays.manage', $this);
     }
 
-    /** Open the Permissions and Settings pages: system administrators, the CEO, HR and Heads of Department. */
+    /** Open the Permissions and Settings pages: system administrators always; the others as set on the Permissions page (CEO, GM, HR and Heads at first). */
     public function canOpenAdmin(): bool
     {
-        return $this->isSystem() || $this->isCeo() || $this->isHr() || $this->isHead();
+        return \App\Support\Permissions::allows('admin.open', $this);
     }
 
     // ---- who is who (the permission rules in docs/FLOW.md section 0) ----

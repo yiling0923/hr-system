@@ -12,18 +12,19 @@ use App\Models\Setting;
  */
 class Permissions
 {
-    public const ROLES = ['manager' => 'Direct Manager', 'head' => 'Head Of Dept', 'gm' => 'GM', 'ceo' => 'CEO', 'hr' => 'HR'];
+    public const ROLES = ['manager' => 'Direct Manager', 'head' => 'Head Of Dept', 'gm' => 'GM', 'ceo' => 'CEO', 'hr' => 'HR', 'staff' => 'Staff'];
 
     /** key => [label, help, roles that make sense, default roles] */
     public const RULES = [
         'leave.approve' => ['Approve Leave', 'Approve or reject a leave request.', ['manager', 'head', 'gm', 'ceo', 'hr'], ['manager', 'head', 'ceo', 'hr']],
         'claim.approve' => ['Approve Claims (First Step)', 'First approval of a claim. HR checks and pays it afterwards.', ['manager', 'head', 'gm', 'ceo'], ['manager', 'head', 'gm', 'ceo']],
-        'opening.raise' => ['Request A Job Opening', 'Ask for a new opening. A Head can only ask for their own department.', ['head', 'gm', 'ceo', 'hr'], ['head', 'hr']],
+        'opening.raise' => ['Request A Job Opening', 'Ask for a new opening. A Head can only ask for their own department.', ['head', 'gm', 'ceo', 'hr', 'staff'], ['head', 'hr']],
         'opening.decide' => ['Approve A Job Opening', 'Say yes or no to an opening that was requested.', ['gm', 'ceo', 'hr'], ['gm', 'ceo']],
         'lifecycle.decide' => ['Probation, Confirm And Exit Decisions', 'Confirm, extend or end probation and internships, and start an exit. A Head can only decide for their own department.', ['head', 'gm', 'ceo', 'hr'], ['head', 'gm', 'ceo', 'hr']],
         'promote' => ['Promote Someone', 'Promote or demote a person.', ['gm', 'ceo', 'hr'], ['gm', 'ceo', 'hr']],
         'payroll.approve' => ['Approve A Pay Run', 'Approve or send back a pay run that HR submitted.', ['gm', 'ceo', 'hr'], ['gm', 'ceo']],
-        'holidays.manage' => ['Manage Public Holidays', 'Add, edit or remove public holidays.', ['gm', 'ceo', 'hr'], ['gm', 'ceo', 'hr']],
+        'holidays.manage' => ['Manage Public Holidays', 'Add, edit or remove public holidays.', ['gm', 'ceo', 'hr', 'staff'], ['gm', 'ceo', 'hr']],
+        'admin.open' => ['Open Permissions And Settings', 'See and change this page and the Settings page. System administrators can always open them.', ['head', 'gm', 'ceo', 'hr', 'staff'], ['head', 'gm', 'ceo', 'hr']],
     ];
 
     /** Rules that are fixed in code, shown on the page so everyone knows. */
@@ -96,6 +97,8 @@ class Permissions
                 'gm' => $me->isGm(),
                 'ceo' => $me->isCeo(),
                 'hr' => $me->isHr(),
+                // everyone who is not a Head, the GM, the CEO or HR
+                'staff' => ! $me->isHead() && ! $me->isGm() && ! $me->isCeo() && ! $me->isHr(),
                 default => false,
             };
             if ($ok) {
