@@ -266,4 +266,16 @@ class RecruitmentTest extends TestCase
         $this->assertSame('Intern', $o->level);
         $this->assertSame($gm->id, $o->manager_id);
     }
+
+    public function test_reports_to_only_lists_the_chosen_departments_people(): void
+    {
+        $this->signInAs('Ellie');
+        $back = Department::where('name', 'Back End')->firstOrFail();
+        $c = Livewire::test(Index::class)->call('newOpening')->set('oDept', (string) $back->id);
+        $names = $c->viewData('managers')->pluck('name');
+        $this->assertTrue($c->viewData('managers')->every(fn ($e) => $e->department_id === $back->id), 'only Back End people');
+        $this->assertContains(Employee::find($back->head_employee_id)->name, $names->all());
+        $this->assertNotContains('Leon Ong', $names->all(), 'the GM only appears when the department has no Head');
+        $this->assertCount(0, Livewire::test(Index::class)->call('newOpening')->viewData('managers'), 'nothing until a department is chosen');
+    }
 }

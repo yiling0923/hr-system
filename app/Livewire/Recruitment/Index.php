@@ -198,6 +198,22 @@ class Index extends Component
     }
 
     /** Who a new hire in a department reports to: its Head of Department, else the GM. */
+    /** Who a new hire can report to: senior people of the chosen department (and the GM when it has no Head). */
+    private function reportsToChoices(): \Illuminate\Support\Collection
+    {
+        if ($this->oDept === '') {
+            return collect();
+        }
+        $dept = Department::find($this->oDept);
+        $senior = fn ($e) => $e->level->rank() <= Level::Senior1->rank();
+        $list = Employee::active()->where('department_id', $this->oDept)->orderBy('name')->get()->filter($senior);
+        if ($dept && ! $dept->head_employee_id) {
+            $list = $list->concat(Employee::active()->where('level', Level::Gm->value)->get());
+        }
+
+        return $list->unique('id')->values();
+    }
+
     private function defaultReportsTo(string $deptId): string
     {
         if ($deptId === '') {
@@ -328,7 +344,7 @@ class Index extends Component
             'stages' => CandidateStage::cases(),
             'sources' => ['Referral', 'Job board', 'Walk-in', 'Agency', 'Other'],
             'departments' => $me->seesAll() ? Department::where('code', '!=', 'EXEC')->orderBy('name')->get() : Department::whereKey($me->department_id)->get(),
-            'managers' => Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->level->rank() <= Level::Senior1->rank())->values(),
+            'managers' => $this->reportsToChoices(),
             'levels' => [Level::Head, Level::Senior2, Level::Senior1, Level::Junior2, Level::Junior1, Level::Intern],
             'filtered' => $this->search !== '' || $this->opening !== '' || $this->stage !== '' || $this->source !== '' || $this->dept !== '',
             'canRaise' => $me->canRaiseOpening(),
