@@ -9,6 +9,11 @@ class EmployeeDetail extends Model
 {
     protected $guarded = [];
 
+    public const QUALIFICATIONS = ['Secondary School (SPM)', 'O-Level', 'A-Level', 'STPM', 'Foundation / Matriculation', 'Diploma', "Bachelor's Degree", "Master's Degree", 'Doctorate (PhD)', 'Professional Certificate', 'Other'];
+
+    /** Old saved answers used shorter names. */
+    public const OLD_QUALIFICATIONS = ['SPM' => 'Secondary School (SPM)', "Bachelor's degree" => "Bachelor's Degree", "Master's degree" => "Master's Degree"];
+
     protected function casts(): array
     {
         return [

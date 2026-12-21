@@ -46,7 +46,7 @@ trait InformationFormFields
     public string $conviction_explanation = '';
 
     // III. education
-    public string $highest_qualification = "Bachelor's degree";
+    public string $highest_qualification = "Bachelor's Degree";
 
     public array $edu = [];
 
@@ -190,6 +190,7 @@ trait InformationFormFields
     protected function tidyForm(): void
     {
         $this->address = trim($this->address);
+        $this->highest_qualification = \App\Models\EmployeeDetail::OLD_QUALIFICATIONS[$this->highest_qualification] ?? $this->highest_qualification;
         $this->normaliseRows();
         foreach ($this->emergency_more as $i => $c) {
             if (trim($c['phone']) !== '' && ($p = Phone::normalise($c['phone']))) {
@@ -232,7 +233,7 @@ trait InformationFormFields
             'worked_before_to' => ['nullable', 'date', 'after_or_equal:worked_before_from'],
             'convicted' => ['required', 'in:yes,no'],
             'conviction_explanation' => [$this->convicted === 'yes' ? 'required' : 'nullable', 'string', 'max:1000'],
-            'highest_qualification' => ['required', 'in:SPM,Diploma,Bachelor\'s degree,Master\'s degree,Other'],
+            'highest_qualification' => ['required', Rule::in(\App\Models\EmployeeDetail::QUALIFICATIONS)],
             'served' => ['required', 'in:yes,no'],
             'emergency_name' => ['required', new PersonName],
             'emergency_relation' => ['required', 'in:Spouse,Parent,Sibling,Child,Friend,Other'],

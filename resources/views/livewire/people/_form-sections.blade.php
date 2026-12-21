@@ -36,17 +36,19 @@
 
         <div class="card efc" style="margin-top:16px">
             <h3>III. Education</h3>
-            <div class="fld" style="max-width:320px"><label>Highest Qualification<span class="req">*</span></label><select wire:model="highest_qualification">@foreach (['SPM', 'Diploma', "Bachelor's degree", "Master's degree", 'Other'] as $q)<option>{{ $q }}</option>@endforeach</select></div>
-            <div class="fgrid fg3">
+            <div class="fld" style="max-width:320px"><label>Highest Qualification<span class="req">*</span></label><select wire:model="highest_qualification">@foreach (\App\Models\EmployeeDetail::QUALIFICATIONS as $q)<option>{{ $q }}</option>@endforeach</select></div>
+            <div class="rowstack">
                 @foreach ($edu as $i => $x)
                     <div class="fcol" wire:key="edu-{{ $i }}">
                         <div class="fsub rowhead"><span>{{ $kinds[$x['kind']] ?? 'Education' }} #{{ $loop->iteration }}</span><button type="button" class="rm" wire:click="removeEdu({{ $i }})" title="Remove">&times; Remove</button></div>
+                        <div class="fgrid fg3">
                         <div class="fld"><label>Type</label><select wire:model.live="edu.{{ $i }}.kind">@foreach ($kinds as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach</select></div>
                         <div class="fld"><label>Name</label><input wire:model.blur="edu.{{ $i }}.school"></div>
                         <div class="fld"><label>City / State</label><input wire:model.blur="edu.{{ $i }}.location"></div>
-                        <div class="row2"><div class="fld"><label>From</label><input type="month" wire:model.blur="edu.{{ $i }}.from"></div><div class="fld"><label>To</label><input type="month" wire:model.blur="edu.{{ $i }}.to"></div></div>
+                        <div class="row2 dc"><div class="fld"><label>From</label><input type="month" wire:model.blur="edu.{{ $i }}.from"></div><div class="fld"><label>To</label><input type="month" wire:model.blur="edu.{{ $i }}.to"></div></div>
                         <div class="fld"><label>Graduated?</label><select wire:model="edu.{{ $i }}.graduated"><option value="yes">Yes</option><option value="no">No</option></select></div>
                         <div class="fld"><label>{{ $x['kind'] === 'secondary' ? 'Certificate (SPM / STPM / Other)' : ($x['kind'] === 'college' ? 'Degree / Diploma' : 'Certification / Description') }}</label><input wire:model.blur="edu.{{ $i }}.certificate"></div>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -56,22 +58,24 @@
         <div class="card efc" style="margin-top:16px">
             <h3>IV. Previous Employment</h3>
             <div class="muted small" style="margin:-4px 0 12px">Most recent first. Remove the row if there is none.</div>
-            <div class="fgrid fg3">
+            <div class="rowstack">
                 @foreach ($jobs as $i => $j)
                     <div class="fcol" wire:key="job-{{ $i }}">
                         <div class="fsub rowhead"><span>Employer #{{ $loop->iteration }}</span><button type="button" class="rm" wire:click="removeJob({{ $i }})">&times; Remove</button></div>
+                        <div class="fgrid fg3">
                         <div class="fld"><label>Name Of Employer</label><input wire:model.blur="jobs.{{ $i }}.employer"></div>
                         <div class="fld"><label>Job Title</label><input wire:model.blur="jobs.{{ $i }}.title"></div>
                         <div class="fld"><label>E-mail</label><input wire:model.blur="jobs.{{ $i }}.email" class="{{ $err("jobs.$i.email") }}">@error("jobs.$i.email")<div class="ferr">{{ $message }}</div>@enderror</div>
                         <div class="fld"><label>Phone</label><input wire:model.blur="jobs.{{ $i }}.phone" class="{{ $err("jobs.$i.phone") }}">@error("jobs.$i.phone")<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Address</label><input wire:model.blur="jobs.{{ $i }}.address"></div>
-                        <div class="row2">
+                        <div class="fld" style="grid-column:span 2"><label>Address</label><input wire:model.blur="jobs.{{ $i }}.address"></div>
+                        <div class="row2 dc">
                             <div class="fld"><label>Starting Pay (RM)</label><input wire:model.blur="jobs.{{ $i }}.start_pay" inputmode="decimal" class="{{ $err("jobs.$i.start_pay") }}">@error("jobs.$i.start_pay")<div class="ferr">{{ $message }}</div>@enderror</div>
                             <div class="fld"><label>Ending Pay (RM)</label><input wire:model.blur="jobs.{{ $i }}.end_pay" inputmode="decimal" class="{{ $err("jobs.$i.end_pay") }}">@error("jobs.$i.end_pay")<div class="ferr">{{ $message }}</div>@enderror</div>
                         </div>
-                        <div class="row2"><div class="fld"><label>From</label><input type="month" wire:model.blur="jobs.{{ $i }}.from"></div><div class="fld"><label>To</label><input type="month" wire:model.blur="jobs.{{ $i }}.to"></div></div>
-                        <div class="fld"><label>Responsibilities</label><textarea wire:model.blur="jobs.{{ $i }}.duties" rows="3"></textarea></div>
-                        <div class="fld"><label>Reason For Leaving</label><input wire:model.blur="jobs.{{ $i }}.reason_left"></div>
+                        <div class="row2 dc"><div class="fld"><label>From</label><input type="month" wire:model.blur="jobs.{{ $i }}.from"></div><div class="fld"><label>To</label><input type="month" wire:model.blur="jobs.{{ $i }}.to"></div></div>
+                        <div class="fld" style="grid-column:1/-1"><label>Responsibilities</label><textarea wire:model.blur="jobs.{{ $i }}.duties" rows="3"></textarea></div>
+                        <div class="fld" style="grid-column:1/-1"><label>Reason For Leaving</label><input wire:model.blur="jobs.{{ $i }}.reason_left"></div>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -81,16 +85,18 @@
         <div class="card efc" style="margin-top:16px">
             <h3>V. References</h3>
             <div class="muted small" style="margin:-4px 0 12px">Professional references only, no family members.</div>
-            <div class="fgrid fg3">
+            <div class="rowstack">
                 @foreach ($references as $i => $r)
                     <div class="fcol" wire:key="ref-{{ $i }}">
                         <div class="fsub rowhead"><span>Reference #{{ $loop->iteration }}</span><button type="button" class="rm" wire:click="removeRef({{ $i }})">&times; Remove</button></div>
+                        <div class="fgrid fg3">
                         <div class="fld"><label>Name</label><input wire:model.blur="references.{{ $i }}.name" class="{{ $err("references.$i.name") }}">@error("references.$i.name")<div class="ferr">{{ $message }}</div>@enderror</div>
                         <div class="fld"><label>Relationship</label><input wire:model.blur="references.{{ $i }}.relationship"></div>
                         <div class="fld"><label>Company</label><input wire:model.blur="references.{{ $i }}.company"></div>
                         <div class="fld"><label>Title</label><input wire:model.blur="references.{{ $i }}.title"></div>
                         <div class="fld"><label>E-mail</label><input wire:model.blur="references.{{ $i }}.email" class="{{ $err("references.$i.email") }}">@error("references.$i.email")<div class="ferr">{{ $message }}</div>@enderror</div>
                         <div class="fld"><label>Phone</label><input wire:model.blur="references.{{ $i }}.phone" class="{{ $err("references.$i.phone") }}">@error("references.$i.phone")<div class="ferr">{{ $message }}</div>@enderror</div>
+                        </div>
                     </div>
                 @endforeach
             </div>

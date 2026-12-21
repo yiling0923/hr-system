@@ -952,3 +952,6 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .addrow{margin-top:12px;border-color:#9fb3dc}
 .morerow{margin-top:8px}
 .morerow .rm{display:block;margin-top:4px}
+.rowstack{display:grid;gap:10px}.rowstack>.fcol{border:1px solid #c3d0ea;border-radius:10px;padding:10px 14px 4px;background:#fbfcff}
+.rowstack .fsub{margin-top:0}.dc{display:contents}
+@media(max-width:700px){.rowstack .fld{grid-column:auto!important}}
