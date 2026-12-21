@@ -215,7 +215,7 @@
                 @endif
 
                 @if ($rType === 'Sick')
-                    <div class="fld"><label>Medical Certificate (MC) <span class="muted small">· From A Panel Clinic, With Your Name On It</span></label>
+                    <div class="fld"><label>Medical Certificate (MC) <span class="req" title="Required">*</span> <span class="muted small">· From A Panel Clinic, With Your Name On It</span></label>
                         <input type="file" wire:model="rMc" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
                         <div wire:loading wire:target="rMc" class="muted small">Uploading…</div>@error('rMc')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <label class="chk" style="margin:-4px 0 12px"><input type="checkbox" wire:model="rPanel"> <span class="small">This MC is from a panel clinic and bears my name</span></label>
@@ -224,7 +224,7 @@
 
                 @if ($rType !== 'Birthday')
                     <div class="lv-to">{{ $me->isCeo() ? 'Recorded straight away. The GM and HR will be notified.' : 'Sent to '.\App\Support\Leave::firstApproverName($me).' for approval' }}</div>
-                    <div class="fld"><label>Reason</label><textarea wire:model="rReason" rows="2" placeholder="Short reason for your manager"></textarea>@error('rReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Reason @if ($rType !== 'Birthday')<span class="req" title="Required">*</span>@endif</label><textarea wire:model="rReason" rows="2" placeholder="Short reason for your manager"></textarea>@error('rReason')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endif
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('requestOpen', false)">Cancel</button><button class="btn pri">Send Request</button></div>
