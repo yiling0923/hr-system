@@ -68,7 +68,7 @@
                 <div class="mwk" style="height:{{ $wb['height'] }}px" wire:key="wk{{ $wi }}-{{ $month }}">
                     @foreach ($week as $cell)
                         @php $ds = $cell['date']->format('Y-m-d'); @endphp
-                        <div class="mcd {{ $cell['weekend'] ? 'we' : '' }} {{ $cell['in'] ? '' : 'oth' }} {{ $cell['date']->isToday() ? 'td' : '' }} {{ $ds === $calDay ? 'sel' : '' }}" wire:click="pickDay('{{ $ds }}')">
+                        <div class="mcd {{ $cell['weekend'] ? 'we' : '' }} {{ $cell['holiday'] ? 'ph' : '' }} {{ $cell['in'] ? '' : 'oth' }} {{ $cell['date']->isToday() ? 'td' : '' }} {{ $ds === $calDay ? 'sel' : '' }}" wire:click="pickDay('{{ $ds }}')">
                             <b>{{ $cell['date']->day }}</b>
                             @if ($cell['holiday'])<span class="mhol" title="{{ $cell['holiday'] }}">{{ $cell['holiday'] }}</span>@endif
                         </div>
