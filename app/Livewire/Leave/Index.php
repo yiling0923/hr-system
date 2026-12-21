@@ -84,10 +84,18 @@ class Index extends Component
 
     public string $giftNote = '';
 
+    /** /leave?request=1 opens the request form straight away (the dashboard button and the Ctrl K quick action use it). */
+    #[Url(as: 'request', except: '')]
+    public string $request = '';
+
     public function mount(): void
     {
         $this->month = $this->month !== '' ? $this->month : today()->format('Y-m');
         $this->calDay = today()->format('Y-m-d');
+        if ($this->request === '1') {
+            $this->openRequest();
+            $this->request = '';
+        }
     }
 
     private function me(): Employee

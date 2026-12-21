@@ -84,7 +84,7 @@ class Search extends Component
             }
         }
         if ($s === '') {
-            $out[] = ['group' => 'Quick Actions', 'label' => 'Request Leave', 'sub' => 'Time', 'icon' => 'calendar', 'type' => 'go', 'arg' => route('leave')];
+            $out[] = ['group' => 'Quick Actions', 'label' => 'Request Leave', 'sub' => 'Time', 'icon' => 'calendar', 'type' => 'go', 'arg' => route('leave', ['request' => 1])];
             if ($me->canRecruit()) {
                 $out[] = ['group' => 'Quick Actions', 'label' => 'Add Candidate', 'sub' => 'Hiring', 'icon' => 'userplus', 'type' => 'go', 'arg' => route('candidates.create')];
             }

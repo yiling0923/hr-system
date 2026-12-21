@@ -400,4 +400,12 @@ class LeaveScreensTest extends TestCase
         WorkCalendar::forget();
         $this->assertSame(1.0, WorkCalendar::countDays('2026-03-20', '2026-03-20'));
     }
+
+    public function test_the_request_form_opens_straight_away_from_the_dashboard_link(): void
+    {
+        $this->signInAs('Rex');
+        $this->get('/leave?request=1')->assertOk()->assertSee('Send Request');
+        Livewire::withQueryParams(['request' => '1'])->test(Index::class)->assertSet('requestOpen', true)->assertSet('request', '');
+        $this->get('/leave')->assertDontSee('Send Request');
+    }
 }
