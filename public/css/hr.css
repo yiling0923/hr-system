@@ -565,3 +565,11 @@ td .acts{justify-content:flex-start}
 .cs-o{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:9px;cursor:pointer;font-size:13.5px}
 .cs-o .cs-x{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-o .cs-k{flex:none;color:var(--pri)}
 .cs-o.act{background:var(--pri-l)}.cs-o.on{color:var(--pri-d);font-weight:600}.cs-o.off{opacity:.45;cursor:not-allowed}
+
+/* toolbar: search and filters on one row, the count at the far right */
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tb>.sbx{flex:1 1 240px;width:auto;min-width:200px}
+.tb>.tbf{display:contents}
+.tb .tbf>.cnt,.tb .cnt{margin-left:auto;white-space:nowrap}
+.card>.tb:first-child{margin-top:0}
+.tb>.sbx{min-width:260px}
