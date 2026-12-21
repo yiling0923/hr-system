@@ -167,7 +167,7 @@
                                 <div class="bdd {{ $cell['in'] ? '' : 'oth' }} {{ $cell['weekend'] ? 'we' : '' }} {{ $cell['date']->isToday() ? 'td' : '' }} {{ $cell['people']->isNotEmpty() ? 'has' : '' }}">
                                     <b>{{ $cell['date']->day }}</b>
                                     @foreach ($cell['people'] as $b)
-                                        <a class="bdp {{ $b['gift'] ? 'gv' : '' }}" href="{{ route('people.show', $b['e']) }}" title="{{ $b['e']->name }} turns {{ $b['bday']->year - $b['e']->date_of_birth->year }} · {{ $b['e']->department->name }} · reward: {{ $b['giftLabel'] }}"><x-ic name="heart" :size="12" /><span>{{ trim(preg_replace('/\(.*?\)/', '', $b['e']->name)) }}</span><em>{{ $b['bday']->year - $b['e']->date_of_birth->year }}</em></a>
+                                        <a class="bdp {{ $b['gift'] ? 'gv' : '' }}" href="{{ route('people.show', $b['e']) }}" title="{{ $b['e']->name }} turns {{ $b['bday']->year - $b['e']->date_of_birth->year }} · {{ $b['e']->department->name }} · reward: {{ $b['giftLabel'] }}"><x-ic name="cake" :size="13" /><span>{{ trim(preg_replace('/\(.*?\)/', '', $b['e']->name)) }}</span><em>{{ $b['bday']->year - $b['e']->date_of_birth->year }}</em></a>
                                     @endforeach
                                 </div>
                             @endforeach

@@ -857,3 +857,7 @@ table tbody tr.sel td{background:#d8e5fc}
 .bdp-k{width:12px;height:12px;border-radius:3px;background:#fde4ef;display:inline-block}.bdp-k.gv{background:#d9f5e8}
 .sg-f textarea{width:100%;border:1px solid #cfd9ee;border-radius:10px;padding:9px 12px;background:#fff;font:inherit;color:inherit;resize:vertical}
 .sg-f textarea:focus{outline:none;border-color:#2f5fe8;box-shadow:0 0 0 3px rgba(47,95,232,.14)}
+/* birthdays: month title centred between the arrows; clearer border on the This Month button */
+.calnav h3{min-width:150px;text-align:center;margin:0 4px}
+.calnav .btn.sm{border-color:#8497c2;border-width:1.5px}
+.calnav .btn.sm:hover{border-color:#5f7bc2}
