@@ -61,12 +61,12 @@ class LoginTest extends TestCase
         $rex = Employee::where('name', 'Rex')->first();
 
         config(['hr.demo' => true]);
-        $this->get('/login')->assertOk()->assertSee('Demo Mode')->assertSee('ah.fa@ln-worldwide.example')->assertSee('rex@ln-worldwide.example')->assertSee('password');
+        $this->get('/login')->assertOk()->assertSee('Demo accounts')->assertSee('ah.fa@ln-worldwide.example')->assertSee('rex@ln-worldwide.example')->assertSee('password');
         $this->post('/login', ['email' => 'rex@ln-worldwide.example', 'password' => 'password'])->assertRedirect();
         $this->assertAuthenticatedAs($rex->user);
 
         auth()->logout();
         config(['hr.demo' => false]);
-        $this->get('/login')->assertOk()->assertDontSee('Demo Mode')->assertDontSee('ah.fa@ln-worldwide.example');
+        $this->get('/login')->assertOk()->assertDontSee('Demo accounts')->assertDontSee('ah.fa@ln-worldwide.example');
     }
 }

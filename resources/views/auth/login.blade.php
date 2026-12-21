@@ -12,7 +12,6 @@
     <div class="lg5-logo"><i>LN</i><div>LN HR<small>Worldwide Resources</small></div></div>
     <div class="lg5-card">
 
-            @if ($demo)<span class="lgd"><i></i>Demo Mode</span>@endif
             <h2>Welcome Back</h2>
             <div class="lgs">Sign in with your work e-mail.</div>
             @if (session('status'))<div class="note blue" style="margin:12px 0">{{ session('status') }}</div>@endif
@@ -27,18 +26,17 @@
                 <button class="btn pri" style="width:100%">Sign In</button>
                 <div style="margin-top:10px;text-align:center"><a class="lnk small" href="{{ route('password.request') }}">Forgot password?</a></div>
             </form>
-            @if ($demo)
-                <div class="lgs" style="margin-top:6px">Demo logins. Everyone's password is <b>{{ $demoPassword }}</b>. Click a row to fill in the form.</div>
-                <table class="demo-t" style="width:100%;margin-top:8px;font-size:13px;border-collapse:collapse">
-                    @foreach ($demo as $role => $e)
-                        <tr style="cursor:pointer;border-top:1px solid var(--line)" onclick="document.getElementById('email').value='{{ $e->user->email }}';document.getElementById('password').value='{{ $demoPassword }}'">
-                            <td style="padding:7px 4px;white-space:nowrap"><b>{{ $role }}</b><div class="muted small">{{ $e->name }}</div></td>
-                            <td style="padding:7px 4px">{{ $e->user->email }}</td>
-                        </tr>
-                    @endforeach
-                </table>
-            @endif
     </div>
+    @if ($demo)
+        <div class="lga-demo">
+            <div class="lga-dt">Demo accounts. Everyone's password is <b>{{ $demoPassword }}</b>. Click one to fill the form.</div>
+            <div class="lga-chips">
+                @foreach ($demo as $role => $e)
+                    <button type="button" class="lga-chip" title="{{ $e->name }} · {{ $e->user->email }}" onclick="document.getElementById('email').value='{{ $e->user->email }}';document.getElementById('password').value='{{ $demoPassword }}';document.getElementById('password').focus()"><i class="lga-d{{ $loop->index % 5 }}"></i>{{ $role }}</button>
+                @endforeach
+            </div>
+        </div>
+    @endif
     <div class="lg5-foot">LN Worldwide Resources · Internal Use Only</div>
 </div>
 </body>

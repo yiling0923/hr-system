@@ -752,3 +752,20 @@ tbody tr.rowlink{cursor:pointer}
 .lg5-curve{height:38vh;min-height:200px}
 .lg5-foot{position:absolute;bottom:14px;left:0;right:0;text-align:center;margin:0;padding:0}
 .lg5-curve{height:46vh;min-height:230px}
+/* sign-in pages, design A: soft light background, compact white card, demo accounts as small buttons */
+.lg5{background:radial-gradient(900px 520px at 18% 8%,#cfe0ff,transparent),radial-gradient(800px 520px at 92% 92%,#dbe6ff,transparent),#f1f5ff;gap:16px;padding:24px 16px 40px}
+.lg5-curve{display:none}
+.lg5-logo{color:#1c2a4d;margin-bottom:0}
+.lg5-logo i{background:#2f5fe8;color:#fff;box-shadow:0 8px 18px rgba(47,95,232,.35);width:40px;height:40px;font-size:15px;border-radius:12px}
+.lg5-logo small{color:#6b7896;opacity:1}
+.lg5-card{max-width:420px;padding:28px 30px;border:1px solid #e3eafb;box-shadow:0 24px 50px -12px rgba(27,58,138,.25);border-radius:22px}
+.lg5-card h2{font-size:24px}
+.lg5-card form{margin:12px 0 4px!important}
+.lga-demo{position:relative;text-align:center;max-width:600px}
+.lga-dt{font-size:12.5px;color:#6b7896;margin-bottom:8px}.lga-dt b{color:#1c2a4d}
+.lga-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lga-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #d3dcf0;border-radius:99px;padding:5px 12px;font:600 12px Inter,system-ui,sans-serif;color:#2a56c6;cursor:pointer}
+.lga-chip:hover{border-color:#2f5fe8;background:#eef3ff}
+.lga-chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.lga-d0{background:#7c5cf0}.lga-d1{background:#2f5fe8}.lga-d2{background:#10b981}.lga-d3{background:#f59e0b}.lga-d4{background:#94a3b8}
+.lg5-foot{position:absolute;bottom:12px;left:0;right:0;text-align:center;padding:0;margin:0;color:#6b7896}
