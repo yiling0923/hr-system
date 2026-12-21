@@ -419,7 +419,7 @@ class CandidateShow extends Component
     public function openHire(string $kind = 'Probation'): void
     {
         abort_unless($this->manage() && $this->fresh()->stage === CandidateStage::HireDecision, 403);
-        $this->hKind = $kind === 'Intern' ? 'Intern' : 'Probation';
+        $this->hKind = $kind === 'Intern' || $this->candidate->opening->level === 'Intern' ? 'Intern' : 'Probation';
         $this->hMonths = '3';
         $this->hLevel = in_array($this->candidate->opening->level, self::HIRE_LEVELS, true) ? $this->candidate->opening->level : 'Junior 1';
         $this->hStart = today()->addDays(14)->format('Y-m-d');

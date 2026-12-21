@@ -151,7 +151,7 @@
                     <div class="row2">
                         <div class="fld"><label>Headcount<span class="req">*</span></label><input wire:model="oHeadcount" inputmode="numeric" maxlength="2">@error('oHeadcount')<div class="ferr">{{ $message }}</div>@enderror</div>
                         <div class="fld"><label>Reports To</label>
-                            <select wire:model="oManager"><option value="">Head Of Department (Or GM)</option>@foreach ($managers as $m)<option value="{{ $m->id }}">{{ $m->name }} · {{ $m->level->value }}</option>@endforeach</select></div>
+                            <select wire:model="oManager"><option value="">Choose A Department First</option>@foreach ($managers as $m)<option value="{{ $m->id }}">{{ $m->name }} · {{ $m->level->value }}</option>@endforeach</select></div>
                     </div>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="$set('openingForm', false)">Cancel</button><button class="btn pri">Send For Approval</button></div>

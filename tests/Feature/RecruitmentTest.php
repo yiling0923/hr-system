@@ -248,4 +248,22 @@ class RecruitmentTest extends TestCase
         $this->assertSame($rex->id, $c->referred_by);
         $this->get(route('candidates.show', $c))->assertOk()->assertSee('referred by')->assertSee('Rex');
     }
+
+    public function test_a_new_opening_can_be_for_an_intern_and_reports_to_the_head_or_the_gm(): void
+    {
+        $this->signInAs('Ellie');
+        $back = \App\Models\Department::where('name', 'Back End')->firstOrFail();
+        $head = \App\Models\Employee::findOrFail($back->head_employee_id);
+        $page = Livewire::test(Index::class)->call('newOpening')->set('oDept', (string) $back->id);
+        $page->assertSet('oManager', (string) $head->id);
+
+        $noHead = \App\Models\Department::whereNull('head_employee_id')->firstOrFail();
+        $gm = \App\Models\Employee::where('level', \App\Enums\Level::Gm->value)->firstOrFail();
+        $page->set('oDept', (string) $noHead->id)->assertSet('oManager', (string) $gm->id);
+
+        $page->set('oTitle', 'Marketing Intern')->set('oLevel', 'Intern')->call('saveOpening')->assertHasNoErrors();
+        $o = JobOpening::where('title', 'Marketing Intern')->firstOrFail();
+        $this->assertSame('Intern', $o->level);
+        $this->assertSame($gm->id, $o->manager_id);
+    }
 }

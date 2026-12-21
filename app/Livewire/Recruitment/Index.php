@@ -190,10 +190,27 @@ class Index extends Component
         abort_unless($me->canRaiseOpening(), 403);
         $this->reset('oTitle', 'oLevel', 'oHeadcount', 'oManager');
         $this->oDept = $me->isHr() ? '' : (string) $me->department_id;
+        $this->oManager = $this->defaultReportsTo($this->oDept);
         $this->oLevel = 'Junior 1';
         $this->oHeadcount = '1';
         $this->resetValidation();
         $this->openingForm = true;
+    }
+
+    /** Who a new hire in a department reports to: its Head of Department, else the GM. */
+    private function defaultReportsTo(string $deptId): string
+    {
+        if ($deptId === '') {
+            return '';
+        }
+        $head = Department::find($deptId)?->head_employee_id;
+
+        return (string) ($head ?: Employee::where('level', Level::Gm->value)->value('id') ?: '');
+    }
+
+    public function updatedODept(): void
+    {
+        $this->oManager = $this->defaultReportsTo($this->oDept);
     }
 
     public function saveOpening(): void
@@ -202,7 +219,7 @@ class Index extends Component
         $this->validate([
             'oTitle' => ['required', 'string', 'min:3', 'max:80'],
             'oDept' => ['required', 'exists:departments,id'],
-            'oLevel' => ['required', 'in:'.implode(',', array_map(fn ($l) => $l->value, [Level::Head, Level::Senior2, Level::Senior1, Level::Junior2, Level::Junior1]))],
+            'oLevel' => ['required', 'in:'.implode(',', array_map(fn ($l) => $l->value, [Level::Head, Level::Senior2, Level::Senior1, Level::Junior2, Level::Junior1, Level::Intern]))],
             'oHeadcount' => ['required', 'integer', 'between:1,20'],
             'oManager' => ['nullable', 'exists:employees,id'],
         ], [], ['oTitle' => 'job title', 'oDept' => 'department', 'oLevel' => 'level', 'oHeadcount' => 'headcount']);
@@ -312,7 +329,7 @@ class Index extends Component
             'sources' => ['Referral', 'Job board', 'Walk-in', 'Agency', 'Other'],
             'departments' => $me->seesAll() ? Department::where('code', '!=', 'EXEC')->orderBy('name')->get() : Department::whereKey($me->department_id)->get(),
             'managers' => Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->level->rank() <= Level::Senior1->rank())->values(),
-            'levels' => [Level::Head, Level::Senior2, Level::Senior1, Level::Junior2, Level::Junior1],
+            'levels' => [Level::Head, Level::Senior2, Level::Senior1, Level::Junior2, Level::Junior1, Level::Intern],
             'filtered' => $this->search !== '' || $this->opening !== '' || $this->stage !== '' || $this->source !== '' || $this->dept !== '',
             'canRaise' => $me->canRaiseOpening(),
             'canAdd' => $openings->where('status', JobOpening::OPEN)->isNotEmpty(),
