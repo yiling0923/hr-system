@@ -104,25 +104,52 @@
 
     {{-- ===== modals ===== --}}
     @if ($modal === 'book')
+        @php
+            $tones = [['#e0e7ff', '#3730a3'], ['#d1fae5', '#065f46'], ['#dbeafe', '#1e40af'], ['#cffafe', '#155e75'], ['#fef3c7', '#92400e'], ['#fce7f3', '#9d174d'], ['#ede9fe', '#5b21b6'], ['#dcfce7', '#166534']];
+            $ini = function ($n) { $w = preg_split('/\s+/', trim(preg_replace('/\(.*?\)/', '', $n))); return strtoupper(mb_substr($w[0], 0, 1).(count($w) > 1 ? mb_substr(end($w), 0, 1) : mb_substr($w[0], 1, 1))); };
+            $pickedIds = array_map('strval', $bWho);
+            $picked = $people->filter(fn ($p) => in_array((string) $p->id, $pickedIds, true));
+            $q = mb_strtolower(trim($bSearch));
+            $shown = $q === '' ? $people : $people->filter(fn ($p) => str_contains(mb_strtolower($p->name), $q));
+        @endphp
         <div class="ov" wire:key="m-book">
-            <form class="mdl wide" wire:submit="saveBook">
-                <div class="mh"><div class="mt"><h3>Book Interview {{ $nextRound }}</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
-                <div class="mb">
-                    <div class="row2">
-                        <div class="fld"><label>Date<span class="req">*</span></label><input type="date" wire:model="bDate" min="{{ today()->format('Y-m-d') }}">@error('bDate')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Time<span class="req">*</span></label><input type="time" wire:model="bTime">@error('bTime')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    </div>
+            <form class="mdl inv2" wire:submit="saveBook">
+                <div class="mh"><div class="mt"><h3>Book Interview</h3><div class="ms">{{ $c->name }} · {{ $c->opening->title }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
+                <div class="bk-top">
+                    <div class="fld"><label>Date<span class="req">*</span></label><input type="date" wire:model="bDate" min="{{ today()->format('Y-m-d') }}">@error('bDate')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Time<span class="req">*</span></label><input type="time" wire:model="bTime">@error('bTime')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <div class="fld"><label>Mode<span class="req">*</span></label><select wire:model.live="bMode"><option>Online</option><option>In person</option></select></div>
                     @if ($bMode === 'Online')
-                        <div class="fld"><label>Meeting Link (Optional)</label><input wire:model="bLink" placeholder="https://">@error('bLink')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Meeting Link<span class="req">*</span></label><input wire:model="bLink" placeholder="https://">@error('bLink')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @else
-                        <div class="fld"><label>Place (Optional)</label><input wire:model="bPlace" maxlength="150">@error('bPlace')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Place (Optional)</label><input wire:model="bPlace" maxlength="150" placeholder="e.g. Meeting room 2">@error('bPlace')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @endif
-                    <div class="fld"><label>Interviewers</label>
-                        <div class="ivl">@foreach ($people as $p)<label class="chk"><input type="checkbox" value="{{ $p->id }}" wire:model="bWho"> {{ $p->name }} <span class="muted small">· {{ $p->roleLabel() }}</span></label>@endforeach</div>
-                        @error('bWho')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
-                <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Book Interview</button></div>
+                <div class="inv2-g">
+                    <div class="inv2-l">
+                        <div class="sbx sbx-l"><x-ic name="search" :size="18" /><input wire:model.live.debounce.200ms="bSearch" placeholder="Search interviewers by name" autocomplete="off"></div>
+                        <div class="inv2-list" style="max-height:260px">
+                            @forelse ($shown as $p)
+                                @php $t = $tones[$p->id % count($tones)]; $on = in_array((string) $p->id, $pickedIds, true); @endphp
+                                <label class="inv2-r {{ $on ? 'on' : '' }}" wire:key="br{{ $p->id }}"><input type="checkbox" value="{{ $p->id }}" wire:model.live="bWho"><span class="inv2-cb"><x-ic name="check" :size="12" /></span><span class="inv2-av" style="background:{{ $t[0] }};color:{{ $t[1] }}">{{ $ini($p->name) }}</span><b>{{ $p->name }}</b><span class="inv2-tag">{{ $p->roleLabel() }}</span></label>
+                            @empty
+                                <div class="muted small" style="padding:10px">No one found.</div>
+                            @endforelse
+                        </div>
+                    </div>
+                    <div class="inv2-r2" style="min-height:0">
+                        <div class="inv2-h">Interviewers ({{ $picked->count() }})<span class="req">*</span></div>
+                        @forelse ($picked as $p)
+                            @php $t = $tones[$p->id % count($tones)]; @endphp
+                            <span class="ipk-c" wire:key="bp{{ $p->id }}"><span class="inv2-av sm" style="background:{{ $t[0] }};color:{{ $t[1] }}">{{ $ini($p->name) }}</span>{{ $p->name }}<button type="button" wire:click="removeInterviewer('{{ $p->id }}')" aria-label="Remove {{ $p->name }}" data-tip="Remove"><x-ic name="x" :size="12" /></button></span>
+                        @empty
+                            <div class="muted small">Nobody picked yet. Tick at least one person on the left.</div>
+                        @endforelse
+                        @error('bWho')<div class="ferr">{{ $message }}</div>@enderror
+                        <p class="small muted" style="margin:14px 0 0">The Head of the opening's department is ticked for you. Interviewers see the meeting link and fill in a scorecard.</p>
+                    </div>
+                </div>
+                <div class="mf"><span class="muted small" style="margin-right:auto">Up to 6 interviewers</span><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Book Interview</button></div>
             </form>
         </div>
     @elseif ($modal === 'card' && $cardIv)

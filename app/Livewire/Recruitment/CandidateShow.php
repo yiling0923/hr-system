@@ -42,6 +42,8 @@ class CandidateShow extends Component
 
     public array $bWho = [];
 
+    public string $bSearch = '';
+
     // result
     public string $rResult = 'Passed';
 
@@ -155,7 +157,7 @@ class CandidateShow extends Component
     public function openBook(): void
     {
         abort_unless($this->manage() && $this->nextRound(), 403);
-        $this->reset('bDate', 'bLink', 'bPlace', 'bWho');
+        $this->reset('bDate', 'bLink', 'bPlace', 'bWho', 'bSearch');
         $this->bTime = '10:00';
         $this->bMode = 'Online';
         $this->bDate = today()->addDay()->format('Y-m-d');
@@ -163,6 +165,11 @@ class CandidateShow extends Component
         $this->bWho = array_filter([(string) $opening->manager_id]);
         $this->modal = 'book';
         $this->resetValidation();
+    }
+
+    public function removeInterviewer(string $id): void
+    {
+        $this->bWho = array_values(array_filter($this->bWho, fn ($x) => (string) $x !== $id));
     }
 
     public function saveBook(): void
