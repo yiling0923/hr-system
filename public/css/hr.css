@@ -887,3 +887,8 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .card{border-color:#c3d0ea}
 .btn:not(.pri):not(.danger),.ibtn{border-color:#9fb3dc}
 .btn:not(.pri):not(.danger):hover,.ibtn:hover{border-color:#6f8ccc}
+/* picked people shown under the search bar, each with a remove button */
+.ipk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ipk-c{display:inline-flex;align-items:center;gap:6px;background:#dfe9ff;color:#1b3a8a;border:1px solid #9fb3dc;border-radius:99px;padding:3px 6px 3px 12px;font-size:12.5px;font-weight:700}
+.ipk-c button{display:inline-grid;place-items:center;width:20px;height:20px;border:0;border-radius:50%;background:#fff;color:#b91c1c;cursor:pointer;padding:0}
+.ipk-c button:hover{background:#fee2e2}

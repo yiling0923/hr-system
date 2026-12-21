@@ -359,4 +359,14 @@ class HiringFlowTest extends TestCase
         $this->assertNotContains('Interview 2', $labels);
         $this->assertContains('Reviewing', $labels);
     }
+
+    public function test_the_invite_list_can_be_searched_and_a_picked_person_removed(): void
+    {
+        $this->signInAs('Ellie');
+        $iv = $this->cand('Daniel Tan')->interviews->first();
+        $chris = (string) $this->emp('Chris')->id;
+        $c = $this->show('Daniel Tan')->call('openInvite', $iv->id)->set('iSearch', 'chri')->assertSee('Chris')->assertDontSee('Adam Koh');
+        $c->set('iWho', [$chris])->assertSee('Remove Chris');
+        $c->call('removeInvitee', $chris)->assertSet('iWho', []);
+    }
 }

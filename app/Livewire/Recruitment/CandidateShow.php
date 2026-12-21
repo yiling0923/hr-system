@@ -60,6 +60,8 @@ class CandidateShow extends Component
     /** @var array<int, string> */
     public array $iWho = [];
 
+    public string $iSearch = '';
+
     // reject
     public string $xReason = '';
 
@@ -354,9 +356,15 @@ class CandidateShow extends Component
         $this->interviewId = $iv->id;
         // only the opening's department; the Head of Department is ticked already (unless already invited)
         $head = $this->candidate->opening->department->head_employee_id;
+        $this->iSearch = '';
         $this->iWho = $head && ! $iv->interviewers->contains('id', $head) ? [(string) $head] : [];
         $this->modal = 'invite';
         $this->resetValidation();
+    }
+
+    public function removeInvitee(string $id): void
+    {
+        $this->iWho = array_values(array_filter($this->iWho, fn ($x) => (string) $x !== $id));
     }
 
     public function saveInvite(): void
