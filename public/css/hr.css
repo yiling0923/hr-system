@@ -614,3 +614,8 @@ tbody tr.rowlink{cursor:pointer}
 
 /* a note with an icon: icon and words on the same line */
 .note:has(> svg){display:flex;align-items:center;gap:8px}.note:has(> svg)>svg{flex:none}.note:has(> svg)>span{flex:1;min-width:0}
+
+/* notices: a little darker background */
+.note{background:#ffeec2;border-color:#efd387;color:#7a4e00}
+.note.blue{background:#d9e6ff;border-color:#b3ccff;color:#1b47b8}
+.mdl .note.blue,.mdl .note{box-shadow:none}
