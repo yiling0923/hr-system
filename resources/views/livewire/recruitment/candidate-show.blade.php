@@ -13,7 +13,7 @@
         </div>
         @if ($manage)
             <div class="hact">
-                @if ($nextRound === 1)<button type="button" class="btn pri" wire:click="openBook"><x-ic name="calendar" :size="15" />{{ $nextRound === 2 ? 'Book 2nd Interview (Optional)' : 'Book Interview' }}</button>@endif
+                @if ($nextRound === 1)<button type="button" class="btn pri" wire:click="openBook"><x-ic name="calendar" :size="15" />{{ $nextRound === 2 ? 'Book 2nd Interview' : 'Book Interview' }}</button>@endif
                 @if ($canToHire)<button type="button" class="btn pri" wire:click="toHireDecision"><x-ic name="check" :size="15" />Hire</button>@endif
                 @if ($c->stage === \App\Enums\CandidateStage::HireDecision)
                     <button type="button" class="btn pri" wire:click="openHire('Probation')"><x-ic name="userplus" :size="15" />Hire As Probation</button>
@@ -24,7 +24,7 @@
                 <button type="button" class="btn more" wire:click="toggleMenu" data-tip="More"><x-ic name="more" :size="18" /></button>
                 @if ($menu)
                     <div class="dmenu" wire:click.outside="$set('menu', false)">
-                        @if ($nextRound === 2)<a wire:click="openBook"><x-ic name="calendar" :size="15" />Book 2nd Interview (Optional)</a>@endif
+                        @if ($nextRound === 2)<a wire:click="openBook"><x-ic name="calendar" :size="15" />Book 2nd Interview</a>@endif
                         <a wire:click="openResume"><x-ic name="upload" :size="15" />Replace Resume</a>
                     </div>
                 @endif
