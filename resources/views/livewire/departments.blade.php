@@ -94,9 +94,9 @@
             <div class="mb">
                 <div class="fld"><label>Team Name</label><input wire:model="teamName" maxlength="60" placeholder="e.g. Payments">@error('teamName')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Who Is In The Team</label>
-                    <div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px">
+                    <div class="dpt-pick" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px">
                         @foreach ($members as $m)
-                            <label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" value="{{ $m->id }}" wire:model="newTeamPeople"> {{ $m->name }} @if ($m->team)<span class="muted">(now {{ $m->team }})</span>@endif</label>
+                            <label><input type="checkbox" value="{{ $m->id }}" wire:model="newTeamPeople"> {{ $m->name }} @if ($m->team)<span class="muted">(now {{ $m->team }})</span>@endif</label>
                         @endforeach
                     </div>
                     @error('newTeamPeople')<div class="ferr">{{ $message }}</div>@enderror
