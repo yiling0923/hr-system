@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\EmployeeHistory;
 use App\Models\JobOpening;
 use App\Support\Audit;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +31,15 @@ class Departments extends Component
     public string $oldTeam = '';
 
     public string $teamName = '';
+
+    public bool $peopleForm = false;
+
+    public string $pSearch = '';
+
+    /** @var array<int,int|string> */
+    public array $pPeople = [];
+
+    public string $pTeam = '';
 
     public bool $newTeamForm = false;
 
@@ -119,6 +129,48 @@ class Departments extends Component
         $this->dispatch('toast', message: 'Department removed');
     }
 
+    public function addPeople(): void
+    {
+        $this->guard();
+        $this->current();
+        $this->reset('pSearch', 'pPeople', 'pTeam');
+        $this->resetValidation();
+        $this->peopleForm = true;
+    }
+
+    public function savePeople(): void
+    {
+        $me = $this->me();
+        $this->guard();
+        $dept = $this->current();
+        $this->pTeam = trim($this->pTeam);
+        $this->validate(['pPeople' => ['required', 'array', 'min:1'], 'pTeam' => ['nullable', 'string', 'max:60']], ['pPeople.required' => 'Pick at least one person.', 'pPeople.min' => 'Pick at least one person.'], ['pTeam' => 'team name']);
+
+        $done = 0;
+        $skipped = 0;
+        foreach (Employee::active()->with('department')->whereIn('id', $this->pPeople)->where('department_id', '!=', $dept->id)->get() as $e) {
+            // a Head of Department stays where they are (change that by promotion); the GM cannot move the CEO
+            if ($me->editMode($e) !== 'full' || Department::where('head_employee_id', $e->id)->exists()) {
+                $skipped++;
+
+                continue;
+            }
+            $from = $e->department->name;
+            $update = ['department_id' => $dept->id, 'team' => $this->pTeam !== '' ? $this->pTeam : null];
+            $m = Employee::defaultManagerFor($e, $dept);
+            if ($m && $m->id !== $e->manager_id) {
+                $update['manager_id'] = $m->id;
+            }
+            $e->update($update);
+            $text = "Moved from {$from} to {$dept->name}".($this->pTeam !== '' ? ", team {$this->pTeam}" : '');
+            Audit::record('Department Changed', $e->name, $text, $e);
+            EmployeeHistory::create(['employee_id' => $e->id, 'kind' => 'department', 'text' => $text, 'effective_on' => today(), 'actor_id' => $me->id]);
+            $done++;
+        }
+        $this->peopleForm = false;
+        $this->dispatch('toast', message: $done.' moved to '.$dept->name.($skipped ? ", {$skipped} skipped (Heads of Department move by promotion)" : ''), error: $done === 0);
+    }
+
     public function createTeam(): void
     {
         $this->guard();
@@ -178,8 +230,10 @@ class Departments extends Component
         $teams = Employee::whereNotNull('team')->where('team', '!=', '')->selectRaw('department_id, team, count(*) as c')->groupBy('department_id', 'team')->get()->groupBy('department_id');
         $sel = $depts->firstWhere('code', $this->selected) ?? $depts->first();
         $open = $sel ? JobOpening::where('department_id', $sel->id)->where('status', 'Open')->count() : 0;
+        $others = ($sel && $this->peopleForm) ? Employee::active()->with('department')->where('department_id', '!=', $sel->id)
+            ->when(trim($this->pSearch) !== '', fn ($q) => $q->where('name', 'like', '%'.trim($this->pSearch).'%'))->orderBy('name')->limit(80)->get() : collect();
         $members = ($sel && $this->newTeamForm) ? Employee::where('department_id', $sel->id)->orderBy('name')->get(['id', 'name', 'team']) : collect();
 
-        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel, 'open' => $open, 'members' => $members]);
+        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel, 'open' => $open, 'members' => $members, 'others' => $others]);
     }
 }

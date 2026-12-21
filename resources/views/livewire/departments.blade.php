@@ -40,7 +40,7 @@
                         <div class="dpt-t" style="background:#d9f5e8;color:#0b6b43"><small>Teams</small><b>{{ $list->count() }}</b></div>
                         <div class="dpt-t" style="background:#ffeec2;color:#8a5a00"><small>Open Positions</small><b>{{ $open }}</b></div>
                     </div>
-                    <div class="dpt-sec"><h3>Teams</h3><button type="button" class="btn sm" wire:click="createTeam"><x-ic name="plus" :size="14" />Add Team</button></div>
+                    <div class="dpt-sec"><h3>Teams</h3><div style="display:flex;gap:6px"><button type="button" class="btn sm" wire:click="addPeople"><x-ic name="users" :size="14" />Add People</button><button type="button" class="btn sm" wire:click="createTeam"><x-ic name="plus" :size="14" />Add Team</button></div></div>
                     <div class="tw">
                         <table>
                             <thead><tr><th>Team</th><th>People</th><th></th></tr></thead>
@@ -56,7 +56,7 @@
                                     </div></td>
                                 </tr>
                             @empty
-                                <tr><td colspan="3" class="empty">No teams in this department yet. Use Add Team to start one.</td></tr>
+                                <tr><td colspan="3" class="empty">No teams in this department yet. @if ($sel->employees_count === 0) Use Add People to move staff in first, then add a team. @else Use Add Team to start one. @endif</td></tr>
                             @endforelse
                             </tbody>
                         </table>
@@ -99,10 +99,31 @@
                             <label><input type="checkbox" value="{{ $m->id }}" wire:model="newTeamPeople"> {{ $m->name }} @if ($m->team)<span class="muted">(now {{ $m->team }})</span>@endif</label>
                         @endforeach
                     </div>
+                    @if ($members->isEmpty())<p class="sub">Nobody is in this department yet. Use Add People first.</p>@endif
                     @error('newTeamPeople')<div class="ferr">{{ $message }}</div>@enderror
                 </div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('newTeamForm', false)">Cancel</button><button class="btn pri">Save</button></div>
+        </form></div>
+    @endif
+
+    @if ($peopleForm && $sel)
+        <div class="ov"><form class="mdl" wire:submit="savePeople">
+            <div class="mh"><div class="mt"><h3>Add People To {{ $sel->name }}</h3></div><button type="button" class="ibtn" wire:click="$set('peopleForm', false)"><x-ic name="x" /></button></div>
+            <div class="mb">
+                <p class="sub">This moves them from their current department. Their manager changes to the Head of {{ $sel->name }} (or the GM if there is none). It is recorded in their job history.</p>
+                <div class="fld"><label>Find Person</label><input wire:model.live.debounce.250ms="pSearch" placeholder="Search by name"></div>
+                <div class="dpt-pick" style="max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px">
+                    @forelse ($others as $m)
+                        <label wire:key="o{{ $m->id }}"><input type="checkbox" value="{{ $m->id }}" wire:model="pPeople"> {{ $m->name }} <span class="muted">({{ $m->department->name }})</span></label>
+                    @empty
+                        <span class="muted">No one found</span>
+                    @endforelse
+                </div>
+                @error('pPeople')<div class="ferr">{{ $message }}</div>@enderror
+                <div class="fld" style="margin-top:8px"><label>Team (Optional)</label><input wire:model="pTeam" maxlength="60" placeholder="e.g. Payments">@error('pTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
+            </div>
+            <div class="mf"><button type="button" class="btn" wire:click="$set('peopleForm', false)">Cancel</button><button class="btn pri">Move Here</button></div>
         </form></div>
     @endif
 </div>
