@@ -927,3 +927,12 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .sc2-n{border-left:4px solid #2f5fe8;background:#f6f8fd;border-radius:0 8px 8px 0;padding:9px 12px;font-size:13px;line-height:1.5;white-space:pre-wrap}
 /* interview card border: softer */
 .chg{border:1px solid #bccae6}
+/* Reject button beside Hire / Edit */
+.btn.rej{color:#b91c1c;border-color:#e4a3a3}.btn.rej:hover{background:#fee2e2;border-color:#dc2626!important}
+/* book and invite forms: less padding */
+.inv2 .mh{padding:10px 16px}
+.inv2 .bk-top{padding:6px 16px 0;gap:8px}.inv2 .bk-top .fld{margin-bottom:6px}
+.inv2-l{padding:10px 12px 8px 16px}.inv2-r2{padding:10px 16px 8px 12px;gap:5px}
+.inv2 .sbx.sbx-l{height:34px;padding:0 11px}.inv2 .sbx.sbx-l input{font-size:13.5px}
+.inv2-list{margin-top:6px}.inv2-r{padding:3px 8px;gap:8px;margin-bottom:1px}
+.inv2 .mf{padding:8px 16px}
