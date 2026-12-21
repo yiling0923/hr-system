@@ -22,7 +22,7 @@
                 <div class="lg-err" role="alert"><x-ic name="alert" :size="18" /><b>{{ $errors->first() }}</b></div>
             @endif
             <form method="post" action="{{ route('password.email') }}" style="margin:14px 0 18px">@csrf
-                <div class="fld"><label for="email">E-mail</label><input id="email" name="email" type="email" class="{{ $errors->any() ? 'bad' : '' }}" value="{{ old('email') }}" autofocus required></div>
+                <div class="fld"><label for="email">E-mail<span class="req">*</span></label><input id="email" name="email" type="email" class="{{ $errors->any() ? 'bad' : '' }}" value="{{ old('email') }}" autofocus required></div>
                 <button class="btn pri" style="width:100%">Send Reset Link</button>
             </form>
     </div>

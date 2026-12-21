@@ -91,8 +91,8 @@
                 <div class="mb">
                     <div class="names">@foreach ($extendRows->take(8) as $s)<span class="chip"><x-avatar :employee="$s" class="sm" />{{ $s->name }}</span>@endforeach @if ($extendRows->count() > 8)<span class="chip">+{{ $extendRows->count() - 8 }} more</span>@endif</div>
                     @if (count($selected) > $extendRows->count())<p class="small muted">{{ count($selected) - $extendRows->count() }} selected {{ count($selected) - $extendRows->count() === 1 ? 'is' : 'are' }} not on probation and will be skipped.</p>@endif
-                    <div class="fld"><label>Extend By</label><select wire:model="extMonths"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></div>
-                    <div class="fld"><label>Reason (Required)</label><textarea wire:model="extReason" rows="2"></textarea>@error('extReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Extend By<span class="req">*</span></label><select wire:model="extMonths"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></div>
+                    <div class="fld"><label>Reason<span class="req">*</span></label><textarea wire:model="extReason" rows="2"></textarea>@error('extReason')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="closeExtend">Cancel</button><button class="btn pri">Extend All</button></div>
             </form>
@@ -127,7 +127,7 @@
                         </div>
                     </div>
                     <p class="small muted" style="margin:0 0 10px">Level changes are not bulk-editable: use Promote so the 3-month probation applies. Status changes go through the probation and exit flows.</p>
-                    <div class="fld"><label>Reason (Required, Saved In The Audit History)</label><textarea wire:model="bReason" rows="2"></textarea>@error('bReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Reason<span class="req">*</span> (Saved In The Audit History)</label><textarea wire:model="bReason" rows="2"></textarea>@error('bReason')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="closeBulk">Cancel</button><button class="btn pri">Apply Changes</button></div>
             </form>

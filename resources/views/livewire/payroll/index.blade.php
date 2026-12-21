@@ -55,7 +55,7 @@
     @if ($prepareOpen)
         <div class="ov" wire:key="prep"><form class="mdl" wire:submit="prepare">
             <div class="mh"><div class="mt"><h3>New Pay Run</h3><div class="ms">Pre-filled from salaries, leave and attendance</div></div><button type="button" class="ibtn" wire:click="$set('prepareOpen', false)"><x-ic name="x" /></button></div>
-            <div class="mb"><div class="fld"><label>Month</label><select wire:model="month">@foreach ($monthOptions as [$v, $l])<option value="{{ $v }}">{{ $l }}</option>@endforeach</select>@error('month')<div class="ferr">{{ $message }}</div>@enderror</div>
+            <div class="mb"><div class="fld"><label>Month<span class="req">*</span></label><select wire:model="month">@foreach ($monthOptions as [$v, $l])<option value="{{ $v }}">{{ $l }}</option>@endforeach</select>@error('month')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <p class="small muted">Unpaid leave, absent days and short hours that HR marked "Deduct from pay" are deducted automatically (one day = monthly pay ÷ {{ $S('day_divisor') }}). You can add allowances, bonuses and other deductions before submitting.</p></div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('prepareOpen', false)">Cancel</button><button class="btn pri">Create Draft</button></div>
         </form></div>
@@ -78,13 +78,13 @@
                     @foreach (['intern_epf' => 'EPF', 'intern_socso' => 'SOCSO', 'intern_eis' => 'EIS'] as $k => $n)<div class="fld"><label>{{ $n }} Applies To Interns</label><select wire:model="rates.{{ $k }}"><option value="1">Yes</option><option value="0">No</option></select>@error('rates.'.$k)<div class="ferr">{{ $message }}</div>@enderror</div>@endforeach
                 </div>
                 <div class="sech"><b>Other</b></div><div class="row2">
-                    <div class="fld"><label>Days In A Month For One Day Of Pay</label><input wire:model="rates.day_divisor" inputmode="numeric">@error('rates.day_divisor')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Days In A Month For One Day Of Pay<span class="req">*</span></label><input wire:model="rates.day_divisor" inputmode="numeric">@error('rates.day_divisor')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <div class="fld"><label>HRD Corp Levy % (0 = Off)</label><input wire:model="rates.hrd_bp" inputmode="decimal">@error('rates.hrd_bp')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
                 <div class="sech"><b>Tax Estimate Reliefs (RM A Year)</b></div><div class="row2">
                     @foreach (['relief_self_sen' => 'Self', 'relief_spouse_sen' => 'Spouse', 'relief_child_sen' => 'Each Child', 'relief_epf_sen' => 'EPF (Up To)', 'relief_socso_sen' => 'SOCSO + EIS (Up To)'] as $k => $n)<div class="fld"><label>{{ $n }}</label><input wire:model="rates.{{ $k }}" inputmode="decimal">@error('rates.'.$k)<div class="ferr">{{ $message }}</div>@enderror</div>@endforeach
                 </div>
-                <div class="fld"><label>Effective From</label><input type="date" wire:model="effective">@error('effective')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Effective From<span class="req">*</span></label><input type="date" wire:model="effective">@error('effective')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('editOpen', false)">Cancel</button><button class="btn pri">Save Settings</button></div>
         </form></div>

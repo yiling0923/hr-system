@@ -215,7 +215,7 @@
                 @endif
 
                 @if ($rType === 'Sick')
-                    <div class="fld"><label>Medical Certificate (MC) <span class="req" title="Required">*</span> <span class="muted small">· From A Panel Clinic, With Your Name On It</span></label>
+                    <div class="fld"><label>Medical Certificate (MC)<span class="req" title="Required">*</span> <span class="muted small">· From A Panel Clinic, With Your Name On It</span></label>
                         <input type="file" wire:model="rMc" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
                         <div wire:loading wire:target="rMc" class="muted small">Uploading…</div>@error('rMc')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <label class="chk" style="margin:-4px 0 12px"><input type="checkbox" wire:model="rPanel"> <span class="small">This MC is from a panel clinic and bears my name</span></label>
@@ -224,7 +224,7 @@
 
                 @if ($rType !== 'Birthday')
                     <div class="lv-to">{{ $me->isCeo() ? 'Recorded straight away. The GM and HR will be notified.' : 'Sent to '.\App\Support\Leave::firstApproverName($me).' for approval' }}</div>
-                    <div class="fld"><label>Reason @if ($rType !== 'Birthday')<span class="req" title="Required">*</span>@endif</label><textarea wire:model="rReason" rows="2" placeholder="Short reason for your manager"></textarea>@error('rReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Reason{!! $rType !== 'Birthday' ? '<span class="req" title="Required">*</span>' : '' !!}</label><textarea wire:model="rReason" rows="2" placeholder="Short reason for your manager"></textarea>@error('rReason')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endif
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('requestOpen', false)">Cancel</button><button class="btn pri">Send Request</button></div>
@@ -234,7 +234,7 @@
     @if ($rejecting)
         <div class="ov" wire:key="reject-modal"><form class="mdl" wire:submit="reject">
             <div class="mh"><div class="mt"><h3>Reject {{ $rejecting === 'bulk' ? 'Requests' : 'Request' }}</h3></div><button type="button" class="ibtn" wire:click="$set('rejecting', null)"><x-ic name="x" /></button></div>
-            <div class="mb">@if ($rejectRows->isNotEmpty())@include('livewire.leave.chips', ['rows' => $rejectRows])@endif<div class="fld"><label>Reason (Shown To The Employee)</label><textarea wire:model="rejectNote" rows="2"></textarea>@error('rejectNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+            <div class="mb">@if ($rejectRows->isNotEmpty())@include('livewire.leave.chips', ['rows' => $rejectRows])@endif<div class="fld"><label>Reason (Shown To The Employee)<span class="req">*</span></label><textarea wire:model="rejectNote" rows="2"></textarea>@error('rejectNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('rejecting', null)">Cancel</button><button class="btn pri danger">Reject</button></div>
         </form></div>
     @endif
@@ -245,7 +245,7 @@
             <div class="mb">
                 @if ($mcRows->isNotEmpty())@include('livewire.leave.chips', ['rows' => $mcRows])@endif
                 <div class="note" style="margin-bottom:12px"><x-ic name="alert" :size="14" /> <span>An MC from a non-panel clinic, or one that does not bear the employee's name, is not acceptable. This sick leave becomes <b>unpaid leave</b>.</span></div>
-                <div class="fld"><label>Reason (Goes To The Audit History)</label><textarea wire:model="mcNote" rows="2"></textarea>@error('mcNote')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Reason (Goes To The Audit History)<span class="req">*</span></label><textarea wire:model="mcNote" rows="2"></textarea>@error('mcNote')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('mcNoFor', null)">Cancel</button><button class="btn pri danger">Mark Not Acceptable</button></div>
         </form></div>
@@ -266,7 +266,7 @@
     @if ($giftPerson)
         <div class="ov" wire:key="gift-modal"><form class="mdl" wire:submit="saveGift">
             <div class="mh"><div class="mt"><h3>Birthday Gift</h3><div class="ms">{{ $giftPerson->name }} · RM 100 · {{ $monthDate->format('F Y') }}</div></div><button type="button" class="ibtn" wire:click="$set('giftFor', null)"><x-ic name="x" /></button></div>
-            <div class="mb"><div class="fld"><label>Given On</label><input type="date" wire:model="giftOn" max="{{ today()->format('Y-m-d') }}">@error('giftOn')<div class="ferr">{{ $message }}</div>@enderror</div><div class="fld"><label>Note (Optional)</label><input wire:model="giftNote" maxlength="120" placeholder="e.g. Handed over at the team lunch">@error('giftNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+            <div class="mb"><div class="fld"><label>Given On<span class="req">*</span></label><input type="date" wire:model="giftOn" max="{{ today()->format('Y-m-d') }}">@error('giftOn')<div class="ferr">{{ $message }}</div>@enderror</div><div class="fld"><label>Note (Optional)</label><input wire:model="giftNote" maxlength="120" placeholder="e.g. Handed over at the team lunch">@error('giftNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('giftFor', null)">Cancel</button><button class="btn pri">Mark As Given</button></div>
         </form></div>
     @endif

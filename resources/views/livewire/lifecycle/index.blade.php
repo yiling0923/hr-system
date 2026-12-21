@@ -83,12 +83,12 @@
                     @if ($kind === 'confirm')
                         <p style="margin:0">They become permanent employees at their current level.</p>
                     @elseif ($kind === 'extend')
-                        <div class="fld"><label>Extend By</label><select wire:model="months"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></div>
-                        <div class="fld"><label>Reason (Required)</label><textarea wire:model="reason" rows="2"></textarea>@error('reason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Extend By<span class="req">*</span></label><select wire:model="months"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></div>
+                        <div class="fld"><label>Reason<span class="req">*</span></label><textarea wire:model="reason" rows="2"></textarea>@error('reason')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @else
                         <p class="small muted" style="margin-top:0">They stay in the company. Internship ends and probation starts today.</p>
-                        <div class="fld"><label>New Level</label><select wire:model="level"><option>Junior 1</option><option>Junior 2</option><option>Senior 1</option></select></div>
-                        <div class="fld"><label>Probation Length</label><select wire:model="months">@foreach ([1, 2, 3, 6] as $n)<option value="{{ $n }}">{{ $n }} {{ $n === 1 ? 'month' : 'months' }}</option>@endforeach</select></div>
+                        <div class="fld"><label>New Level<span class="req">*</span></label><select wire:model="level"><option>Junior 1</option><option>Junior 2</option><option>Senior 1</option></select></div>
+                        <div class="fld"><label>Probation Length<span class="req">*</span></label><select wire:model="months">@foreach ([1, 2, 3, 6] as $n)<option value="{{ $n }}">{{ $n }} {{ $n === 1 ? 'month' : 'months' }}</option>@endforeach</select></div>
                     @endif
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">{{ ['confirm' => 'Confirm All', 'extend' => 'Extend All', 'convert' => 'Convert All'][$kind] }}</button></div>
@@ -103,23 +103,23 @@
                         <p style="margin:0">{{ $target->status === \App\Enums\EmploymentStatus::PromotionProbation ? 'Confirm the promotion to '.$target->level->value.'?' : 'Confirm '.$target->name.' as a permanent employee?' }}</p>
                         @include('livewire.people._salary-field', ['model' => 'salary', 'target' => $target])
                     @elseif ($modal === 'extend')
-                        <div class="fld"><label>Extend By</label><select wire:model="months"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select>@error('months')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Reason (Saved In The Audit History)</label><textarea wire:model="reason" rows="2"></textarea>@error('reason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Extend By<span class="req">*</span></label><select wire:model="months"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select>@error('months')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Reason (Saved In The Audit History)<span class="req">*</span></label><textarea wire:model="reason" rows="2"></textarea>@error('reason')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @elseif ($modal === 'notpassed')
                         @if ($target->status === \App\Enums\EmploymentStatus::PromotionProbation)
                             <p style="margin:0">Promotion not passed: {{ $target->name }} stays in the company and returns to <b>{{ $target->prev_level }}</b>. The department, manager and team are put back.</p>
                         @else
                             <p>Not passed starts the exit. A checklist is created and the person leaves after the last working day.</p>
-                            <div class="fld"><label>Last Working Day</label><input type="date" wire:model="lastDay" min="{{ today()->format('Y-m-d') }}">@error('lastDay')<div class="ferr">{{ $message }}</div>@enderror</div>
+                            <div class="fld"><label>Last Working Day<span class="req">*</span></label><input type="date" wire:model="lastDay" min="{{ today()->format('Y-m-d') }}">@error('lastDay')<div class="ferr">{{ $message }}</div>@enderror</div>
                         @endif
                         @error('reason')<div class="ferr">{{ $message }}</div>@enderror
                     @elseif ($modal === 'convert')
                         <p class="small muted" style="margin-top:0">{{ $target->name }} stays in the company and starts probation today.</p>
-                        <div class="fld"><label>New Level</label><select wire:model="level"><option>Junior 1</option><option>Junior 2</option><option>Senior 1</option></select>@error('level')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>New Level<span class="req">*</span></label><select wire:model="level"><option>Junior 1</option><option>Junior 2</option><option>Senior 1</option></select>@error('level')<div class="ferr">{{ $message }}</div>@enderror</div>
                         @include('livewire.people._salary-field', ['model' => 'salary', 'target' => $target])
-                        <div class="fld"><label>Probation Length</label><select wire:model="months">@foreach ([1, 2, 3, 6] as $n)<option value="{{ $n }}">{{ $n }} {{ $n === 1 ? 'month' : 'months' }}</option>@endforeach</select>@error('months')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Probation Length<span class="req">*</span></label><select wire:model="months">@foreach ([1, 2, 3, 6] as $n)<option value="{{ $n }}">{{ $n }} {{ $n === 1 ? 'month' : 'months' }}</option>@endforeach</select>@error('months')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @elseif ($modal === 'endintern')
-                        <div class="fld"><label>Last Working Day</label><input type="date" wire:model="lastDay" min="{{ today()->format('Y-m-d') }}">@error('lastDay')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Last Working Day<span class="req">*</span></label><input type="date" wire:model="lastDay" min="{{ today()->format('Y-m-d') }}">@error('lastDay')<div class="ferr">{{ $message }}</div>@enderror</div>
                         @error('reason')<div class="ferr">{{ $message }}</div>@enderror
                     @endif
                 </div>

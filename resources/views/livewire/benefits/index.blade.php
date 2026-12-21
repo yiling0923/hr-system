@@ -168,15 +168,15 @@
         <div class="ov" wire:key="visit"><form class="mdl" wire:submit="saveVisit">
             <div class="mh"><div class="mt"><h3>Record Panel Visit</h3><div class="ms">From the clinic statement</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
             <div class="mb">
-                <div class="fld"><label>Employee</label><select wire:model="vEmployee"><option value="">Choose…</option>@foreach ($eligibleList as $e)<option value="{{ $e->code }}">{{ $e->name }} ({{ $e->code }})</option>@endforeach</select>@error('vEmployee')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Employee<span class="req">*</span></label><select wire:model="vEmployee"><option value="">Choose…</option>@foreach ($eligibleList as $e)<option value="{{ $e->code }}">{{ $e->name }} ({{ $e->code }})</option>@endforeach</select>@error('vEmployee')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="row2">
-                    <div class="fld"><label>Visit Date</label><input type="date" wire:model="vDate" max="{{ today()->format('Y-m-d') }}">@error('vDate')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <div class="fld"><label>Clinic</label><input wire:model="vClinic" maxlength="80">@error('vClinic')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Visit Date<span class="req">*</span></label><input type="date" wire:model="vDate" max="{{ today()->format('Y-m-d') }}">@error('vDate')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Clinic<span class="req">*</span></label><input wire:model="vClinic" maxlength="80">@error('vClinic')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
-                <div class="fld"><label>What Was It For</label><select wire:model.live="vKind">@foreach ($kinds as $k => $info)<option value="{{ $k }}">{{ $k }}{{ $info[0] ? '' : ' (Not Covered)' }}</option>@endforeach</select>@error('vKind')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Bill (RM)</label><input wire:model="vBill" inputmode="decimal" placeholder="65.00">@error('vBill')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>What Was It For<span class="req">*</span></label><select wire:model.live="vKind">@foreach ($kinds as $k => $info)<option value="{{ $k }}">{{ $k }}{{ $info[0] ? '' : ' (Not Covered)' }}</option>@endforeach</select>@error('vKind')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Bill (RM)<span class="req">*</span></label><input wire:model="vBill" inputmode="decimal" placeholder="65.00">@error('vBill')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @if ($kinds[$vKind][1] ?? false)
-                    <div class="fld"><label>Panel's Official Letter (Required)</label><input type="file" wire:model="vLetter" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">@error('vLetter')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Panel's Official Letter<span class="req">*</span></label><input type="file" wire:model="vLetter" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">@error('vLetter')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endif
                 <div class="fld"><label>Note (Optional)</label><input wire:model="vNote" maxlength="200"></div>
             </div>
@@ -197,10 +197,10 @@
             <div class="mh"><div class="mt"><h3>Benefit Limits</h3><div class="ms">Changes are saved in the audit history</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
             <div class="mb">
                 <div class="row2">
-                    <div class="fld"><label>Panel Clinics (RM A Year)</label><input wire:model="lPanel" inputmode="decimal">@error('lPanel')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <div class="fld"><label>Dental And Optical (RM A Year)</label><input wire:model="lDental" inputmode="decimal">@error('lDental')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Panel Clinics (RM A Year)<span class="req">*</span></label><input wire:model="lPanel" inputmode="decimal">@error('lPanel')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Dental And Optical (RM A Year)<span class="req">*</span></label><input wire:model="lDental" inputmode="decimal">@error('lDental')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
-                <div class="fld"><label>Claim Window (Days After The Receipt)</label><input wire:model="lWindow" inputmode="numeric">@error('lWindow')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Claim Window (Days After The Receipt)<span class="req">*</span></label><input wire:model="lWindow" inputmode="numeric">@error('lWindow')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri">Save Limits</button></div>
         </form></div>

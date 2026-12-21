@@ -214,7 +214,7 @@
                             </div></div>
                     @endif
                 @endif
-                <div class="fld"><label>Reason (Required, Goes To Audit)</label><textarea wire:model="cReason" rows="2"></textarea>@error('cReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Reason<span class="req">*</span> (Goes To Audit)</label><textarea wire:model="cReason" rows="2"></textarea>@error('cReason')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri">Save Correction</button></div>
         </form></div>
@@ -227,7 +227,7 @@
             <div class="mb">
                 <div class="fld"><label>What Happens</label><select wire:model.live="dDecision"><option value="open">Leave Open</option><option value="accepted">Accept As A Full Day</option><option value="deducted">Deduct From Pay</option></select></div>
                 @if ($dDecision === 'deducted')<p class="small muted" style="margin-top:0">{{ $hm($short) }} is deducted: the shortfall ÷ 8 hours of one day's pay.</p>@endif
-                <div class="fld"><label>{{ $dDecision === 'deducted' ? 'Reason (Required)' : 'Note (Optional)' }}</label><textarea wire:model="dReason" rows="2"></textarea>@error('dReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>@if ($dDecision === 'deducted')Reason<span class="req">*</span>@else Note (Optional)@endif</label><textarea wire:model="dReason" rows="2"></textarea>@error('dReason')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri">Save Decision</button></div>
         </form></div>

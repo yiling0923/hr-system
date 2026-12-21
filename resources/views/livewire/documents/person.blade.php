@@ -26,7 +26,7 @@
         <div class="ov" wire:key="up"><form class="mdl" wire:submit="save">
             <div class="mh"><div class="mt"><h3>Upload Document</h3><div class="ms">{{ $employee->name }} · it cannot be replaced or deleted later</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
             <div class="mb">
-                <div class="fld"><label>Type</label><select wire:model="type">@foreach ($types as $t)<option>{{ $t }}</option>@endforeach</select>@error('type')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Type<span class="req">*</span></label><select wire:model="type">@foreach ($types as $t)<option>{{ $t }}</option>@endforeach</select>@error('type')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Title (Optional)</label><input wire:model="title" maxlength="120" placeholder="Employment contract 2026">@error('title')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Expires On (Optional)</label><input type="date" wire:model="expires">@error('expires')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>File (PDF, Word, JPG Or PNG, Up To 10 MB)</label><input type="file" wire:model="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="height:auto;padding:8px">@error('file')<div class="ferr">{{ $message }}</div>@enderror</div>

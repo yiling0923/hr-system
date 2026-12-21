@@ -140,10 +140,10 @@
             <div class="mh"><div class="mt"><h3>Edit Benefit Limits</h3><div class="ms">Yearly limits per confirmed employee (prorated for new joiners)</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
             <div class="mb">
                 <div class="row2">
-                    <div class="fld"><label>Panel Clinics (RM Per Year)</label><input wire:model="lPanel" inputmode="decimal">@error('lPanel')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <div class="fld"><label>Dental &amp; Optical (RM Per Year)</label><input wire:model="lDental" inputmode="decimal">@error('lDental')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Panel Clinics (RM Per Year)<span class="req">*</span></label><input wire:model="lPanel" inputmode="decimal">@error('lPanel')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Dental &amp; Optical (RM Per Year)<span class="req">*</span></label><input wire:model="lDental" inputmode="decimal">@error('lDental')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
-                <div class="fld"><label>Dental &amp; Optical: Submit Within (Days Of The Receipt Date)</label><input wire:model="lWindow" inputmode="numeric">@error('lWindow')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Dental &amp; Optical: Submit Within (Days Of The Receipt Date)<span class="req">*</span></label><input wire:model="lWindow" inputmode="numeric">@error('lWindow')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri">Save</button></div>
         </form></div>
@@ -154,17 +154,17 @@
             <div class="mh"><div class="mt"><h3>New Claim</h3><div class="ms">{{ $me->manager ? 'Sent to '.$me->manager->name.' for approval' : 'Goes straight to HR for checking' }}</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
             <div class="mb">
                 @php $caps = ['Travel & Transport' => ['Travel', 'Mileage, parking, toll', '#6b8fe8'], 'Meals & Entertainment' => ['Meals', 'Client or overtime meals', '#e9a56b'], 'Dental & Optical' => ['Dental', 'RM'.number_format($dentalAll / 100).' a year, confirmed staff', '#e98a8a'], 'Office & Other' => ['Office', 'Supplies, phone, training', '#a98ae8']]; @endphp
-                <div class="fld"><label>Claim Type</label>
+                <div class="fld"><label>Claim Type<span class="req">*</span></label>
                     <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
                         @foreach ($types as $t)<label class="tl2"><input type="radio" wire:model.live="nType" value="{{ $t }}"><span><b><i class="dot" style="background:{{ $caps[$t][2] }}"></i>{{ $caps[$t][0] }}</b><small>{{ $caps[$t][1] }}</small></span></label>@endforeach
                     </div>@error('nType')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @if ($dentalNote)<div class="ihint"><x-ic name="heart" :size="15" /> <span>{{ $dentalNote }}</span></div>@else<div class="ihint"><x-ic name="heart" :size="15" /> <span>Dental &amp; optical: for confirmed employees only; submit within {{ $window }} days of the receipt date.</span></div>@endif
                 <div class="row2">
-                    <div class="fld"><label>Expense Date</label><input type="date" wire:model.live="nDate" max="{{ today()->format('Y-m-d') }}">@error('nDate')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <div class="fld"><label>Amount (RM)</label><input wire:model="nAmount" inputmode="decimal" placeholder="45.50">@error('nAmount')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Expense Date<span class="req">*</span></label><input type="date" wire:model.live="nDate" max="{{ today()->format('Y-m-d') }}">@error('nDate')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Amount (RM)<span class="req">*</span></label><input wire:model="nAmount" inputmode="decimal" placeholder="45.50">@error('nAmount')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
-                <div class="fld"><label>Details</label><textarea wire:model="nDescription" rows="2" maxlength="200" placeholder="What was it for?"></textarea>@error('nDescription')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Receipt <span class="muted small">· PDF Or Photo, Up To 10 MB</span></label><input type="file" wire:model="nReceipt" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
+                <div class="fld"><label>Details<span class="req">*</span></label><textarea wire:model="nDescription" rows="2" maxlength="200" placeholder="What was it for?"></textarea>@error('nDescription')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Receipt<span class="req">*</span> <span class="muted small">· PDF Or Photo, Up To 10 MB</span></label><input type="file" wire:model="nReceipt" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
                     <div wire:loading wire:target="nReceipt" class="muted small">Uploading…</div>@error('nReceipt')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri">Submit Claim</button></div>
@@ -176,7 +176,7 @@
             <div class="mh"><div class="mt"><h3>Check Claim — {{ $checking->code }}</h3><div class="ms">{{ $checking->employee->name }} · {{ $checking->type }} · claimed RM{{ $checking->rm() }}</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
             <div class="mb">
                 <p class="small muted" style="margin-top:0">Look at the receipt: <a class="lnk" href="{{ route('claims.receipt', $checking) }}" target="_blank">open it</a>. Check that the amount and date match.</p>
-                <div class="fld"><label>Approved Amount (RM)</label><input wire:model="cApproved" inputmode="decimal">@error('cApproved')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Approved Amount (RM)<span class="req">*</span></label><input wire:model="cApproved" inputmode="decimal">@error('cApproved')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @if ($checking->isDental())
                     <label class="chk"><input type="checkbox" wire:model="cOriginal"> The original receipt reached HR</label>@error('cOriginal')<div class="ferr">{{ $message }}</div>@enderror
                 @endif
@@ -189,7 +189,7 @@
     @if ($rejecting)
         <div class="ov" wire:key="reject"><form class="mdl" wire:submit="saveReject">
             <div class="mh"><div class="mt"><h3>Reject Claim — {{ $rejecting->code }}</h3><div class="ms">{{ $rejecting->employee->name }} · RM{{ $rejecting->rm() }}</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
-            <div class="mb"><div class="fld"><label>Reason (The Employee Will See It)</label><textarea wire:model="rejectReason" rows="2"></textarea>@error('rejectReason')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+            <div class="mb"><div class="fld"><label>Reason (The Employee Will See It)<span class="req">*</span></label><textarea wire:model="rejectReason" rows="2"></textarea>@error('rejectReason')<div class="ferr">{{ $message }}</div>@enderror</div></div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri danger">Reject Claim</button></div>
         </form></div>
     @endif
@@ -197,8 +197,8 @@
     @if ($paying)
         <div class="ov" wire:key="pay"><form class="mdl" wire:submit="savePay">
             <div class="mh"><div class="mt"><h3>Mark As Paid — {{ $paying->code }}</h3><div class="ms">{{ $paying->employee->name }} · RM{{ $paying->rm($paying->approved_sen) }} by bank transfer</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
-            <div class="mb"><div class="fld"><label>Payment Reference</label><input wire:model="payRef" maxlength="60" placeholder="Bank transfer reference">@error('payRef')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Paid On</label><input type="date" wire:model="payOn" max="{{ today()->format('Y-m-d') }}">@error('payOn')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+            <div class="mb"><div class="fld"><label>Payment Reference<span class="req">*</span></label><input wire:model="payRef" maxlength="60" placeholder="Bank transfer reference">@error('payRef')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Paid On<span class="req">*</span></label><input type="date" wire:model="payOn" max="{{ today()->format('Y-m-d') }}">@error('payOn')<div class="ferr">{{ $message }}</div>@enderror</div></div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri">Mark As Paid</button></div>
         </form></div>
     @endif

@@ -142,14 +142,14 @@
             <form class="mdl" wire:submit="saveOpening">
                 <div class="mh"><div class="mt"><h3>New Opening</h3><div class="ms">Sent to the GM or CEO for approval</div></div><button type="button" class="ibtn" wire:click="$set('openingForm', false)"><x-ic name="x" /></button></div>
                 <div class="mb">
-                    <div class="fld"><label>Job Title</label><input wire:model="oTitle" maxlength="80">@error('oTitle')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Job Title<span class="req">*</span></label><input wire:model="oTitle" maxlength="80">@error('oTitle')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <div class="row2">
-                        <div class="fld"><label>Department</label>
+                        <div class="fld"><label>Department<span class="req">*</span></label>
                             <select wire:model.live="oDept">@if ($me->isHr())<option value="">Choose…</option>@endif @foreach ($departments as $d)<option value="{{ $d->id }}">{{ $d->name }}</option>@endforeach</select>@error('oDept')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Level</label><select wire:model="oLevel">@foreach ($levels as $l)<option value="{{ $l->value }}">{{ $l->value }}</option>@endforeach</select>@error('oLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Level<span class="req">*</span></label><select wire:model="oLevel">@foreach ($levels as $l)<option value="{{ $l->value }}">{{ $l->value }}</option>@endforeach</select>@error('oLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
                     <div class="row2">
-                        <div class="fld"><label>Headcount</label><input wire:model="oHeadcount" inputmode="numeric" maxlength="2">@error('oHeadcount')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Headcount<span class="req">*</span></label><input wire:model="oHeadcount" inputmode="numeric" maxlength="2">@error('oHeadcount')<div class="ferr">{{ $message }}</div>@enderror</div>
                         <div class="fld"><label>Reports To</label>
                             <select wire:model="oManager"><option value="">Head Of Department (Or GM)</option>@foreach ($managers as $m)<option value="{{ $m->id }}">{{ $m->name }} · {{ $m->level->value }}</option>@endforeach</select></div>
                     </div>
@@ -163,7 +163,7 @@
         <div class="ov" wire:key="reject-opening">
             <form class="mdl" wire:submit="rejectOpening">
                 <div class="mh"><div class="mt"><h3>Reject Opening</h3></div><button type="button" class="ibtn" wire:click="$set('rejectingOpening', null)"><x-ic name="x" /></button></div>
-                <div class="mb"><div class="fld"><label>Reason (Shown To The Requester)</label><textarea wire:model="rejectNote" rows="2"></textarea>@error('rejectNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+                <div class="mb"><div class="fld"><label>Reason (Shown To The Requester)<span class="req">*</span></label><textarea wire:model="rejectNote" rows="2"></textarea>@error('rejectNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
                 <div class="mf"><button type="button" class="btn" wire:click="$set('rejectingOpening', null)">Cancel</button><button class="btn pri danger">Reject</button></div>
             </form>
         </div>
@@ -173,7 +173,7 @@
         <div class="ov" wire:key="bulk-reject">
             <form class="mdl" wire:submit="bulkReject">
                 <div class="mh"><div class="mt"><h3>Reject {{ count($selected) }} Candidates</h3></div><button type="button" class="ibtn" wire:click="$set('bulkRejecting', false)"><x-ic name="x" /></button></div>
-                <div class="mb"><div class="fld"><label>Reason (Required)</label><textarea wire:model="bulkReason" rows="2"></textarea>@error('bulkReason')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+                <div class="mb"><div class="fld"><label>Reason<span class="req">*</span></label><textarea wire:model="bulkReason" rows="2"></textarea>@error('bulkReason')<div class="ferr">{{ $message }}</div>@enderror</div></div>
                 <div class="mf"><button type="button" class="btn" wire:click="$set('bulkRejecting', false)">Cancel</button><button class="btn pri danger">Reject All</button></div>
             </form>
         </div>

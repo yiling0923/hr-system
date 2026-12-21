@@ -19,9 +19,9 @@
             @endif
             <form method="post" action="{{ route('password.update') }}" style="margin:14px 0 18px">@csrf
                 <input type="hidden" name="token" value="{{ $token }}">
-                <div class="fld"><label for="email">E-mail</label><input id="email" name="email" type="email" value="{{ old('email', $email) }}" required></div>
-                <div class="fld"><label for="password">New Password</label><input id="password" name="password" type="password" autocomplete="new-password" class="{{ $errors->has('password') ? 'bad' : '' }}" required></div>
-                <div class="fld"><label for="password_confirmation">Repeat Password</label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required></div>
+                <div class="fld"><label for="email">E-mail<span class="req">*</span></label><input id="email" name="email" type="email" value="{{ old('email', $email) }}" required></div>
+                <div class="fld"><label for="password">New Password<span class="req">*</span></label><input id="password" name="password" type="password" autocomplete="new-password" class="{{ $errors->has('password') ? 'bad' : '' }}" required></div>
+                <div class="fld"><label for="password_confirmation">Repeat Password<span class="req">*</span></label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required></div>
                 <button class="btn pri" style="width:100%">Save Password</button>
             </form>
     </div>

@@ -13,14 +13,14 @@
             <h3>Employment And Contact</h3>
             <div class="muted small" style="margin:-4px 0 12px">Work e-mail (the company address, set up with the laptop and accounts), personal e-mail, phone, team, ID number and monthly salary.</div>
             <div class="fgrid fg3">
-                <div class="fld"><label>Full Name</label><input wire:model.blur="name" class="{{ $err('name') }}">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Full Name<span class="req">*</span></label><input wire:model.blur="name" class="{{ $err('name') }}">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Work E-mail</label><input wire:model.blur="work_email" type="email" placeholder="name@company" class="{{ $err('work_email') }}">@error('work_email')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Personal E-mail</label><input wire:model.blur="personal_email" type="email" class="{{ $err('personal_email') }}">@error('personal_email')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Phone</label><input wire:model.blur="phone" placeholder="012-3456789" class="{{ $err('phone') }}">@error('phone')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Team</label><input wire:model.blur="team" class="{{ $err('team') }}">@error('team')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>ID Type</label><select wire:model.live="id_type"><option value="ic">Malaysian IC</option><option value="passport">Passport</option></select></div>
+                <div class="fld"><label>ID Type<span class="req">*</span></label><select wire:model.live="id_type"><option value="ic">Malaysian IC</option><option value="passport">Passport</option></select></div>
                 <div class="fld"><label>{{ $id_type === 'passport' ? 'Passport Number' : 'IC Number' }}</label><input wire:model.blur="id_number" placeholder="{{ $id_type === 'passport' ? 'e.g. A12345678' : 'e.g. 900101-14-5566' }}" class="{{ $err('id_number') }}">@error('id_number')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Monthly Salary (RM)</label><input wire:model.blur="salary" inputmode="decimal" class="{{ $err('salary') }}">@error('salary')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model.blur="salary" inputmode="decimal" class="{{ $err('salary') }}">@error('salary')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
         </div>
         </div>

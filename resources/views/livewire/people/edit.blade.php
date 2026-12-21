@@ -12,7 +12,7 @@
             <div class="muted small" style="margin:-4px 0 12px">{{ $full ? 'Work e-mail (the company address, set up with the laptop and accounts), personal e-mail, phone, team, ID number and monthly salary.' : "You can edit work e-mail, phone and team. Salary, ID number and the rest of this person's record are restricted." }}</div>
             <div class="fgrid fg3">
                 @if ($full)
-                    <div class="fld"><label>Full Name</label><input wire:model.blur="name" class="{{ $errors->has('name') ? 'bad' : '' }}">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Full Name<span class="req">*</span></label><input wire:model.blur="name" class="{{ $errors->has('name') ? 'bad' : '' }}">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endif
                 <div class="fld"><label>Work E-mail</label><input wire:model.blur="work_email" type="email" placeholder="name@company" class="{{ $errors->has('work_email') ? 'bad' : '' }}">@error('work_email')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @if ($full)
@@ -32,9 +32,9 @@
                         <select wire:model.live="id_type"><option value="ic">Malaysian IC</option><option value="passport">Passport</option></select></div>
                     <div class="fld"><label>{{ $id_type === 'passport' ? 'Passport Number' : 'IC Number' }}</label>
                         <input wire:model.blur="id_number" class="{{ $errors->has('id_number') ? 'bad' : '' }}" placeholder="{{ $id_type === 'passport' ? 'e.g. A12345678' : 'e.g. 900101-14-5566' }}">@error('id_number')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <div class="fld"><label>Nationality</label><input wire:model.blur="nationality" class="{{ $errors->has('nationality') ? 'bad' : '' }}">@error('nationality')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <div class="fld"><label>Date Of Birth</label><input wire:model.blur="date_of_birth" type="date" max="{{ today()->format('Y-m-d') }}" class="{{ $errors->has('date_of_birth') ? 'bad' : '' }}">@error('date_of_birth')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <div class="fld"><label>Monthly Salary (RM)</label><input wire:model.blur="salary" inputmode="decimal" class="{{ $errors->has('salary') ? 'bad' : '' }}">@error('salary')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Nationality<span class="req">*</span></label><input wire:model.blur="nationality" class="{{ $errors->has('nationality') ? 'bad' : '' }}">@error('nationality')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Date Of Birth<span class="req">*</span></label><input wire:model.blur="date_of_birth" type="date" max="{{ today()->format('Y-m-d') }}" class="{{ $errors->has('date_of_birth') ? 'bad' : '' }}">@error('date_of_birth')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model.blur="salary" inputmode="decimal" class="{{ $errors->has('salary') ? 'bad' : '' }}">@error('salary')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
             </div>
         @endif

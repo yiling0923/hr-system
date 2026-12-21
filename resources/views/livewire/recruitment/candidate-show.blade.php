@@ -113,10 +113,10 @@
                 <div class="mh"><div class="mt"><h3>Book Interview {{ $nextRound }}</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
                     <div class="row2">
-                        <div class="fld"><label>Date</label><input type="date" wire:model="bDate" min="{{ today()->format('Y-m-d') }}">@error('bDate')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Time</label><input type="time" wire:model="bTime">@error('bTime')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Date<span class="req">*</span></label><input type="date" wire:model="bDate" min="{{ today()->format('Y-m-d') }}">@error('bDate')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Time<span class="req">*</span></label><input type="time" wire:model="bTime">@error('bTime')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
-                    <div class="fld"><label>Mode</label><select wire:model.live="bMode"><option>Online</option><option>In person</option></select></div>
+                    <div class="fld"><label>Mode<span class="req">*</span></label><select wire:model.live="bMode"><option>Online</option><option>In person</option></select></div>
                     @if ($bMode === 'Online')
                         <div class="fld"><label>Meeting Link (Optional)</label><input wire:model="bLink" placeholder="https://">@error('bLink')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @else
@@ -135,8 +135,8 @@
                 <div class="mh"><div class="mt"><h3>Scorecard — Round {{ $cardIv->round }}</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
                     <div class="row2">
-                        <div class="fld"><label>Score (1 To 5)</label><select wire:model="cScore">@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select>@error('cScore')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Recommendation</label><select wire:model="cRec">@foreach ($recs as $r)<option>{{ $r }}</option>@endforeach</select>@error('cRec')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Score (1 To 5)<span class="req">*</span></label><select wire:model="cScore">@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select>@error('cScore')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Recommendation<span class="req">*</span></label><select wire:model="cRec">@foreach ($recs as $r)<option>{{ $r }}</option>@endforeach</select>@error('cRec')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
                     <div class="fld"><label>Comment (Optional)</label><textarea wire:model="cNote" rows="3"></textarea>@error('cNote')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
@@ -148,13 +148,13 @@
             <form class="mdl" wire:submit="saveResult">
                 <div class="mh"><div class="mt"><h3>Interview Result — Round {{ $cardIv->round }}</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
-                    <div class="fld"><label>Result</label><select wire:model.live="rResult"><option value="Passed">Passed — Go On</option><option value="Rejected">Rejected</option></select></div>
+                    <div class="fld"><label>Result<span class="req">*</span></label><select wire:model.live="rResult"><option value="Passed">Passed — Go On</option><option value="Rejected">Rejected</option></select></div>
                     <div class="row2">
-                        <div class="fld"><label>Score (1 Poor To 5 Excellent)</label><select wire:model="rScore">@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select>@error('rScore')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Recommendation</label><select wire:model="rRec">@foreach ($recs as $r)<option>{{ $r }}</option>@endforeach</select></div>
+                        <div class="fld"><label>Score (1 Poor To 5 Excellent)<span class="req">*</span></label><select wire:model="rScore">@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select>@error('rScore')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Recommendation<span class="req">*</span></label><select wire:model="rRec">@foreach ($recs as $r)<option>{{ $r }}</option>@endforeach</select></div>
                     </div>
                     <div class="fld"><label>Scorecard Notes</label><textarea wire:model="rCard" rows="2" placeholder="What stood out? Strengths, concerns, follow-ups"></textarea>@error('rCard')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <div class="fld"><label>{{ $rResult === 'Rejected' ? 'Reject Reason (Required)' : 'Decision Note (Optional)' }}</label><textarea wire:model="rNote" rows="2"></textarea>@error('rNote')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>@if ($rResult === 'Rejected')Reject Reason<span class="req">*</span>@else Decision Note (Optional)@endif</label><textarea wire:model="rNote" rows="2"></textarea>@error('rNote')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri {{ $rResult === 'Rejected' ? 'danger' : '' }}">Save Result</button></div>
             </form>
@@ -163,7 +163,7 @@
         <div class="ov" wire:key="m-reject">
             <form class="mdl" wire:submit="saveReject">
                 <div class="mh"><div class="mt"><h3>Reject Candidate</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
-                <div class="mb"><div class="fld"><label>Reason (Saved In The Audit History)</label><textarea wire:model="xReason" rows="2"></textarea>@error('xReason')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+                <div class="mb"><div class="fld"><label>Reason (Saved In The Audit History)<span class="req">*</span></label><textarea wire:model="xReason" rows="2"></textarea>@error('xReason')<div class="ferr">{{ $message }}</div>@enderror</div></div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri danger">Reject</button></div>
             </form>
         </div>
@@ -173,10 +173,10 @@
                 <div class="mh"><div class="mt"><h3>Edit Interview</h3><div class="ms">Round {{ $cardIv->round }} · {{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
                     <div class="row2">
-                        <div class="fld"><label>Date</label><input type="date" wire:model="eDate">@error('eDate')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Time</label><input type="time" wire:model="eTime">@error('eTime')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Date<span class="req">*</span></label><input type="date" wire:model="eDate">@error('eDate')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Time<span class="req">*</span></label><input type="time" wire:model="eTime">@error('eTime')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
-                    <div class="fld"><label>Mode</label><select wire:model.live="eMode"><option>Online</option><option>In person</option></select></div>
+                    <div class="fld"><label>Mode<span class="req">*</span></label><select wire:model.live="eMode"><option>Online</option><option>In person</option></select></div>
                     @if ($eMode === 'Online')
                         <div class="fld"><label>Meeting Link</label><input wire:model="eLink" placeholder="https://meet.google.com/…">@error('eLink')<div class="ferr">{{ $message }}</div>@enderror<div class="fhelp">Only interviewers and managers of this candidate can see the link.</div></div>
                     @else
@@ -190,7 +190,7 @@
         <div class="ov" wire:key="m-resume">
             <form class="mdl" wire:submit="saveResume">
                 <div class="mh"><div class="mt"><h3>Replace Resume</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
-                <div class="mb"><div class="fld"><label>New Resume</label><input type="file" wire:model="newResume" accept=".pdf,.doc,.docx" style="height:auto;padding:8px"><div wire:loading wire:target="newResume" class="muted small">Uploading…</div>@error('newResume')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+                <div class="mb"><div class="fld"><label>New Resume<span class="req">*</span></label><input type="file" wire:model="newResume" accept=".pdf,.doc,.docx" style="height:auto;padding:8px"><div wire:loading wire:target="newResume" class="muted small">Uploading…</div>@error('newResume')<div class="ferr">{{ $message }}</div>@enderror</div></div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Replace</button></div>
             </form>
         </div>
@@ -200,15 +200,15 @@
                 <div class="mh"><div class="mt"><h3>Hire Decision</h3><div class="ms">{{ $c->name }} · {{ $c->opening->title }} · {{ $c->opening->department->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
                     <div class="row2">
-                        <div class="fld"><label>Join As</label><select wire:model.live="hKind"><option value="Probation">Probation</option><option value="Intern">Intern</option></select>@error('hKind')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Period</label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}">{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Join As<span class="req">*</span></label><select wire:model.live="hKind"><option value="Probation">Probation</option><option value="Intern">Intern</option></select>@error('hKind')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Period<span class="req">*</span></label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}">{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
                     @if ($hKind !== 'Intern')
                         <div class="fld"><label>Level</label><select wire:model="hLevel">@foreach ($hireLevels as $l)<option>{{ $l }}</option>@endforeach</select>@error('hLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @endif
                     <div class="row2">
-                        <div class="fld"><label>Start Date</label><input type="date" wire:model="hStart" min="{{ today()->format('Y-m-d') }}">@error('hStart')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Monthly Salary (RM)</label><input wire:model="hSalary" inputmode="decimal">@error('hSalary')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Start Date<span class="req">*</span></label><input type="date" wire:model="hStart" min="{{ today()->format('Y-m-d') }}">@error('hStart')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model="hSalary" inputmode="decimal">@error('hSalary')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
                     <div class="fld"><label>Team (Optional)</label><input wire:model="hTeam" maxlength="60">@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <p class="small muted" style="margin:0">Interns can be 3 or 6 months; afterwards they can be moved to probation and stay in the company. Saving creates the employee record and the onboarding checklist straight away. There is no extra approval step.</p>

@@ -72,7 +72,7 @@
             <div class="mh"><div class="mt"><h3>{{ $versionFor ? 'Replace Template — '.$versionFor->name : 'Add Template' }}</h3><div class="ms">{{ $versionFor ? 'Current version v'.$versionFor->versions()->max('version').'. The old versions are kept.' : 'A blank form or letter that HR sends out' }}</div></div><button type="button" class="ibtn" wire:click="closeModal"><x-ic name="x" /></button></div>
             <div class="mb">
                 @unless ($versionFor)
-                    <div class="fld"><label>Template Name</label><input wire:model="tName" maxlength="80">@error('tName')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Template Name<span class="req">*</span></label><input wire:model="tName" maxlength="80">@error('tName')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endunless
                 <div class="fld"><label>Description</label><textarea wire:model="tDescription" rows="2" maxlength="150"></textarea></div>
                 <div class="fld"><label>File (PDF Or Word, Up To 10 MB)</label><input type="file" wire:model="tFile" accept=".pdf,.doc,.docx" style="height:auto;padding:8px">@error('tFile')<div class="ferr">{{ $message }}</div>@enderror</div>
@@ -86,8 +86,8 @@
         <div class="ov" wire:key="upl"><form class="mdl" wire:submit="saveUpload">
             <div class="mh"><div class="mt"><h3>Upload Document</h3><div class="ms">Files are never replaced or deleted later, only added</div></div><button type="button" class="ibtn" wire:click="closeModal"><x-ic name="x" /></button></div>
             <div class="mb">
-                <div class="fld"><label>Employee</label><select wire:model="uEmp"><option value="">Choose…</option>@foreach ($people as $p)<option value="{{ $p->id }}">{{ $p->code }} · {{ $p->name }}</option>@endforeach</select>@error('uEmp')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Type</label><select wire:model="uType">@foreach ($allTypes as $t)<option>{{ $t }}</option>@endforeach</select>@error('uType')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Employee<span class="req">*</span></label><select wire:model="uEmp"><option value="">Choose…</option>@foreach ($people as $p)<option value="{{ $p->id }}">{{ $p->code }} · {{ $p->name }}</option>@endforeach</select>@error('uEmp')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Type<span class="req">*</span></label><select wire:model="uType">@foreach ($allTypes as $t)<option>{{ $t }}</option>@endforeach</select>@error('uType')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Title (Optional)</label><input wire:model="uTitle" maxlength="120" placeholder="Employment contract 2026">@error('uTitle')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>File (PDF, Word, JPG Or PNG, Up To 10 MB)</label><input type="file" wire:model="uFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="height:auto;padding:8px">@error('uFile')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Expiry Date (Optional)</label><input type="date" wire:model="uExpires">@error('uExpires')<div class="ferr">{{ $message }}</div>@enderror</div>

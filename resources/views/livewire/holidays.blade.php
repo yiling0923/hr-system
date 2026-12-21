@@ -40,8 +40,8 @@
         <div class="ov"><form class="mdl" wire:submit="save">
             <div class="mh"><div class="mt"><h3>{{ $editingId ? 'Edit Holiday' : 'Add Holiday' }}</h3></div><button type="button" class="ibtn" wire:click="$set('form', false)"><x-ic name="x" /></button></div>
             <div class="mb">
-                <div class="fld"><label>Date</label><input type="date" wire:model="date">@error('date')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Holiday Name</label><input wire:model="name" maxlength="80">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Date<span class="req">*</span></label><input type="date" wire:model="date">@error('date')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Holiday Name<span class="req">*</span></label><input wire:model="name" maxlength="80">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('form', false)">Cancel</button><button class="btn pri">Save</button></div>
         </form></div>

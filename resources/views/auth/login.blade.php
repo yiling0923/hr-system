@@ -20,8 +20,8 @@
                 @if ($errors->any())
                     <div class="lg-err" role="alert"><x-ic name="alert" :size="18" /><b>{{ $errors->first() }}</b></div>
                 @endif
-                <div class="fld"><label for="email">E-mail</label><input id="email" name="email" type="email" class="{{ $errors->any() ? 'bad' : '' }}" value="{{ old('email') }}" autocomplete="username" autofocus required></div>
-                <div class="fld"><label for="password">Password</label><input id="password" name="password" type="password" class="{{ $errors->any() ? 'bad' : '' }}" autocomplete="current-password" required></div>
+                <div class="fld"><label for="email">E-mail<span class="req">*</span></label><input id="email" name="email" type="email" class="{{ $errors->any() ? 'bad' : '' }}" value="{{ old('email') }}" autocomplete="username" autofocus required></div>
+                <div class="fld"><label for="password">Password<span class="req">*</span></label><input id="password" name="password" type="password" class="{{ $errors->any() ? 'bad' : '' }}" autocomplete="current-password" required></div>
                 <label class="chk" style="margin-bottom:12px"><input type="checkbox" name="remember" value="1"> Keep Me Signed In</label>
                 <button class="btn pri" style="width:100%">Sign In</button>
                 <div style="margin-top:10px;text-align:center"><a class="lnk small" href="{{ route('password.request') }}">Forgot password?</a></div>

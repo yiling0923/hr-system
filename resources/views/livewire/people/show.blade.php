@@ -231,12 +231,12 @@
             <div class="mh"><div class="mt"><h3>Promote — {{ $e->name }}</h3></div><button type="button" class="ibtn" wire:click="closeModal"><x-ic name="x" /></button></div>
             <div class="mb">
                 <p class="small muted" style="margin-top:0">Now {{ $e->level->value }}. A promotion starts a probation period; if not passed they stay in the company at the current level.</p>
-                <div class="fld"><label>New Level</label><select wire:model.live="newLevel">@foreach ($promoOptions as $o)<option value="{{ $o->value }}">{{ $o->value }}</option>@endforeach</select>@error('newLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>New Level<span class="req">*</span></label><select wire:model.live="newLevel">@foreach ($promoOptions as $o)<option value="{{ $o->value }}">{{ $o->value }}</option>@endforeach</select>@error('newLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @if ($newLevel === 'GM')
                     <div class="note blue" style="margin:4px 0 12px"><x-ic name="alert" :size="14" /> <span>Promoting to <b>GM</b>: {{ $e->name }} joins the Executive team under the CEO and gets GM access straight away. Their direct reports move to {{ $e->manager?->name ?? 'the GM' }}. If the promotion is not passed, the department, manager and team are put back.</span></div>
                 @endif
                 @include('livewire.people._salary-field', ['model' => 'promoSalary', 'target' => $e])
-                <div class="fld"><label>Probation After Promotion</label><select wire:model="promoMonths"><option value="2">2 months</option><option value="3">3 months</option></select>@error('promoMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Probation After Promotion<span class="req">*</span></label><select wire:model="promoMonths"><option value="2">2 months</option><option value="3">3 months</option></select>@error('promoMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModal">Cancel</button><button class="btn pri">Promote</button></div>
         </form></div>
@@ -244,8 +244,8 @@
         <div class="ov"><form class="mdl" wire:submit="saveExit">
             <div class="mh"><div class="mt"><h3>Start Exit — {{ $e->name }}</h3></div><button type="button" class="ibtn" wire:click="closeModal"><x-ic name="x" /></button></div>
             <div class="mb">
-                <div class="fld"><label>Reason</label><select wire:model="exitReason">@foreach (\App\Models\EmployeeExit::REASONS as $r)<option>{{ $r }}</option>@endforeach</select>@error('exitReason')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Last Working Day</label><input type="date" wire:model="exitDay" min="{{ today()->format('Y-m-d') }}">@error('exitDay')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Reason<span class="req">*</span></label><select wire:model="exitReason">@foreach (\App\Models\EmployeeExit::REASONS as $r)<option>{{ $r }}</option>@endforeach</select>@error('exitReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Last Working Day<span class="req">*</span></label><input type="date" wire:model="exitDay" min="{{ today()->format('Y-m-d') }}">@error('exitDay')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <p class="small muted" style="margin:0">An exit checklist is created. After the last working day the person drops off the org chart and their direct reports move to their manager. The record is kept.</p>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModal">Cancel</button><button class="btn pri danger">Start Exit</button></div>

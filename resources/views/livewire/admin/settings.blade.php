@@ -7,9 +7,9 @@
     <div class="card sg">
         <div class="sg-sec">
             <div class="sg-h">Company</div>
-            <div class="sg-r"><div class="sg-l"><b>Company Name</b><span>Shown on payslips, documents and the sign-in page.</span></div>
+            <div class="sg-r"><div class="sg-l"><b>Company Name<span class="req">*</span></b><span>Shown on payslips, documents and the sign-in page.</span></div>
                 <div class="sg-f"><input wire:model="companyName" maxlength="80">@error('companyName')<div class="ferr">{{ $message }}</div>@enderror</div></div>
-            <div class="sg-r"><div class="sg-l"><b>System Name And Logo</b><span>The name and the letters in the sidebar.</span></div>
+            <div class="sg-r"><div class="sg-l"><b>System Name And Logo<span class="req">*</span></b><span>The name and the letters in the sidebar.</span></div>
                 <div class="sg-f sg-2"><div><input wire:model="productName" maxlength="30" placeholder="System name">@error('productName')<div class="ferr">{{ $message }}</div>@enderror</div><div><input wire:model="initials" maxlength="3" placeholder="Letters">@error('initials')<div class="ferr">{{ $message }}</div>@enderror</div></div></div>
             <div class="sg-r"><div class="sg-l"><b>Line Under The Name</b><span>Small text under the system name.</span></div>
                 <div class="sg-f"><input wire:model="tagline" maxlength="40">@error('tagline')<div class="ferr">{{ $message }}</div>@enderror</div></div>
@@ -17,13 +17,13 @@
 
         <div class="sg-sec">
             <div class="sg-h">Region And Week</div>
-            <div class="sg-r"><div class="sg-l"><b>Time Zone</b><span>Used for dates, check-in times and payroll months.</span></div>
+            <div class="sg-r"><div class="sg-l"><b>Time Zone<span class="req">*</span></b><span>Used for dates, check-in times and payroll months.</span></div>
                 <div class="sg-f"><select wire:model="timezone">
                     @foreach ($zones as $group => $list)
                         <optgroup label="{{ $group }}">@foreach ($list as $z)<option value="{{ $z }}">{{ str_replace('_', ' ', $z) }}</option>@endforeach</optgroup>
                     @endforeach
                 </select>@error('timezone')<div class="ferr">{{ $message }}</div>@enderror</div></div>
-            <div class="sg-r"><div class="sg-l"><b>Working Week</b><span>Days that are not ticked are not counted as leave.</span></div>
+            <div class="sg-r"><div class="sg-l"><b>Working Week<span class="req">*</span></b><span>Days that are not ticked are not counted as leave.</span></div>
                 <div class="sg-f"><div class="set-days">
                     @foreach ($days as $n => $d)
                         <label class="set-day"><input type="checkbox" value="{{ $n }}" wire:model="workDays"><span>{{ substr($d, 0, 3) }}</span></label>
@@ -34,8 +34,8 @@
         <div class="sg-sec">
             <div class="sg-h">Working Hours</div>
             <div class="sg-r"><div class="sg-l"><b>Arrival Times</b><span>The earliest arrival, and the limit after which a person is Late.</span></div>
-                <div class="sg-f sg-2"><div><label class="sg-s">Earliest</label><input type="time" wire:model="earliest">@error('earliest')<div class="ferr">{{ $message }}</div>@enderror</div><div><label class="sg-s">On-Time Limit</label><input type="time" wire:model="latest">@error('latest')<div class="ferr">{{ $message }}</div>@enderror</div></div></div>
-            <div class="sg-r"><div class="sg-l"><b>Hours Each Day</b><span>A day shorter than this is a short day.</span></div>
+                <div class="sg-f sg-2"><div><label class="sg-s">Earliest<span class="req">*</span></label><input type="time" wire:model="earliest">@error('earliest')<div class="ferr">{{ $message }}</div>@enderror</div><div><label class="sg-s">On-Time Limit<span class="req">*</span></label><input type="time" wire:model="latest">@error('latest')<div class="ferr">{{ $message }}</div>@enderror</div></div></div>
+            <div class="sg-r"><div class="sg-l"><b>Hours Each Day<span class="req">*</span></b><span>A day shorter than this is a short day.</span></div>
                 <div class="sg-f" style="max-width:200px"><input wire:model="hours" inputmode="decimal" maxlength="5">@error('hours')<div class="ferr">{{ $message }}</div>@enderror</div></div>
         </div>
     </div>

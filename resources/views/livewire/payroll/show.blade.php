@@ -115,7 +115,7 @@
     @if ($backOpen)
         <div class="ov" wire:key="back"><form class="mdl" wire:submit="saveBack">
             <div class="mh"><div class="mt"><h3>Send Back To HR</h3><div class="ms">{{ $run->label() }} Pay Run</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
-            <div class="mb"><div class="fld"><label>Reason (Required)</label><textarea wire:model="backNote" rows="2"></textarea>@error('backNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+            <div class="mb"><div class="fld"><label>Reason<span class="req">*</span></label><textarea wire:model="backNote" rows="2"></textarea>@error('backNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri">Send Back</button></div>
         </form></div>
     @endif

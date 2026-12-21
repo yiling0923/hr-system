@@ -95,7 +95,7 @@
         <div class="ov"><form class="mdl" wire:submit="saveDept">
             <div class="mh"><div class="mt"><h3>{{ $editingId ? 'Edit Department' : 'Add Department' }}</h3></div><button type="button" class="ibtn" wire:click="$set('deptForm', false)"><x-ic name="x" /></button></div>
             <div class="mb">
-                <div class="fld"><label>Department Name</label><input wire:model="name" maxlength="60">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Department Name<span class="req">*</span></label><input wire:model="name" maxlength="60">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('deptForm', false)">Cancel</button><button class="btn pri">Save</button></div>
         </form></div>
@@ -105,7 +105,7 @@
         <div class="ov"><form class="mdl" wire:submit="saveTeam">
             <div class="mh"><div class="mt"><h3>Rename Team</h3></div><button type="button" class="ibtn" wire:click="$set('teamForm', false)"><x-ic name="x" /></button></div>
             <div class="mb">
-                <div class="fld"><label>Team Name</label><input wire:model="teamName" maxlength="60">@error('teamName')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Team Name<span class="req">*</span></label><input wire:model="teamName" maxlength="60">@error('teamName')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <p class="sub">Use the name of another team to merge the two.</p>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('teamForm', false)">Cancel</button><button class="btn pri">Save</button></div>
@@ -133,7 +133,7 @@
                     @error('newTeamPeople')<div class="ferr">{{ $message }}</div>@enderror
                 @else
                     <div class="dpt-sum">@foreach ($nPicked as $m)<span class="dpt-pill" wire:key="np{{ $m->id }}">{{ $m->name }}</span>@endforeach</div>
-                    <div class="fld"><label>Team Name</label><input wire:model="teamName" maxlength="60" placeholder="e.g. Payments">@error('teamName')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Team Name<span class="req">*</span></label><input wire:model="teamName" maxlength="60" placeholder="e.g. Payments">@error('teamName')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <div class="note blue" style="margin-top:8px">{{ $nPicked->count() }} {{ $nPicked->count() === 1 ? 'person joins' : 'people join' }} this team in <b>{{ $sel->name }}</b>. Anyone who was in another team moves out of it.</div>
                 @endif
             </div>
