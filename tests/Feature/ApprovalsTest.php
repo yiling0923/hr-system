@@ -124,4 +124,15 @@ class ApprovalsTest extends TestCase
         $this->signInAs('Ellie');
         $this->get('/')->assertOk()->assertSee('Headcount');
     }
+
+    public function test_a_claim_in_the_inbox_opens_its_own_details(): void
+    {
+        $c = $this->claim('Rex');
+        Claims::approve($this->emp('Gan Siong Yi'), $c);
+        $this->signInAs('Ellie');
+        $item = Approvals::for($this->emp('Ellie'))->firstWhere('key', "claim:{$c->id}");
+        $this->assertStringContainsString('view='.$c->id, $item['url']);
+        $this->get($item['url'])->assertOk()->assertSee($c->code);
+        Livewire::withQueryParams(['view' => (string) $c->id])->test(\App\Livewire\Claims\Index::class)->assertSet('viewId', $c->id);
+    }
 }

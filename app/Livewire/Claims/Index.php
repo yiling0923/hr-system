@@ -65,6 +65,18 @@ class Index extends Component
 
     public ?int $viewId = null;
 
+    /** /claims?view=ID opens that claim's details straight away (used by the Approvals inbox). */
+    #[Url(as: 'view', except: '')]
+    public string $view = '';
+
+    public function mount(): void
+    {
+        if ($this->view !== '' && ctype_digit($this->view)) {
+            $this->viewId = $this->find((int) $this->view)->id;
+        }
+        $this->view = '';
+    }
+
     // rules (HR)
     public bool $rulesOpen = false;
 

@@ -47,7 +47,7 @@ class Approvals
         foreach (Claim::with('employee')->whereIn('status', ['Pending Manager', 'Pending HR Check', 'Awaiting Payment'])->orderBy('id')->get() as $c) {
             if ($step = Claims::waitingFor($me, $c)) {
                 // the HR check of dental and optical (original receipt) and every pay-out are decided one by one
-                $items->push(self::item("claim:{$c->id}", 'Claim', $c->employee, "{$c->code} · {$c->type} · RM{$c->rm()}", $c->description, $c->created_at, route('claims', ['tab' => 'review']), $step !== 'Pay' && ! ($step === 'Check' && $c->isDental()), $step));
+                $items->push(self::item("claim:{$c->id}", 'Claim', $c->employee, "{$c->code} · {$c->type} · RM{$c->rm()}", $c->description, $c->created_at, route('claims', ['tab' => 'review', 'view' => $c->id]), $step !== 'Pay' && ! ($step === 'Check' && $c->isDental()), $step));
             }
         }
         if ($me->canDecideOpening()) {
@@ -63,7 +63,7 @@ class Approvals
         $soon = today()->addDays(30);
         foreach (Employee::visibleTo($me)->with('department')->whereIn('status', [EmploymentStatus::Probation->value, EmploymentStatus::Intern->value, EmploymentStatus::PromotionProbation->value])->whereDate('period_end', '<=', $soon->format('Y-m-d'))->get() as $e) {
             if ($me->canDecideLifecycle($e)) {
-                $items->push(self::item("probation:{$e->id}", 'Probation', $e, $e->status->value.' ends '.$e->period_end->format('j M y'), $e->period_end->lt(today()) ? 'Overdue: decide now' : 'Decide before it ends', $e->period_end, route('probation'), false, 'Decide', $e->period_end));
+                $items->push(self::item("probation:{$e->id}", 'Probation', $e, $e->status->value.' ends '.$e->period_end->format('j M y'), $e->period_end->lt(today()) ? 'Overdue: decide now' : 'Decide before it ends', $e->period_end, route('people.show', $e), false, 'Decide', $e->period_end));
             }
         }
         foreach (Interview::with(['candidate', 'interviewers', 'scorecards'])->whereNull('result')->where('starts_at', '<=', now())->get() as $iv) {
