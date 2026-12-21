@@ -8,18 +8,7 @@
 </head>
 <body>
 <div class="lgr lg6">
-    <div class="lgp">
-        <div class="logo" style="color:#fff;padding:0"><i>LN</i><div>LN HR<small style="color:#fff;opacity:.75">Worldwide Resources</small></div></div>
-        <div class="lg6-mid">
-            <h1>Work made<br>simple for everyone.</h1>
-            <ul class="lg6-l">
-                @foreach (['Request leave in two clicks', 'Track claims from submit to paid', 'See your payslips any time', 'Onboarding steps, never missed'] as $t)
-                    <li><span><x-ic name="check" :size="16" /></span>{{ $t }}</li>
-                @endforeach
-            </ul>
-        </div>
-        <div class="lgx">LN Worldwide Resources · Internal Use Only</div>
-    </div>
+    <x-auth-panel title="Work made<br>simple for everyone." :items="['Request leave in two clicks', 'Track claims from submit to paid', 'See your payslips any time', 'Onboarding steps, never missed']" />
     <div class="lgm">
         <div class="lgw">
             @if ($demo)<span class="lgd"><i></i>Demo Mode</span>@endif
@@ -28,9 +17,11 @@
             @if (session('status'))<div class="note blue" style="margin:12px 0">{{ session('status') }}</div>@endif
             <form method="post" action="{{ url('/login') }}" style="margin:14px 0 18px">
                 @csrf
-                <div class="fld"><label for="email">E-mail</label><input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" autofocus required></div>
-                <div class="fld"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
-                @error('email')<div class="ferr" style="margin:-6px 0 10px">{{ $message }}</div>@enderror
+                @if ($errors->any())
+                    <div class="lg-err" role="alert"><x-ic name="alert" :size="18" /><b>{{ $errors->first() }}</b></div>
+                @endif
+                <div class="fld"><label for="email">E-mail</label><input id="email" name="email" type="email" class="{{ $errors->any() ? 'bad' : '' }}" value="{{ old('email') }}" autocomplete="username" autofocus required></div>
+                <div class="fld"><label for="password">Password</label><input id="password" name="password" type="password" class="{{ $errors->any() ? 'bad' : '' }}" autocomplete="current-password" required></div>
                 <label class="chk" style="margin-bottom:12px"><input type="checkbox" name="remember" value="1"> Keep Me Signed In</label>
                 <button class="btn pri" style="width:100%">Sign In</button>
                 <div style="margin-top:10px;text-align:center"><a class="lnk small" href="{{ route('password.request') }}">Forgot password?</a></div>

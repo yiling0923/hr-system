@@ -34,7 +34,7 @@ class LoginController extends Controller
 
         if (! Auth::attempt($cred, $request->boolean('remember')) || $this->hasLeft()) {
             Auth::logout();
-            return back()->withErrors(['email' => 'These details do not match our records.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'Wrong e-mail or password. Please try again.'])->onlyInput('email');
         }
 
         return $this->signedIn($request);
