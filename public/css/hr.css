@@ -795,3 +795,4 @@ tbody tr.rowlink{cursor:pointer}
 @media(max-width:760px){.sg-r{grid-template-columns:1fr;gap:8px}}
 .sg-f input:not([type=checkbox]),.sg-f select{border:1px solid #cfd9ee;border-radius:10px;padding:9px 12px;background:#fff;font:inherit;color:inherit;min-height:38px}
 .sg-f input:focus,.sg-f select:focus{outline:none;border-color:#2f5fe8;box-shadow:0 0 0 3px rgba(47,95,232,.14)}
+.sg-sec+.sg-sec{border-top:0;margin-top:10px}
