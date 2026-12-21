@@ -810,3 +810,8 @@ tbody tr.rowlink{cursor:pointer}
 .card:has(>.tw)>:not(.tw){margin-left:12px;margin-right:12px}
 .card:has(>.tw) thead th:first-child,.card:has(>.tw) tbody td:first-child{padding-left:12px}
 .card:has(>.tw) thead th:last-child,.card:has(>.tw) tbody td:last-child{padding-right:12px}
+/* row hover lighter than the title row; no empty strip under the last row */
+table tbody tr:hover td{background:#e1ebfd}
+table tbody tr.sel td{background:#d8e5fc}
+.card:has(>.tw){padding-bottom:0}
+.card:has(>.tw)>.tw:last-child table{margin-bottom:0}
