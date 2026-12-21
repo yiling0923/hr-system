@@ -40,6 +40,7 @@
                     <div><b>{{ $me->name }}</b><div class="small muted">{{ $me->roleLabel() }} · {{ $me->department->name }}</div></div>
                 </div>
                 @unless ($me->isSystem())<a class="pm" href="{{ route('people.show', $me) }}" style="display:flex"><x-ic name="users" /> My Profile</a>@endunless
+                <a class="pm" href="{{ route('account.password') }}" style="display:flex"><x-ic name="shield" /> Change Password</a>
                 <form method="post" action="{{ route('logout') }}">@csrf
                     <button class="pm" style="width:100%;text-align:left"><x-ic name="logout" /> Sign Out</button>
                 </form>
