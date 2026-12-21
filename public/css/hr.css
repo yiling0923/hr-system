@@ -711,5 +711,18 @@ tbody tr.rowlink{cursor:pointer}
 .lg-err svg{flex:none;color:#dc2626}
 .lg-ok{display:flex;gap:10px;align-items:flex-start;background:#d9f5e8;border:1px solid #10b981;border-left:5px solid #10b981;color:#0b6b43;border-radius:10px;padding:10px 14px;margin:12px 0}
 .lg-ok svg{flex:none;margin-top:2px}
-.lgw .fld input.bad{border-color:#dc2626!important;background:#fff5f5;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+.fld input.bad{border-color:#dc2626!important;background:#fff5f5;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
 .lg-back{display:inline-block;margin-bottom:18px;color:#2f5fe8;font-weight:600;font-size:13px;text-decoration:none}.lg-back:hover{text-decoration:underline}
+/* sign-in pages, design 5: blue curve, logo on top, white card */
+.lg5{min-height:100vh;background:#eef3ff;position:relative;display:flex;flex-direction:column;align-items:center;padding:34px 16px 24px;overflow:hidden}
+.lg5-curve{position:absolute;top:0;left:0;right:0;height:300px;background:linear-gradient(160deg,#14275c,#2f5fe8);border-radius:0 0 50% 50%/0 0 90px 90px}
+.lg5-logo{position:relative;display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:18px;margin-bottom:26px}
+.lg5-logo i{font-style:normal;width:40px;height:40px;border-radius:12px;background:#fff;color:#1b3a8a;display:flex;align-items:center;justify-content:center;font-size:15px}
+.lg5-logo small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.lg5-card{position:relative;width:100%;max-width:440px;background:#fff;border-radius:24px;padding:32px 34px;box-shadow:0 24px 60px rgba(20,39,92,.25)}
+.lg5-card h2{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+.lg5-card .lgs{color:var(--muted);margin-bottom:8px}
+.lg5-card .fld input:not([type=checkbox]){border-radius:12px;padding:12px 14px}
+.lg5-card .btn.pri{padding:13px;border-radius:12px;box-shadow:0 8px 20px rgba(47,95,232,.35)}
+.lg5-foot{position:relative;margin-top:auto;padding-top:22px;font-size:12.5px;color:#6b7896}
+.lg5 .lgd{margin-bottom:12px}

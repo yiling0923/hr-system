@@ -7,10 +7,11 @@
     <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
 </head>
 <body>
-<div class="lgr lg6">
-    <x-auth-panel title="Forgot your password?<br>It happens." :items="['Enter your work e-mail', 'We send you a secure link', 'Choose a new password', 'Only you will know it. HR cannot see it']" />
-    <div class="lgm">
-        <div class="lgw">
+<div class="lg5">
+    <div class="lg5-curve"></div>
+    <div class="lg5-logo"><i>LN</i><div>LN HR<small>Worldwide Resources</small></div></div>
+    <div class="lg5-card">
+
             <a class="lg-back" href="{{ route('login') }}">← Back to sign in</a>
             <h2>Reset Your Password</h2>
             <div class="lgs">Enter your work e-mail. If it has a login, we send a link to choose a new password.</div>
@@ -24,8 +25,8 @@
                 <div class="fld"><label for="email">E-mail</label><input id="email" name="email" type="email" class="{{ $errors->any() ? 'bad' : '' }}" value="{{ old('email') }}" autofocus required></div>
                 <button class="btn pri" style="width:100%">Send Reset Link</button>
             </form>
-        </div>
     </div>
+    <div class="lg5-foot">LN Worldwide Resources · Internal Use Only</div>
 </div>
 </body>
 </html>

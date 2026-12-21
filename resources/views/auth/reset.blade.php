@@ -7,10 +7,11 @@
     <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
 </head>
 <body>
-<div class="lgr lg6">
-    <x-auth-panel title="Choose a new<br>password." :items="['At least 10 characters', 'Use letters and numbers', 'Only you will know it. HR cannot see or set it']" />
-    <div class="lgm">
-        <div class="lgw">
+<div class="lg5">
+    <div class="lg5-curve"></div>
+    <div class="lg5-logo"><i>LN</i><div>LN HR<small>Worldwide Resources</small></div></div>
+    <div class="lg5-card">
+
             <h2>Choose Your Password</h2>
             <div class="lgs">At least 10 characters, with letters and numbers.</div>
             @if ($errors->any())
@@ -23,8 +24,8 @@
                 <div class="fld"><label for="password_confirmation">Repeat Password</label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required></div>
                 <button class="btn pri" style="width:100%">Save Password</button>
             </form>
-        </div>
     </div>
+    <div class="lg5-foot">LN Worldwide Resources · Internal Use Only</div>
 </div>
 </body>
 </html>

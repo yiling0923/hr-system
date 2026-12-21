@@ -7,10 +7,11 @@
         <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
 </head>
 <body>
-<div class="lgr lg6">
-    <x-auth-panel title="Work made<br>simple for everyone." :items="['Request leave in two clicks', 'Track claims from submit to paid', 'See your payslips any time', 'Onboarding steps, never missed']" />
-    <div class="lgm">
-        <div class="lgw">
+<div class="lg5">
+    <div class="lg5-curve"></div>
+    <div class="lg5-logo"><i>LN</i><div>LN HR<small>Worldwide Resources</small></div></div>
+    <div class="lg5-card">
+
             @if ($demo)<span class="lgd"><i></i>Demo Mode</span>@endif
             <h2>Welcome Back</h2>
             <div class="lgs">Sign in with your work e-mail.</div>
@@ -37,8 +38,8 @@
                     @endforeach
                 </table>
             @endif
-        </div>
     </div>
+    <div class="lg5-foot">LN Worldwide Resources · Internal Use Only</div>
 </div>
 </body>
 </html>
