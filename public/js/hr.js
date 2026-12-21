@@ -289,3 +289,17 @@ document.addEventListener('click', function (e) {
   document.addEventListener('mouseout', function (e) { if (cur && !(e.relatedTarget && cur.contains(e.relatedTarget))) hide(); });
   ['click', 'keydown', 'scroll', 'wheel'].forEach(function (ev) { document.addEventListener(ev, hide, true); });
 })();
+
+/* ---- "Back" and "Cancel" links return to the page you came from (not a fixed page) ---- */
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.btn');
+    if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var isBack = a.querySelector('svg[data-ic="back"]') || /^\s*(back|cancel)\s*$/i.test(a.textContent);
+    if (!isBack || !document.referrer) return;
+    try {
+      var ref = new URL(document.referrer);
+      if (ref.origin === location.origin && ref.href !== location.href && history.length > 1) { e.preventDefault(); history.back(); }
+    } catch (err) {}
+  });
+})();
