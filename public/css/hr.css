@@ -680,3 +680,4 @@ tbody tr.rowlink{cursor:pointer}
 .npop .btn.sm{padding:3px 10px}
 .npop .empty{padding:8px}
 .npop p{margin:2px 0}
+.npop>div:first-child{margin-bottom:8px}
