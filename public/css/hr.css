@@ -619,3 +619,7 @@ tbody tr.rowlink{cursor:pointer}
 .note{background:#ffeec2;border-color:#efd387;color:#7a4e00}
 .note.blue{background:#d9e6ff;border-color:#b3ccff;color:#1b47b8}
 .mdl .note.blue,.mdl .note{box-shadow:none}
+
+/* hover words: one floating tip for every [data-tip] (the old pure-CSS one was cut off inside scrolling tables) */
+.ibtn:hover::after,[data-tip]:hover::after{display:none!important;content:none!important}
+.fl-tip{position:fixed;z-index:100001;background:#1f2a44;color:#fff;padding:4px 9px;border-radius:7px;font-size:12px;font-weight:500;line-height:1.3;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(20,30,60,.25)}

@@ -255,3 +255,37 @@ document.addEventListener('click', function (e) {
     w.click();
   });
 })();
+
+/* ---- hover words on every icon button (a floating tip, so a scrolling table cannot cut it off) ---- */
+(function () {
+  var tip = null, cur = null;
+  function wordsFor(el) {
+    var t = el.getAttribute('data-tip');
+    if (t) return t;
+    if (el.classList.contains('ibtn')) {
+      if (el.closest('.mh')) return 'Close';
+      var a = el.getAttribute('aria-label') || el.getAttribute('title');
+      if (a) return a;
+      var svg = el.querySelector('svg');
+      var guess = { x: 'Close', eye: 'View', edit: 'Edit', trash: 'Delete', download: 'Download', upload: 'Upload', check: 'Approve', redo: 'Redo', plus: 'Add', file: 'Open File', copy: 'Copy', more: 'More', back: 'Back', arrow: 'Next', search: 'Search', bell: 'Notifications', menu: 'Menu' };
+      return svg && svg.getAttribute('data-ic') && guess[svg.getAttribute('data-ic')] || '';
+    }
+    return '';
+  }
+  function hide() { if (tip) { tip.remove(); tip = null; } cur = null; }
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tip], .ibtn');
+    if (!el || el === cur) return;
+    var words = wordsFor(el);
+    if (!words) { hide(); return; }
+    hide(); cur = el;
+    tip = document.createElement('div'); tip.className = 'fl-tip'; tip.textContent = words;
+    document.body.appendChild(tip);
+    var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2));
+    var top = r.top - h - 6; if (top < 6) top = r.bottom + 6;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  });
+  document.addEventListener('mouseout', function (e) { if (cur && !(e.relatedTarget && cur.contains(e.relatedTarget))) hide(); });
+  ['click', 'keydown', 'scroll', 'wheel'].forEach(function (ev) { document.addEventListener(ev, hide, true); });
+})();
