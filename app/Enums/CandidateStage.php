@@ -14,7 +14,7 @@ enum CandidateStage: string
     public function badge(): string
     {
         return match ($this) {
-            self::Applied => 'b-grey',
+            self::Applied => 'b-purple',
             self::Interview1, self::Interview2 => 'b-blue',
             self::HireDecision => 'b-amber',
             self::Hired => 'b-green',

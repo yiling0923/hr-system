@@ -7,8 +7,8 @@
             <h1 style="margin:0">{{ $c->name }} <span class="idc">{{ $c->code }}</span></h1>
             <div style="display:flex;gap:6px;margin:6px 0;flex-wrap:wrap">
                 <span class="badge {{ $c->stage->badge() }}">{{ $c->stage->value }}</span>
-                <span class="badge b-grey">{{ $c->opening->title }}</span>
-                <span class="badge b-grey">{{ $c->opening->department->name }}</span>
+                <span class="badge b-blue">{{ $c->opening->title }}</span>
+                <span class="badge b-teal">{{ $c->opening->department->name }}</span>
             </div>
         </div>
         @if ($manage)
@@ -19,10 +19,10 @@
                     <button type="button" class="btn pri" wire:click="openHire('Probation')"><x-ic name="userplus" :size="15" />Hire As Probation</button>
                     <button type="button" class="btn pri" wire:click="openHire('Intern')"><x-ic name="userplus" :size="15" />Hire As Intern</button>
                 @endif
+                <a class="btn" href="{{ route('candidates.edit', $c) }}"><x-ic name="edit" :size="15" />Edit Details</a>
                 <button type="button" class="btn more" wire:click="toggleMenu" data-tip="More"><x-ic name="more" :size="18" /></button>
                 @if ($menu)
                     <div class="dmenu" wire:click.outside="$set('menu', false)">
-                        <a href="{{ route('candidates.edit', $c) }}"><x-ic name="edit" :size="15" />Edit Details</a>
                         <a wire:click="openResume"><x-ic name="upload" :size="15" />Replace Resume</a>
                         @if ($c->stage->isActive())<a class="dg" wire:click="openReject"><x-ic name="x" :size="15" />Reject Candidate</a>@endif
                     </div>
