@@ -936,3 +936,6 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .inv2 .sbx.sbx-l{height:34px;padding:0 11px}.inv2 .sbx.sbx-l input{font-size:13.5px}
 .inv2-list{margin-top:6px}.inv2-r{padding:3px 8px;gap:8px;margin-bottom:1px}
 .inv2 .mf{padding:8px 16px}
+/* top bar: the menu toggle and the notification bell have no border */
+#railBtn,header .ibtn[data-tip="Approvals"]{border-color:transparent!important;background:transparent;box-shadow:none}
+#railBtn:hover,header .ibtn[data-tip="Approvals"]:hover{background:#e6edfb;border-color:transparent!important}
