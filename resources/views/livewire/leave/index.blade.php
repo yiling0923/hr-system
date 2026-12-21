@@ -148,12 +148,34 @@
                     <button type="button" class="ibtn" wire:click="shiftMonth(1)" data-tip="Next Month"><span style="display:inline-block;transform:rotate(180deg);line-height:0"><x-ic name="back" :size="15" /></span></button>
                     <button type="button" class="btn sm" wire:click="thisMonth">This Month</button>
                 </div>
-                <span class="muted small">Every employee gets RM 100 and 1 paid birthday leave day in their birthday month. The gift is given outside payroll.</span>
+                <div class="bdv">
+                    <button type="button" class="{{ $bdView === 'list' ? 'on' : '' }}" wire:click="setBdView('list')"><x-ic name="list" :size="14" />List</button>
+                    <button type="button" class="{{ $bdView === 'calendar' ? 'on' : '' }}" wire:click="setBdView('calendar')"><x-ic name="calendar" :size="14" />Calendar</button>
+                </div>
             </div>
+            <p class="muted small" style="margin:0 12px 8px">Every employee gets RM 100 and 1 paid birthday leave day in their birthday month. The gift is given outside payroll.</p>
             <div class="tb">
                 <div class="sbx"><x-ic name="search" :size="17" /><input wire:model.live.debounce.250ms="search" placeholder="Search by name, ID or department…" autocomplete="off"></div>
                 <div class="tbf"><span class="cnt">{{ $birthdays->count() }} People</span></div>
             </div>
+            @if ($bdView === 'calendar')
+                <div class="bdcal">
+                    <div class="bdh">@foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $dn)<div>{{ $dn }}</div>@endforeach</div>
+                    @foreach ($bdWeeks as $wi => $week)
+                        <div class="bdw" wire:key="bdw{{ $wi }}-{{ $month }}">
+                            @foreach ($week as $cell)
+                                <div class="bdd {{ $cell['in'] ? '' : 'oth' }} {{ $cell['weekend'] ? 'we' : '' }} {{ $cell['date']->isToday() ? 'td' : '' }} {{ $cell['people']->isNotEmpty() ? 'has' : '' }}">
+                                    <b>{{ $cell['date']->day }}</b>
+                                    @foreach ($cell['people'] as $b)
+                                        <a class="bdp {{ $b['gift'] ? 'gv' : '' }}" href="{{ route('people.show', $b['e']) }}" title="{{ $b['e']->name }} turns {{ $b['bday']->year - $b['e']->date_of_birth->year }} · {{ $b['e']->department->name }} · gift: {{ $b['giftLabel'] }}"><x-ic name="heart" :size="12" /><span>{{ trim(preg_replace('/\(.*?\)/', '', $b['e']->name)) }}</span><em>{{ $b['bday']->year - $b['e']->date_of_birth->year }}</em></a>
+                                    @endforeach
+                                </div>
+                            @endforeach
+                        </div>
+                    @endforeach
+                    <div class="bdl"><span><i class="bdp-k"></i>Gift Not Given Yet</span><span><i class="bdp-k gv"></i>Gift Given</span></div>
+                </div>
+            @else
             <div class="tw">
                 <table>
                     <thead><tr><th>ID</th><th>Employee</th><th>Department</th><th>Birthday</th><th>Age</th><th>Birthday Leave</th><th>RM 100 Gift</th>@if ($me->isHr())<th></th>@endif</tr></thead>
@@ -181,6 +203,7 @@
                     </tbody>
                 </table>
             </div>
+            @endif
         </div>
     @endif
 

@@ -434,4 +434,16 @@ class LeaveScreensTest extends TestCase
         $this->assertGreaterThan(0, $bars->sum(fn ($b) => array_sum($b['more'])), 'two people are folded into "more"');
         $this->assertLessThanOrEqual(3, $bars->max(fn ($b) => count($b['segs'])));
     }
+
+    public function test_birthdays_can_be_shown_as_a_calendar(): void
+    {
+        $this->signInAs('Ellie');
+        $e = Employee::where('name', 'Rex')->firstOrFail();
+        $c = Livewire::test(Index::class)->set('tab', 'birthdays')->set('month', $e->date_of_birth->format('Y').'-'.$e->date_of_birth->format('m'))->call('setBdView', 'calendar');
+        $weeks = collect($c->viewData('bdWeeks'));
+        $this->assertGreaterThan(0, $weeks->count());
+        $names = $weeks->flatten(1)->flatMap(fn ($cell) => $cell['people']->map(fn ($b) => $b['e']->name))->all();
+        $this->assertContains('Rex', $names);
+        $c->assertSee('Calendar')->assertSee('bdcal', false);
+    }
 }

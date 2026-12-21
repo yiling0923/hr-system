@@ -25,6 +25,9 @@ class Index extends Component
     #[Url(except: 'my')]
     public string $tab = 'my';
 
+    #[Url(except: 'list')]
+    public string $bdView = 'list';
+
     #[Url(as: 'month', except: '')]
     public string $month = '';
 
@@ -118,6 +121,29 @@ class Index extends Component
         $allowed = ['my', 'calendar', 'approve', 'everyone'] + ($me->seesAll() ? [4 => 'birthdays'] : []);
         $this->tab = in_array($tab, $allowed, true) ? $tab : 'my';
         $this->selected = [];
+    }
+
+    public function setBdView(string $v): void
+    {
+        $this->bdView = $v === 'calendar' ? 'calendar' : 'list';
+    }
+
+    /** Birthdays laid out on a month grid: weeks of seven days, each with the people born on it. */
+    private function birthdayWeeks(Collection $birthdays): array
+    {
+        $m = $this->selectedMonth();
+        $byDay = $birthdays->groupBy(fn ($b) => $b['bday']->format('Y-m-d'));
+        $weeks = [];
+        for ($d = $m->startOfWeek(); $d->lte($m->endOfMonth()); $d = $d->addWeek()) {
+            $week = [];
+            for ($i = 0; $i < 7; $i++) {
+                $day = $d->addDays($i);
+                $week[] = ['date' => $day, 'in' => $day->month === $m->month, 'weekend' => ! WorkCalendar::isWorkWeekday($day), 'people' => $day->month === $m->month ? ($byDay->get($day->format('Y-m-d')) ?? collect()) : collect()];
+            }
+            $weeks[] = $week;
+        }
+
+        return $weeks;
     }
 
     public function shiftMonth(int $by): void
@@ -604,6 +630,7 @@ class Index extends Component
             'weeks' => $cal['weeks'] ?? [], 'bars' => $cal['bars'] ?? [], 'calPeople' => $cal['people'] ?? 0, 'calDayInfo' => $cal['day'] ?? null,
             'monthDate' => $this->selectedMonth(),
             'birthdays' => $birthdays,
+            'bdWeeks' => $this->tab === 'birthdays' && $this->bdView === 'calendar' ? $this->birthdayWeeks($birthdays) : [],
             'bdStats' => [
                 'total' => $birthdays->count(), 'toGive' => $birthdays->where('gift', null)->count(), 'given' => $birthdays->whereNotNull('gift')->count(),
                 'leave' => $birthdays->filter(fn ($b) => in_array($b['leave'], ['Used', 'Booked'], true))->count(),
