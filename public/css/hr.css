@@ -611,3 +611,6 @@ th{background:#d3e0f8!important;color:#2c3c60}
 .leg2{margin-top:8px;gap:12px;font-size:12px}
 /* the whole table row opens the person (like clicking the name) */
 tbody tr.rowlink{cursor:pointer}
+
+/* a note with an icon: icon and words on the same line */
+.note:has(> svg){display:flex;align-items:center;gap:8px}.note:has(> svg)>svg{flex:none}.note:has(> svg)>span{flex:1;min-width:0}
