@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['code', 'job_opening_id', 'name', 'email', 'phone', 'id_type', 'id_number', 'nationality', 'source', 'expected_salary_sen', 'notice_period', 'resume_path', 'resume_name', 'stage', 'applied_on', 'reject_reason', 'employee_id', 'created_by'])]
+#[Fillable(['code', 'job_opening_id', 'name', 'email', 'phone', 'id_type', 'id_number', 'nationality', 'source', 'expected_salary_sen', 'notice_period', 'resume_path', 'resume_name', 'stage', 'applied_on', 'reject_reason', 'employee_id', 'created_by', 'referred_by'])]
 class Candidate extends Model
 {
     use Concerns\HasAvatar;
@@ -31,6 +31,11 @@ class Candidate extends Model
     public function opening(): BelongsTo
     {
         return $this->belongsTo(JobOpening::class, 'job_opening_id');
+    }
+
+    public function referrer(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'referred_by')->withoutGlobalScope('people');
     }
 
     public function interviews(): HasMany

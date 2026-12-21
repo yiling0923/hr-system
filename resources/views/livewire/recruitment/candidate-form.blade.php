@@ -25,7 +25,10 @@
                 @else
                     <div class="fld"><label>Opening</label><input value="{{ $candidate->opening->label() }}" disabled></div>
                 @endif
-                <div class="fld"><label>Source<span class="req">*</span></label><select wire:model="source">@foreach ($sources as $s)<option>{{ $s }}</option>@endforeach</select></div>
+                <div class="fld"><label>Source<span class="req">*</span></label><select wire:model.live="source">@foreach ($sources as $s)<option>{{ $s }}</option>@endforeach</select></div>
+                @if ($source === 'Referral')
+                    <div class="fld"><label>Referred By<span class="req">*</span></label><select wire:model="referred_by"><option value="">Choose An Employee…</option>@foreach ($referrers as $r)<option value="{{ $r->id }}">{{ $r->name }} · {{ $r->code }}</option>@endforeach</select>@error('referred_by')<div class="ferr">{{ $message }}</div>@enderror</div>
+                @endif
                 <div class="fld"><label>Notice Period<span class="req">*</span></label><select wire:model="notice_period">@foreach ($notices as $s)<option>{{ $s }}</option>@endforeach</select></div>
                 <div class="fld"><label>Expected Salary (Monthly, RM)</label><input wire:model.blur="expected" inputmode="decimal" class="{{ $errors->has('expected') ? 'bad' : '' }}">@error('expected')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>

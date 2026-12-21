@@ -883,3 +883,7 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .badge.ivb{background:#fff;color:#1b3a8a;border:1.5px solid #8497c2;font-weight:700}
 .badge.ivb.b-red{background:#fff;color:#b91c1c;border-color:#dc2626}
 .badge.ivb.b-orange{background:#fff;color:#b45309;border-color:#f59e0b}
+/* cards and buttons: a clearer border (was very light) */
+.card{border-color:#c3d0ea}
+.btn:not(.pri):not(.danger),.ibtn{border-color:#9fb3dc}
+.btn:not(.pri):not(.danger):hover,.ibtn:hover{border-color:#6f8ccc}

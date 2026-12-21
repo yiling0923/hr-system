@@ -41,6 +41,9 @@ class CandidateForm extends Component
 
     public string $source = 'Referral';
 
+    /** Who referred the candidate (an employee id), when the source is Referral. */
+    public string $referred_by = '';
+
     public string $notice_period = '1 month';
 
     public string $expected = '';
@@ -65,6 +68,7 @@ class CandidateForm extends Component
             $this->phone = (string) $candidate->phone;
             $this->email = $candidate->email;
             $this->source = $candidate->source;
+            $this->referred_by = (string) ($candidate->referred_by ?? '');
             $this->notice_period = (string) $candidate->notice_period;
             $this->expected = $candidate->expected_salary_sen ? number_format($candidate->expected_salary_sen / 100, 2, '.', '') : '';
         } else {
@@ -113,6 +117,7 @@ class CandidateForm extends Component
             'phone' => ['nullable', new MalaysianPhone],
             'email' => ['required', 'email:filter', 'max:150', Rule::unique('candidates', 'email')->ignore($this->candidate?->id)],
             'source' => ['required', Rule::in(self::SOURCES)],
+            'referred_by' => [$this->source === 'Referral' ? 'required' : 'nullable', Rule::exists('employees', 'id')],
             'notice_period' => ['required', Rule::in(self::NOTICE)],
             'expected' => ['nullable', new Money],
             'resume' => [$isNew ? 'required' : 'nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
@@ -125,7 +130,7 @@ class CandidateForm extends Component
 
         $data = [
             'name' => $this->name, 'email' => $this->email, 'phone' => $this->phone ?: null, 'id_type' => $this->id_type, 'id_number' => $this->id_number,
-            'nationality' => trim($this->nationality), 'source' => $this->source, 'notice_period' => $this->notice_period,
+            'nationality' => trim($this->nationality), 'source' => $this->source, 'referred_by' => $this->source === 'Referral' ? (int) $this->referred_by : null, 'notice_period' => $this->notice_period,
             'expected_salary_sen' => $this->expected === '' ? 0 : (int) round(((float) $this->expected) * 100),
         ];
 
@@ -142,7 +147,7 @@ class CandidateForm extends Component
         }
 
         $c = $this->candidate;
-        $labels = ['name' => 'name', 'email' => 'e-mail', 'phone' => 'phone', 'id_type' => 'ID type', 'id_number' => 'ID number', 'nationality' => 'nationality', 'source' => 'source', 'notice_period' => 'notice period', 'expected_salary_sen' => 'expected salary'];
+        $labels = ['name' => 'name', 'email' => 'e-mail', 'phone' => 'phone', 'id_type' => 'ID type', 'id_number' => 'ID number', 'nationality' => 'nationality', 'source' => 'source', 'referred_by' => 'referral', 'notice_period' => 'notice period', 'expected_salary_sen' => 'expected salary'];
         $changed = [];
         foreach ($data as $f => $v) {
             if ((string) $c->{$f} !== (string) $v) {
@@ -220,6 +225,7 @@ class CandidateForm extends Component
             'isNew' => ! $this->candidate,
             'openings' => $this->candidate ? collect() : $this->openings(),
             'sources' => self::SOURCES,
+            'referrers' => $this->source === 'Referral' ? Employee::active()->orderBy('name')->get(['id', 'name', 'code']) : collect(),
             'notices' => self::NOTICE,
         ]);
     }

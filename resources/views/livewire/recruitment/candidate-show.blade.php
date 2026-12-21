@@ -57,7 +57,7 @@
                 <dt>E-mail</dt><dd>{{ $c->email }}</dd>
                 <dt>Phone</dt><dd>{{ $c->phone ?: '—' }}</dd>
                 <dt>Nationality</dt><dd>{{ $c->nationality }}</dd>
-                <dt>Source</dt><dd>{{ $c->source }}</dd>
+                <dt>Source</dt><dd>{{ $c->source }}@if ($c->source === 'Referral' && $c->referrer) <span class="muted">· referred by</span> <b>{{ $c->referrer->name }}</b>@endif</dd>
                 <dt>Applied</dt><dd>{{ $c->applied_on->format('j M Y') }}</dd>
                 <dt>Notice Period</dt><dd>{{ $c->notice_period ?: '—' }}</dd>
                 <dt>Expected Salary</dt><dd>@if ($manage){{ $c->expected_salary_sen ? 'RM '.number_format($c->expected_salary_sen / 100, 2) : '—' }} <span class="muted small">(demo)</span>@else<span class="muted">Hidden for interviewers</span>@endif</dd>

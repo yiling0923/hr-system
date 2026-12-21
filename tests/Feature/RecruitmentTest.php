@@ -146,7 +146,7 @@ class RecruitmentTest extends TestCase
     private function fillCandidate($page, array $over = [])
     {
         return $page->set('name', $over['name'] ?? 'Aiman Hakim')->set('id_number', $over['id_number'] ?? '960505105577')->set('email', $over['email'] ?? 'aiman@mail.example')
-            ->set('phone', $over['phone'] ?? '0123456789')->set('job_opening_id', (string) ($over['job'] ?? JobOpening::where('status', 'Open')->first()->id));
+            ->set('phone', $over['phone'] ?? '0123456789')->set('referred_by', (string) \App\Models\Employee::where('name', 'Rex')->value('id'))->set('job_opening_id', (string) ($over['job'] ?? JobOpening::where('status', 'Open')->first()->id));
     }
 
     public function test_a_candidate_is_added_with_a_resume_and_tidied_values_and_returns_to_the_list(): void
@@ -226,5 +226,26 @@ class RecruitmentTest extends TestCase
     {
         $this->signInAs('Rex'); // interviewer only
         $this->get(route('candidates.edit', $this->cand('Daniel Tan')))->assertForbidden();
+    }
+
+    public function test_a_referral_candidate_needs_to_say_who_referred_them(): void
+    {
+        $this->signInAs('Ellie');
+        $f = fn () => $this->fillCandidate(Livewire::test(CandidateForm::class))->set('resume', UploadedFile::fake()->create('cv.pdf', 50, 'application/pdf'));
+
+        $f()->set('source', 'Referral')->set('referred_by', '')->call('save')->assertHasErrors('referred_by');
+        $f()->set('source', 'Job board')->set('referred_by', '')->call('save')->assertHasNoErrors();
+        $this->assertNull($this->cand('Aiman Hakim')->referred_by);
+    }
+
+    public function test_the_referrer_is_saved_and_shown(): void
+    {
+        $this->signInAs('Ellie');
+        $rex = \App\Models\Employee::where('name', 'Rex')->firstOrFail();
+        $page = $this->fillCandidate(Livewire::test(CandidateForm::class))->set('resume', UploadedFile::fake()->create('cv.pdf', 50, 'application/pdf'));
+        $page->set('source', 'Referral')->set('referred_by', (string) $rex->id)->call('save')->assertHasNoErrors();
+        $c = $this->cand('Aiman Hakim');
+        $this->assertSame($rex->id, $c->referred_by);
+        $this->get(route('candidates.show', $c))->assertOk()->assertSee('referred by')->assertSee('Rex');
     }
 }
