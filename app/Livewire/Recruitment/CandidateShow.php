@@ -419,7 +419,8 @@ class CandidateShow extends Component
     public function openHire(string $kind = 'Probation'): void
     {
         abort_unless($this->manage() && $this->fresh()->stage === CandidateStage::HireDecision, 403);
-        $this->hKind = $kind === 'Intern' || $this->candidate->opening->level === 'Intern' ? 'Intern' : 'Probation';
+        // the type of hire follows the opening: an Intern opening hires an intern, any other opening hires on probation
+        $this->hKind = $this->candidate->opening->level === 'Intern' ? 'Intern' : 'Probation';
         $this->hMonths = '3';
         $this->hLevel = in_array($this->candidate->opening->level, self::HIRE_LEVELS, true) ? $this->candidate->opening->level : 'Junior 1';
         $this->hStart = today()->addDays(14)->format('Y-m-d');
@@ -439,6 +440,7 @@ class CandidateShow extends Component
     public function saveHire()
     {
         abort_unless($this->manage() && $this->fresh()->stage === CandidateStage::HireDecision, 403);
+        $this->hKind = $this->candidate->opening->level === 'Intern' ? 'Intern' : 'Probation';
         $this->validate([
             'hKind' => ['required', 'in:Probation,Intern'],
             'hMonths' => ['required', $this->hKind === 'Intern' ? 'in:3,6' : 'in:1,2,3,4,5,6'],
@@ -456,6 +458,20 @@ class CandidateShow extends Component
         session()->flash('status', "{$emp->name} hired as {$emp->code}. Onboarding started.");
 
         return $this->redirectRoute('onboarding', ['focus' => $emp->code, 'new' => 1]);
+    }
+
+    /** The Hire button: go to the hire decision (if not there yet) and open the hire form straight away. */
+    public function openHireNow(): void
+    {
+        abort_unless($this->manage(), 403);
+        $c = $this->fresh();
+        abort_unless(in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::Reviewing, CandidateStage::HireDecision], true) && $c->interviews->contains('result', 'Passed'), 403);
+        if ($c->stage !== CandidateStage::HireDecision) {
+            $c->update(['stage' => CandidateStage::HireDecision]);
+            Audit::record('Moved To Hire Decision', $c->code, $c->name);
+            $this->fresh();
+        }
+        $this->openHire();
     }
 
     // ---- edit / reschedule an interview ----
@@ -603,7 +619,7 @@ class CandidateShow extends Component
         return view('livewire.recruitment.candidate-show', [
             'me' => $me, 'c' => $c, 'manage' => $manage, 'ivs' => $ivs, 'steps' => $steps, 'cur' => $cur, 'hireLevels' => self::HIRE_LEVELS,
             'nextRound' => $manage ? $this->nextRound() : null,
-            'canToHire' => $manage && in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::Reviewing], true) && $ivs->contains('result', 'Passed'),
+            'canToHire' => $manage && in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::Reviewing, CandidateStage::HireDecision], true) && $ivs->contains('result', 'Passed'),
             'people' => $this->modal === 'invite' ? Employee::active()->where('department_id', $c->opening->department_id)->orderByRaw('id = '.(int) ($c->opening->department->head_employee_id ?: 0).' desc')->orderBy('name')->get() : ($this->modal === 'book' ? Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->is_hr || $e->level->rank() <= Level::Senior1->rank())->values() : collect()),
             'criteria' => InterviewScorecard::CRITERIA, 'languages' => InterviewScorecard::LANGUAGES,
             'cardIv' => in_array($this->modal, ['card', 'result', 'editiv', 'invite'], true) && $this->interviewId ? $ivs->firstWhere('id', $this->interviewId) : null,

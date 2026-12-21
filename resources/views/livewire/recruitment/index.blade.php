@@ -204,7 +204,7 @@
                     @elseif ($pc->stage === \App\Enums\CandidateStage::Reviewing && $pm)
                         <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Reviewing:</b> read the scorecards, then book a 2nd interview (optional) or go to the hire decision.</div></div>
                     @elseif ($pc->stage === \App\Enums\CandidateStage::HireDecision && $pm)
-                        <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Decision needed:</b> hire as probation / intern, or reject.</div></div>
+                        <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Decision needed:</b> hire, or reject.</div></div>
                     @endif
                     @if ($prej)<div class="dnx" style="background:rgba(220,38,38,.1);color:var(--red)"><x-ic name="x" :size="16" /><div><b>Rejected:</b> {{ $pc->reject_reason ?: '—' }}</div></div>@endif
                     <div class="dfg">

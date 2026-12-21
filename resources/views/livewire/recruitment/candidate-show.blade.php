@@ -14,11 +14,7 @@
         @if ($manage)
             <div class="hact">
                 @if ($nextRound === 1)<button type="button" class="btn pri" wire:click="openBook"><x-ic name="calendar" :size="15" />{{ $nextRound === 2 ? 'Book 2nd Interview' : 'Book Interview' }}</button>@endif
-                @if ($canToHire)<button type="button" class="btn pri" wire:click="toHireDecision"><x-ic name="check" :size="15" />Hire</button>@endif
-                @if ($c->stage === \App\Enums\CandidateStage::HireDecision)
-                    <button type="button" class="btn pri" wire:click="openHire('Probation')"><x-ic name="userplus" :size="15" />Hire As Probation</button>
-                    <button type="button" class="btn pri" wire:click="openHire('Intern')"><x-ic name="userplus" :size="15" />Hire As Intern</button>
-                @endif
+                @if ($canToHire)<button type="button" class="btn pri" wire:click="openHireNow"><x-ic name="check" :size="15" />Hire</button>@endif
                 @if ($c->stage->isActive())<button type="button" class="btn rej" wire:click="openReject"><x-ic name="x" :size="15" />Reject</button>@endif
                 <a class="btn" href="{{ route('candidates.edit', $c) }}"><x-ic name="edit" :size="15" />Edit</a>
                 <button type="button" class="btn more" wire:click="toggleMenu" data-tip="More"><x-ic name="more" :size="18" /></button>
@@ -271,7 +267,7 @@
                 <div class="mh"><div class="mt"><h3>Hire Decision</h3><div class="ms">{{ $c->name }} · {{ $c->opening->title }} · {{ $c->opening->department->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
                     <div class="row2">
-                        <div class="fld"><label>Join As<span class="req">*</span></label><select wire:model.live="hKind"><option value="Probation">Probation</option><option value="Intern">Intern</option></select>@error('hKind')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Join As</label><input value="{{ $hKind === 'Intern' ? 'Intern (this opening is for an intern)' : 'Probation (permanent position)' }}" disabled></div>
                         <div class="fld"><label>Period<span class="req">*</span></label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}">{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
                     @if ($hKind !== 'Intern')
@@ -282,7 +278,7 @@
                         <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model="hSalary" inputmode="decimal">@error('hSalary')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
                     <div class="fld"><label>Team (Optional)</label><input wire:model="hTeam" maxlength="60">@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <p class="small muted" style="margin:0">Interns can be 3 or 6 months; afterwards they can be moved to probation and stay in the company. Saving creates the employee record and the onboarding checklist straight away. There is no extra approval step.</p>
+                    <p class="small muted" style="margin:0">{{ $hKind === 'Intern' ? 'Interns can be 3 or 6 months; afterwards they can be moved to probation and stay in the company.' : 'Probation can be 1 to 6 months; the Head of Department decides at the end.' }} Saving creates the employee record and the onboarding checklist straight away. There is no extra approval step.</p>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Hire And Start Onboarding</button></div>
             </form>

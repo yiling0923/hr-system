@@ -168,6 +168,10 @@ class HiringFlowTest extends TestCase
 
     private function hire(string $who, array $over = [])
     {
+        if (($over['kind'] ?? 'Probation') === 'Intern') {
+            $this->cand($who)->opening->update(['level' => 'Intern']);
+        }
+
         return $this->show($who)->call('openHire')
             ->set('hKind', $over['kind'] ?? 'Probation')->set('hMonths', $over['months'] ?? '3')->set('hStart', $over['start'] ?? today()->addDays(10)->format('Y-m-d'))
             ->set('hSalary', $over['salary'] ?? '4500')->set('hTeam', $over['team'] ?? '')->call('saveHire');
@@ -369,5 +373,19 @@ class HiringFlowTest extends TestCase
         $c->set('iWho', [$chris])->assertSee("Remove Chris");
         $this->assertStringContainsString('wire:model.live="iWho"', $c->html(), 'ticking shows the person straight away');
         $c->call('removeInvitee', $chris)->assertSet('iWho', []);
+    }
+
+    public function test_the_hire_button_opens_the_form_and_the_type_follows_the_opening(): void
+    {
+        $this->signInAs('Ellie');
+        $c = $this->show('Kelvin Lee')->call('openHireNow')->assertHasNoErrors();
+        $this->assertSame(CandidateStage::HireDecision, $this->cand('Kelvin Lee')->stage);
+        $c->assertSet('modal', 'hire')->assertSet('hKind', 'Probation');
+
+        $this->cand('Priya Nair')->opening->update(['level' => 'Intern']);   // a different opening from Kelvin's
+        $this->show('Priya Nair')->call('openHire')->assertSet('hKind', 'Intern');
+        // the type cannot be changed from the form: a non-intern opening always hires on probation
+        $this->show('Kelvin Lee')->call('openHire')->set('hKind', 'Intern')->set('hStart', today()->addDays(10)->format('Y-m-d'))->set('hSalary', '2000')->call('saveHire');
+        $this->assertSame(\App\Enums\EmploymentStatus::Probation, Employee::where('name', 'Kelvin Lee')->first()->status);
     }
 }
