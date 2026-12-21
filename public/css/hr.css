@@ -925,3 +925,5 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .sc2-l{display:grid;grid-template-columns:minmax(80px,110px) 1fr 22px;align-items:center;gap:8px;margin:7px 0;font-size:13px}
 .sc2-l div{display:flex;gap:3px}.sc2-l i{flex:1;height:7px;border-radius:3px;background:#d5ece9}.sc2-l i.on{background:#0d9488}.sc2-l b{text-align:right}
 .sc2-n{border-left:4px solid #2f5fe8;background:#f6f8fd;border-radius:0 8px 8px 0;padding:9px 12px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+/* interview card border: softer */
+.chg{border:1px solid #bccae6}
