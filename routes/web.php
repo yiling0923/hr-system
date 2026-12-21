@@ -45,6 +45,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])-
     Route::get('/people/{employee:code}', People\Show::class)->name('people.show');
     Route::get('/people/{employee:code}/information', People\InformationForm::class)->name('people.information');
     Route::get('/people/{employee:code}/form', InformationFormController::class)->name('people.form');
+Route::get('/people/{employee:code}/photo', \App\Http\Controllers\EmployeePhotoController::class)->name('people.photo');
     Route::get('/people/{employee:code}/edit', People\Edit::class)->name('people.edit');
     Route::get('/leave', LeaveLw\Index::class)->name('leave');
     Route::get('/leave/{leave}/mc', LeaveMcController::class)->name('leave.mc');

@@ -43,6 +43,11 @@ class InformationForm extends Component
     // IX
     public $form = null;
 
+    /** A new profile picture (optional). */
+    public $photo = null;
+
+    public bool $removePhoto = false;
+
     public function mount(Employee $employee): void
     {
         abort_unless(Auth::user()->employee->canFillInformationForm(), 403, 'Only HR can fill in the employee information form.');
@@ -72,23 +77,23 @@ class InformationForm extends Component
             $this->bank_account = (string) $d->bank_account;
         }
 
-        $saved = $employee->education->keyBy('kind');
-        foreach (array_keys(self::KINDS) as $k) {
-            $e = $saved[$k] ?? null;
-            $this->edu[$k] = ['school' => $e->school ?? '', 'location' => $e->location ?? '', 'from' => $e->from_month ?? '', 'to' => $e->to_month ?? '', 'graduated' => ($e->graduated ?? true) ? 'yes' : 'no', 'certificate' => $e->certificate ?? ''];
+        foreach ($employee->education as $e) {
+            $this->edu[] = ['kind' => $e->kind, 'school' => $e->school, 'location' => $e->location ?? '', 'from' => $e->from_month ?? '', 'to' => $e->to_month ?? '', 'graduated' => $e->graduated ? 'yes' : 'no', 'certificate' => $e->certificate ?? ''];
         }
-        $jobs = $employee->previousJobs->values();
-        for ($i = 0; $i < 3; $i++) {
-            $j = $jobs[$i] ?? null;
-            $this->jobs['j'.($i + 1)] = ['employer' => $j->employer ?? '', 'title' => $j->title ?? '', 'email' => $j->email ?? '', 'phone' => $j->phone ?? '', 'address' => $j->address ?? '',
-                'start_pay' => $j?->start_pay_sen ? number_format($j->start_pay_sen / 100, 2, '.', '') : '', 'end_pay' => $j?->end_pay_sen ? number_format($j->end_pay_sen / 100, 2, '.', '') : '',
+        foreach ($employee->previousJobs as $j) {
+            $this->jobs[] = ['employer' => $j->employer, 'title' => $j->title ?? '', 'email' => $j->email ?? '', 'phone' => $j->phone ?? '', 'address' => $j->address ?? '',
+                'start_pay' => $j->start_pay_sen ? number_format($j->start_pay_sen / 100, 2, '.', '') : '', 'end_pay' => $j->end_pay_sen ? number_format($j->end_pay_sen / 100, 2, '.', '') : '',
                 'from' => $j->from_month ?? '', 'to' => $j->to_month ?? '', 'duties' => $j->duties ?? '', 'reason_left' => $j->reason_left ?? ''];
         }
-        $refs = $employee->references->values();
-        for ($i = 0; $i < 3; $i++) {
-            $r = $refs[$i] ?? null;
-            $this->references['r'.($i + 1)] = ['name' => $r->name ?? '', 'relationship' => $r->relationship ?? '', 'company' => $r->company ?? '', 'title' => $r->title ?? '', 'email' => $r->email ?? '', 'phone' => $r->phone ?? ''];
+        foreach ($employee->references as $r) {
+            $this->references[] = ['name' => $r->name, 'relationship' => $r->relationship ?? '', 'company' => $r->company ?? '', 'title' => $r->title ?? '', 'email' => $r->email ?? '', 'phone' => $r->phone ?? ''];
         }
+        // show one empty row first when nothing is saved yet
+        $this->edu = $this->edu ?: [self::blankEdu()];
+        $this->jobs = $this->jobs ?: [self::blankJob()];
+        $this->references = $this->references ?: [self::blankRef()];
+        $this->emergency_more = $d && is_array($d->emergency_extra) ? $d->emergency_extra : [];
+        $this->bank_account_name = (string) ($d->bank_account_name ?? '');
 
         if (($sub = \App\Support\FormLinks::current($employee)) && $sub->status === 'Submitted' && is_array($sub->payload)) {
             $this->submissionId = $sub->id;
@@ -106,8 +111,8 @@ class InformationForm extends Component
 
         $this->tidyContact();
         $this->tidyForm();
-        $rules = $this->formRules() + $this->contactRules(true) + ['form' => [$hasForm ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']];
-        $this->validate($rules, ['form.required' => 'Please attach the scan of the signed form.', 'form.mimes' => 'The scan must be a PDF, JPG or PNG file.', 'form.max' => 'The scan must be 10 MB or smaller.'] + $this->contactMessages() + $this->formMessages(), $this->formAttributes());
+        $rules = $this->formRules() + $this->contactRules(true) + ['photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'], 'form' => [$hasForm ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']];
+        $this->validate($rules, ['form.required' => 'Please attach the scan of the signed form.', 'form.mimes' => 'The scan must be a PDF, JPG or PNG file.', 'form.max' => 'The scan must be 10 MB or smaller.', 'photo.image' => 'The profile picture must be a JPG, PNG or WebP image.', 'photo.mimes' => 'The profile picture must be a JPG, PNG or WebP image.', 'photo.max' => 'The profile picture must be 3 MB or smaller.'] + $this->contactMessages() + $this->formMessages(), $this->formAttributes());
 
         $this->applyContact($e, $me, true);
 
@@ -130,7 +135,18 @@ class InformationForm extends Component
                 $received = $sub->signed_at;
             }
 
-            $e->update(['date_of_birth' => $this->date_of_birth, 'nationality' => trim($this->nationality)]);
+            $photoPath = $e->photo_path;
+            if ($this->photo) {
+                $new = $this->photo->storeAs('employee-photos', $e->code.'-'.bin2hex(random_bytes(6)).'.'.strtolower($this->photo->getClientOriginalExtension() ?: 'jpg'), 'local');
+                if ($photoPath) {
+                    Storage::disk('local')->delete($photoPath);
+                }
+                $photoPath = $new;
+            } elseif ($this->removePhoto && $photoPath) {
+                Storage::disk('local')->delete($photoPath);
+                $photoPath = null;
+            }
+            $e->update(['date_of_birth' => $this->date_of_birth, 'nationality' => trim($this->nationality), 'photo_path' => $photoPath]);
             EmployeeDetail::updateOrCreate(['employee_id' => $e->id], [
                 'address' => $this->address, 'marital_status' => $this->marital_status, 'spouse_works' => $this->spouse_works === 'yes', 'children' => (int) $this->children,
                 'available_on' => $this->available_on ?: null, 'employment_desired' => $this->employment_desired,
@@ -143,16 +159,17 @@ class InformationForm extends Component
                 'emergency_name' => $this->emergency_name, 'emergency_relation' => $this->emergency_relation, 'emergency_phone' => $this->emergency_phone,
                 'epf_pending' => $this->epf_pending, 'epf_no' => $this->epf_pending ? null : $this->digits($this->epf_no),
                 'tax_pending' => $this->tax_pending, 'tax_no' => $this->tax_pending ? null : strtoupper($this->digits($this->tax_no)),
-                'bank' => $this->bank, 'bank_account' => $this->digits($this->bank_account),
+                'bank' => $this->bank, 'bank_account' => $this->digits($this->bank_account), 'bank_account_name' => trim($this->bank_account_name) ?: null,
+                'emergency_extra' => collect($this->emergency_more)->filter(fn ($c) => trim($c['name']) !== '')->values()->all() ?: null,
                 'form_path' => $path, 'form_name' => $name, 'form_received_at' => $received,
             ]);
 
             EmployeeEducation::where('employee_id', $e->id)->delete();
-            foreach ($this->edu as $kind => $x) {
+            foreach ($this->edu as $x) {
                 if (trim($x['school']) === '') {
                     continue;
                 }
-                EmployeeEducation::create(['employee_id' => $e->id, 'kind' => $kind, 'school' => trim($x['school']), 'location' => $x['location'] ?: null, 'from_month' => $x['from'] ?: null, 'to_month' => $x['to'] ?: null, 'graduated' => $x['graduated'] === 'yes', 'certificate' => $x['certificate'] ?: null]);
+                EmployeeEducation::create(['employee_id' => $e->id, 'kind' => isset(self::KINDS[$x['kind']]) ? $x['kind'] : 'other', 'school' => trim($x['school']), 'location' => $x['location'] ?: null, 'from_month' => $x['from'] ?: null, 'to_month' => $x['to'] ?: null, 'graduated' => $x['graduated'] === 'yes', 'certificate' => $x['certificate'] ?: null]);
             }
             EmployeePreviousJob::where('employee_id', $e->id)->delete();
             $n = 0;

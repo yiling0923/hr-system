@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable([
     'code', 'name', 'department_id', 'team', 'level', 'status', 'manager_id', 'is_hr', 'work_email', 'personal_email',
     'phone', 'id_type', 'id_number', 'nationality', 'date_of_birth', 'salary_sen', 'joined_on', 'last_working_day',
-    'probation_months', 'period_start', 'period_end', 'intern_months', 'prev_level', 'promotion_snapshot', 'prev_status', 'is_system',
+    'probation_months', 'period_start', 'period_end', 'intern_months', 'prev_level', 'promotion_snapshot', 'prev_status', 'is_system', 'photo_path',
 ])]
 class Employee extends Model
 {

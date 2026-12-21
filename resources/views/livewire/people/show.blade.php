@@ -174,11 +174,11 @@
                 <div class="card">
                     <h3>Emergency, Statutory &amp; Bank</h3>
                     <dl class="kv">
-                        <dt>Emergency Contact</dt><dd>{{ $detail->emergency_name }} <span class="muted small">({{ $detail->emergency_relation }}) · {{ $detail->emergency_phone }}</span></dd>
+                        <dt>Emergency Contact</dt><dd>{{ $detail->emergency_name }} <span class="muted small">({{ $detail->emergency_relation }}) · {{ $detail->emergency_phone }}</span>@foreach ((array) $detail->emergency_extra as $c)<div>{{ $c['name'] }} <span class="muted small">({{ $c['relation'] ?? '' }}) · {{ $c['phone'] ?? '' }}</span></div>@endforeach</dd>
                         <dt>EPF No.</dt><dd>{{ $detail->epf_no ?: ($detail->epf_pending ? 'Not yet registered' : '—') }}</dd>
                         <dt>SOCSO No.</dt><dd>{{ $e->id_number ?: '—' }} <span class="muted small">(the ID number)</span></dd>
                         <dt>Income Tax No.</dt><dd>{{ $detail->tax_no ?: ($detail->tax_pending ? 'Not yet registered' : '—') }}</dd>
-                        <dt>Bank</dt><dd>{{ $detail->bank }} · {{ \App\Support\IdNumber::mask($detail->bank_account) }}</dd>
+                        <dt>Bank</dt><dd>{{ $detail->bank }} · {{ \App\Support\IdNumber::mask($detail->bank_account) }}@if ($detail->bank_account_name)<div class="muted small">{{ $detail->bank_account_name }}</div>@endif</dd>
                         <dt>Signed Form</dt><dd>@if ($detail->form_path)<a class="btn sm" href="{{ route('people.form', $e) }}"><x-ic name="download" :size="14" />{{ $detail->form_name }}</a> <span class="muted small">received {{ $detail->form_received_at?->format('j M y') }}</span>@elseif ($detail->form_name)<span class="badge b-green">{{ $detail->form_name }}</span>@else — @endif</dd>
                     </dl>
                 </div>

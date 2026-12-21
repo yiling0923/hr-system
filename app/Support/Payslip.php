@@ -235,7 +235,7 @@ class Payslip
 
                 continue;
             }
-            fputcsv($out, [$l->employee->code, $l->employee->name, $d->bank, $d->bank_account, number_format($l->net_sen / 100, 2, '.', '')]);
+            fputcsv($out, [$l->employee->code, $d->bank_account_name ?: $l->employee->name, $d->bank, $d->bank_account, number_format($l->net_sen / 100, 2, '.', '')]);
         }
         rewind($out);
 

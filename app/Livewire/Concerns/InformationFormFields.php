@@ -77,6 +77,9 @@ trait InformationFormFields
 
     public string $emergency_phone = '';
 
+    /** Further emergency contacts: a list of name / relation / phone. */
+    public array $emergency_more = [];
+
     // VIII. statutory and bank
     public string $epf_no = '';
 
@@ -90,11 +93,90 @@ trait InformationFormFields
 
     public string $bank_account = '';
 
-    public const FIELDS = ['address', 'nationality', 'date_of_birth', 'marital_status', 'spouse_works', 'children', 'available_on', 'employment_desired', 'work_status', 'permit_no', 'permit_expires_on', 'worked_before', 'worked_before_from', 'worked_before_to', 'convicted', 'conviction_explanation', 'highest_qualification', 'edu', 'jobs', 'references', 'served', 'service_branch', 'service_rank', 'service_from', 'service_to', 'service_discharge', 'service_explanation', 'emergency_name', 'emergency_relation', 'emergency_phone', 'epf_no', 'epf_pending', 'tax_no', 'tax_pending', 'bank', 'bank_account'];
+    public string $bank_account_name = '';
+
+    public const FIELDS = ['address', 'nationality', 'date_of_birth', 'marital_status', 'spouse_works', 'children', 'available_on', 'employment_desired', 'work_status', 'permit_no', 'permit_expires_on', 'worked_before', 'worked_before_from', 'worked_before_to', 'convicted', 'conviction_explanation', 'highest_qualification', 'edu', 'jobs', 'references', 'served', 'service_branch', 'service_rank', 'service_from', 'service_to', 'service_discharge', 'service_explanation', 'emergency_name', 'emergency_relation', 'emergency_phone', 'emergency_more', 'epf_no', 'epf_pending', 'tax_no', 'tax_pending', 'bank', 'bank_account', 'bank_account_name'];
 
     public const BANKS = ['Maybank', 'CIMB Bank', 'Public Bank', 'RHB Bank', 'Hong Leong Bank', 'AmBank', 'Bank Islam', 'Bank Rakyat', 'BSN', 'Affin Bank', 'Alliance Bank', 'OCBC', 'UOB', 'HSBC', 'Standard Chartered'];
 
     public const KINDS = ['secondary' => 'Secondary School', 'college' => 'College / University', 'other' => 'Other Training'];
+
+    public static function blankEdu(string $kind = 'college'): array
+    {
+        return ['kind' => $kind, 'school' => '', 'location' => '', 'from' => '', 'to' => '', 'graduated' => 'yes', 'certificate' => ''];
+    }
+
+    public static function blankJob(): array
+    {
+        return ['employer' => '', 'title' => '', 'email' => '', 'phone' => '', 'address' => '', 'start_pay' => '', 'end_pay' => '', 'from' => '', 'to' => '', 'duties' => '', 'reason_left' => ''];
+    }
+
+    public static function blankRef(): array
+    {
+        return ['name' => '', 'relationship' => '', 'company' => '', 'title' => '', 'email' => '', 'phone' => ''];
+    }
+
+    public static function blankContact(): array
+    {
+        return ['name' => '', 'relation' => 'Parent', 'phone' => ''];
+    }
+
+    public function addEdu(): void
+    {
+        $this->edu[] = self::blankEdu();
+    }
+
+    public function removeEdu(int $i): void
+    {
+        unset($this->edu[$i]);
+        $this->edu = array_values($this->edu);
+    }
+
+    public function addJob(): void
+    {
+        $this->jobs[] = self::blankJob();
+    }
+
+    public function removeJob(int $i): void
+    {
+        unset($this->jobs[$i]);
+        $this->jobs = array_values($this->jobs);
+    }
+
+    public function addRef(): void
+    {
+        $this->references[] = self::blankRef();
+    }
+
+    public function removeRef(int $i): void
+    {
+        unset($this->references[$i]);
+        $this->references = array_values($this->references);
+    }
+
+    public function addContact(): void
+    {
+        $this->emergency_more[] = self::blankContact();
+    }
+
+    public function removeContact(int $i): void
+    {
+        unset($this->emergency_more[$i]);
+        $this->emergency_more = array_values($this->emergency_more);
+    }
+
+    /** Make the repeating sections lists of complete rows (old drafts used fixed keys). */
+    protected function normaliseRows(): void
+    {
+        $edu = [];
+        foreach ($this->edu as $k => $x) {
+            $edu[] = array_merge(self::blankEdu(is_string($k) && isset(self::KINDS[$k]) ? $k : 'college'), (array) $x);
+        }
+        $this->edu = $edu;
+        $this->jobs = array_map(fn ($x) => array_merge(self::blankJob(), (array) $x), array_values($this->jobs));
+        $this->references = array_map(fn ($x) => array_merge(self::blankRef(), (array) $x), array_values($this->references));
+        $this->emergency_more = array_map(fn ($x) => array_merge(self::blankContact(), (array) $x), array_values($this->emergency_more));
+    }
 
     private function digits(string $v): string
     {
@@ -105,6 +187,12 @@ trait InformationFormFields
     protected function tidyForm(): void
     {
         $this->address = trim($this->address);
+        $this->normaliseRows();
+        foreach ($this->emergency_more as $i => $c) {
+            if (trim($c['phone']) !== '' && ($p = Phone::normalise($c['phone']))) {
+                $this->emergency_more[$i]['phone'] = $p;
+            }
+        }
         $this->emergency_phone = trim($this->emergency_phone) !== '' && ($p = Phone::normalise($this->emergency_phone)) ? $p : trim($this->emergency_phone);
         foreach ($this->jobs as $i => $j) {
             if (trim($j['phone']) !== '' && ($p = Phone::normalise($j['phone']))) {
@@ -150,6 +238,9 @@ trait InformationFormFields
             'tax_no' => [$this->tax_pending ? 'nullable' : 'required', fn ($a, $v, $fail) => ($v === '' || preg_match('/^[A-Za-z0-9]{6,20}$/', $this->digits($v))) ?: $fail('Enter letters and numbers only (6 to 20).')],
             'bank' => ['required', Rule::in(self::BANKS)],
             'bank_account' => ['required', fn ($a, $v, $fail) => preg_match('/^\d{6,20}$/', $this->digits((string) $v)) ?: $fail('Enter numbers only (6 to 20 digits).')],
+            'bank_account_name' => ['nullable', 'string', 'max:120'],
+            'emergency_more.*.name' => ['nullable', new PersonName],
+            'emergency_more.*.phone' => ['nullable', new MalaysianPhone],
             'edu.*.school' => ['nullable', 'string', 'max:120'],
             'edu.*.from' => ['nullable', 'date_format:Y-m'],
             'edu.*.to' => ['nullable', 'date_format:Y-m'],
@@ -192,5 +283,6 @@ trait InformationFormFields
                 $this->{$f} = $data[$f];
             }
         }
+        $this->normaliseRows();
     }
 }

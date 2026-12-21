@@ -21,6 +21,13 @@
                 <div class="fld"><label>ID Type<span class="req">*</span></label><select wire:model.live="id_type"><option value="ic">Malaysian IC</option><option value="passport">Passport</option></select></div>
                 <div class="fld"><label>{{ $id_type === 'passport' ? 'Passport Number' : 'IC Number' }}</label><input wire:model.blur="id_number" placeholder="{{ $id_type === 'passport' ? 'e.g. A12345678' : 'e.g. 900101-14-5566' }}" class="{{ $err('id_number') }}">@error('id_number')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model.blur="salary" inputmode="decimal" class="{{ $err('salary') }}">@error('salary')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Profile Picture</label>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        @if ($photo)<img src="{{ $photo->temporaryUrl() }}" class="av lg" style="object-fit:cover" alt="">@else<x-avatar :employee="$e" class="lg" />@endif
+                        <div style="flex:1;min-width:0"><input type="file" wire:model="photo" accept=".jpg,.jpeg,.png,.webp" style="height:auto;padding:6px">
+                            @if ($e->photo_path && ! $photo)<label class="chk" style="margin-top:4px"><input type="checkbox" wire:model="removePhoto"> <span class="small">Remove current picture</span></label>@endif</div>
+                    </div>
+                    <div wire:loading wire:target="photo" class="muted small">Uploading…</div>@error('photo')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
         </div>
         </div>

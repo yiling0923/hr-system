@@ -944,3 +944,11 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .hire-f input,.hire-f select,.hire-f .cs-b{height:38px;min-height:38px;padding:0 12px;font-size:13.5px;border-radius:10px;width:100%;box-sizing:border-box}
 .hire-f .cs-b{padding:0 10px 0 12px}
 .hire-f input[disabled]{background:#eef2fa;color:#3b4a6b;border:1px solid #cfd9ee;opacity:1;-webkit-text-fill-color:#3b4a6b}
+
+/* information form: add / remove rows */
+.fsub.rowhead{display:flex;justify-content:space-between;align-items:center}
+.rm{background:none;border:0;color:#b42318;font:inherit;font-size:12px;cursor:pointer;padding:0}
+.rm:hover{text-decoration:underline}
+.addrow{margin-top:12px;border-color:#9fb3dc}
+.morerow{margin-top:8px}
+.morerow .rm{display:block;margin-top:4px}

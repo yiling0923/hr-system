@@ -35,13 +35,9 @@ class InformationForm extends Component
         $this->nationality = $e->nationality;
         $this->date_of_birth = $e->date_of_birth?->format('Y-m-d') ?? '';
         $this->available_on = $e->joined_on?->format('Y-m-d') ?? '';
-        for ($i = 1; $i <= 3; $i++) {
-            $this->jobs['j'.$i] = ['employer' => '', 'title' => '', 'email' => '', 'phone' => '', 'address' => '', 'start_pay' => '', 'end_pay' => '', 'from' => '', 'to' => '', 'duties' => '', 'reason_left' => ''];
-            $this->references['r'.$i] = ['name' => '', 'relationship' => '', 'company' => '', 'title' => '', 'email' => '', 'phone' => ''];
-        }
-        foreach (array_keys(self::KINDS) as $k) {
-            $this->edu[$k] = ['school' => '', 'location' => '', 'from' => '', 'to' => '', 'graduated' => 'yes', 'certificate' => ''];
-        }
+        $this->jobs = [self::blankJob()];
+        $this->references = [self::blankRef()];
+        $this->edu = [self::blankEdu()];
         if (is_array($s->payload)) {
             $this->fillForm($s->payload);
         }

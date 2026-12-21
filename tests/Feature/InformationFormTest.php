@@ -65,9 +65,9 @@ class InformationFormTest extends TestCase
         $this->assertNull($e->onboarding->tasks()->where('key', 'form_signed')->value('done_at'));
 
         $page = $this->fill(Livewire::test(InformationForm::class, ['employee' => $e]))->set('form', $this->scan())
-            ->set('jobs.j1.employer', 'Acme Sdn Bhd')->set('jobs.j1.start_pay', '2500')->set('jobs.j1.phone', '03-12345678')
-            ->set('references.r1.name', 'Tan Wei Ming')->set('references.r1.email', 'WM@Mail.Example')
-            ->set('edu.college.school', 'UM')->set('edu.college.from', '2018-09')->set('edu.college.to', '2022-06');
+            ->set('jobs.0.employer', 'Acme Sdn Bhd')->set('jobs.0.start_pay', '2500')->set('jobs.0.phone', '03-12345678')
+            ->set('references.0.name', 'Tan Wei Ming')->set('references.0.email', 'WM@Mail.Example')
+            ->set('edu.0.school', 'UM')->set('edu.0.from', '2018-09')->set('edu.0.to', '2022-06');
         $page->call('save')->assertHasNoErrors()->assertRedirect(route('people.show', ['employee' => 'LN-050', 'tab' => 'app']));
 
         $e->refresh();
@@ -83,6 +83,46 @@ class InformationFormTest extends TestCase
         $this->assertSame('UM', $e->education->first()->school);
         $this->assertNotNull($e->onboarding->tasks()->where('key', 'form_signed')->value('done_at'));
         $this->assertTrue(AuditLog::where('action', 'Information Form Saved')->exists());
+    }
+
+    public function test_rows_start_with_one_and_can_be_added_or_removed(): void
+    {
+        $this->signInAs('Ellie');
+        $e = $this->emp('Catherine');
+        $page = Livewire::test(InformationForm::class, ['employee' => $e]);
+        $this->assertCount(1, $page->get('edu'));
+        $this->assertCount(1, $page->get('jobs'));
+        $this->assertCount(1, $page->get('references'));
+        $this->assertCount(0, $page->get('emergency_more'));
+        $page->call('addEdu')->call('addJob')->call('addRef')->call('addContact');
+        $this->assertCount(2, $page->get('edu'));
+        $this->assertCount(2, $page->get('jobs'));
+        $this->assertCount(2, $page->get('references'));
+        $this->assertCount(1, $page->get('emergency_more'));
+        $page->call('removeEdu', 0)->call('removeEdu', 0)->call('removeJob', 0);
+        $this->assertCount(0, $page->get('edu'));
+        $this->assertCount(1, $page->get('jobs'));
+    }
+
+    public function test_saves_many_rows_extra_contact_account_name_and_photo(): void
+    {
+        $this->signInAs('Ellie');
+        $e = $this->emp('Catherine');
+        $page = $this->fill(Livewire::test(InformationForm::class, ['employee' => $e]))->set('form', $this->scan())
+            ->set('edu.0.school', 'SMK Bukit')->set('edu.0.kind', 'secondary')
+            ->call('addEdu')->set('edu.1.school', 'UM')->set('edu.1.kind', 'college')
+            ->set('bank_account_name', 'CATHERINE TAN MEI LING')
+            ->call('addContact')->set('emergency_more.0.name', 'Tan Ah Kow')->set('emergency_more.0.phone', '0198765432')
+            ->set('photo', UploadedFile::fake()->image('me.jpg', 200, 200));
+        $page->call('save')->assertHasNoErrors();
+        $e->refresh();
+        $this->assertCount(2, $e->education);
+        $this->assertSame('CATHERINE TAN MEI LING', $e->details->bank_account_name);
+        $this->assertSame('Tan Ah Kow', $e->details->emergency_extra[0]['name']);
+        $this->assertNotNull($e->photo_path);
+        $this->get(route('people.photo', $e->code))->assertOk();
+        $this->signInAs('Rex');
+        $this->get(route('people.photo', $e->code))->assertOk();
     }
 
     public function test_bank_epf_tax_and_ic_numbers_are_encrypted_in_the_database(): void
