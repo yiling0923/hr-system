@@ -103,7 +103,7 @@
             $d1 = in_array($s, ['Pending HR Check', 'Awaiting Payment', 'Paid'], true); $d2 = in_array($s, ['Awaiting Payment', 'Paid'], true); $d3 = $s === 'Paid';
             $step = fn ($n, $l, $done, $cur) => '<div class="stp '.($done ? 'dn' : ($cur ? 'cu' : '')).'"><i>'.($done ? '✓' : $n).'</i><span>'.$l.'</span></div>';
         @endphp
-        <div class="ov" wire:key="view"><div class="mdl wide cview">
+        <div class="ov" wire:key="view"><div class="mdl wide">
             <div class="mh"><div class="mt"><h3>Claim — {{ $v->code }}</h3><div class="ms">{{ $v->employee->name }} · {{ $v->type }}</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
             <div class="mb">
                 @if (in_array($s, ['Rejected', 'Withdrawn'], true))
