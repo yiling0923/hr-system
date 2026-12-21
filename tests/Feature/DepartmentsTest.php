@@ -53,4 +53,14 @@ class DepartmentsTest extends TestCase
         $this->signInAs('Rex');
         $this->get('/departments')->assertForbidden();
     }
+
+    public function test_add_team_puts_the_chosen_people_in_it(): void
+    {
+        $this->signInAs('Ellie');
+        $d = Employee::first()->department;
+        $ids = Employee::where('department_id', $d->id)->limit(2)->pluck('id')->all();
+        Livewire::test(Departments::class)->set('selected', $d->code)->call('createTeam')->set('teamName', 'Brand New')->set('newTeamPeople', $ids)->call('saveNewTeam')->assertHasNoErrors();
+        $this->assertSame(count($ids), Employee::where('department_id', $d->id)->where('team', 'Brand New')->count());
+        Livewire::test(Departments::class)->set('selected', $d->code)->call('createTeam')->set('teamName', 'Empty')->call('saveNewTeam')->assertHasErrors('newTeamPeople');
+    }
 }

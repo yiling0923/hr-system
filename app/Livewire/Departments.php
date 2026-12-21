@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\JobOpening;
 use App\Support\Audit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -30,6 +31,11 @@ class Departments extends Component
 
     public string $teamName = '';
 
+    public bool $newTeamForm = false;
+
+    /** @var array<int,int|string> */
+    public array $newTeamPeople = [];
+
     private function me(): Employee
     {
         return Auth::user()->employee;
@@ -40,9 +46,21 @@ class Departments extends Component
         abort_unless($this->me()->seesAll(), 403);
     }
 
+    public function mount(): void
+    {
+        if (Department::where('code', $this->selected)->doesntExist()) {
+            $this->selected = Department::where('code', 'BE')->value('code') ?? (string) Department::orderBy('name')->value('code');
+        }
+    }
+
+    private function current(): Department
+    {
+        return Department::where('code', $this->selected)->firstOrFail();
+    }
+
     public function select(string $code): void
     {
-        $this->selected = $this->selected === $code ? '' : $code;
+        $this->selected = $code;
     }
 
     public function createDept(): void
@@ -97,8 +115,29 @@ class Departments extends Component
         }
         $d->delete();
         Audit::record('Department Removed', $d->name, $d->code);
-        $this->selected = '';
+        $this->mount();
         $this->dispatch('toast', message: 'Department removed');
+    }
+
+    public function createTeam(): void
+    {
+        $this->guard();
+        $this->current();
+        $this->reset('teamName', 'newTeamPeople');
+        $this->resetValidation();
+        $this->newTeamForm = true;
+    }
+
+    public function saveNewTeam(): void
+    {
+        $this->guard();
+        $dept = $this->current();
+        $this->teamName = trim($this->teamName);
+        $this->validate(['teamName' => ['required', 'string', 'min:2', 'max:60'], 'newTeamPeople' => ['required', 'array', 'min:1']], ['newTeamPeople.required' => 'Pick at least one person for the team.', 'newTeamPeople.min' => 'Pick at least one person for the team.'], ['teamName' => 'team name']);
+        $n = Employee::where('department_id', $dept->id)->whereIn('id', $this->newTeamPeople)->update(['team' => $this->teamName]);
+        Audit::record('Team Added', "{$dept->name}: {$this->teamName}", "{$n} people");
+        $this->newTeamForm = false;
+        $this->dispatch('toast', message: 'Team saved');
     }
 
     public function editTeam(string $team): void
@@ -113,7 +152,7 @@ class Departments extends Component
     public function saveTeam(): void
     {
         $this->guard();
-        $dept = Department::where('code', $this->selected)->firstOrFail();
+        $dept = $this->current();
         $this->teamName = trim($this->teamName);
         $this->validate(['teamName' => ['required', 'string', 'min:2', 'max:60']], [], ['teamName' => 'team name']);
 
@@ -126,7 +165,7 @@ class Departments extends Component
     public function clearTeam(string $team): void
     {
         $this->guard();
-        $dept = Department::where('code', $this->selected)->firstOrFail();
+        $dept = $this->current();
         $n = Employee::where('department_id', $dept->id)->where('team', $team)->update(['team' => null]);
         Audit::record('Team Removed', "{$dept->name}: {$team}", "{$n} people now have no team");
         $this->dispatch('toast', message: 'Team removed');
@@ -137,8 +176,10 @@ class Departments extends Component
         $this->guard();
         $depts = Department::with('head')->withCount('employees')->orderByRaw("code = 'EXEC' desc")->orderBy('name')->get();
         $teams = Employee::whereNotNull('team')->where('team', '!=', '')->selectRaw('department_id, team, count(*) as c')->groupBy('department_id', 'team')->get()->groupBy('department_id');
-        $sel = $depts->firstWhere('code', $this->selected);
+        $sel = $depts->firstWhere('code', $this->selected) ?? $depts->first();
+        $open = $sel ? JobOpening::where('department_id', $sel->id)->where('status', 'Open')->count() : 0;
+        $members = ($sel && $this->newTeamForm) ? Employee::where('department_id', $sel->id)->orderBy('name')->get(['id', 'name', 'team']) : collect();
 
-        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel]);
+        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel, 'open' => $open, 'members' => $members]);
     }
 }

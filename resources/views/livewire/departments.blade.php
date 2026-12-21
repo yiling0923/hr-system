@@ -1,61 +1,70 @@
-<div>
+@php
+    $pal = ['#7c5cf0', '#0ea5a4', '#3b6cf0', '#f59e0b', '#ec4899', '#10b981', '#f97316', '#6366f1', '#06b6d4', '#84cc16', '#ef4444'];
+@endphp
+<div class="dpt">
     <div class="top">
-        <div><h1>Departments &amp; Teams</h1><p class="sub">{{ $depts->count() }} departments · maintained by HR, the GM and the CEO. A Head of Department is set by promoting someone, on their profile.</p></div>
+        <div><h1>Departments &amp; Teams</h1><p class="sub">{{ $depts->count() }} departments · {{ $depts->sum('employees_count') }} people · maintained by HR, the GM and the CEO</p></div>
         <div><button type="button" class="btn pri" wire:click="createDept"><x-ic name="plus" :size="15" />Add Department</button></div>
     </div>
 
-    <div class="card">
-        <div class="tw">
-            <table>
-                <thead><tr><th>Code</th><th>Department</th><th>Head Of Department</th><th>People</th><th>Teams</th><th></th></tr></thead>
-                <tbody>
-                @foreach ($depts as $d)
-                    <tr wire:key="d{{ $d->id }}" class="{{ $selected === $d->code ? 'sel' : '' }}" style="cursor:pointer" wire:click="select('{{ $d->code }}')">
-                        <td class="idc">{{ $d->code }}</td>
-                        <td><b>{{ $d->name }}</b></td>
-                        <td>@if ($d->head)<a class="who" href="{{ route('people.show', $d->head->code) }}" wire:click.stop>{{ $d->head->name }}</a>@else<span class="muted">Not set</span>@endif</td>
-                        <td data-sort="{{ $d->employees_count }}">{{ $d->employees_count }}</td>
-                        <td data-sort="{{ ($teams[$d->id] ?? collect())->count() }}">{{ ($teams[$d->id] ?? collect())->count() }}</td>
-                        <td><div class="acts" wire:click.stop>
-                            <a class="ibtn" href="{{ route('people', ['dept' => $d->id]) }}" data-tip="View People"><x-ic name="users" :size="15" /></a>
-                            <button type="button" class="ibtn" wire:click="editDept({{ $d->id }})" data-tip="Edit"><x-ic name="edit" :size="15" /></button>
-                            @if ($d->code !== 'EXEC')
-                                <button type="button" class="ibtn no" wire:click="removeDept({{ $d->id }})" wire:confirm="Remove the {{ $d->name }} department?" data-tip="Remove"><x-ic name="trash" :size="15" /></button>
-                            @endif
-                        </div></td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
+    <div class="dpt-g">
+        <div class="dpt-l">
+            @foreach ($depts as $i => $d)
+                <a class="dpt-i {{ $sel && $sel->id === $d->id ? 'on' : '' }}" wire:key="d{{ $d->id }}" wire:click="select('{{ $d->code }}')">
+                    <span class="dpt-dot" style="background:{{ $pal[$i % count($pal)] }}"></span>{{ $d->name }}<span class="dpt-n">{{ $d->employees_count }}</span>
+                </a>
+            @endforeach
         </div>
-    </div>
 
-    @if ($sel)
-        @php $list = ($teams[$sel->id] ?? collect())->sortBy('team'); @endphp
-        <div class="card" style="margin-top:12px">
-            <div class="top" style="margin:0 0 6px"><div><h2 style="margin:0">{{ $sel->name }} Teams</h2><p class="sub">A team is written on each person (People › Edit Details). Rename one here to change it for everyone in it.</p></div></div>
-            <div class="tw">
-                <table>
-                    <thead><tr><th>Team</th><th>People</th><th></th></tr></thead>
-                    <tbody>
-                    @forelse ($list as $t)
-                        <tr wire:key="t{{ $sel->id }}{{ $t->team }}">
-                            <td><b>{{ $t->team }}</b></td>
-                            <td>{{ $t->c }}</td>
-                            <td><div class="acts">
-                                <a class="ibtn" href="{{ route('people', ['dept' => $sel->id, 'team' => $t->team]) }}" data-tip="View People"><x-ic name="users" :size="15" /></a>
-                                <button type="button" class="ibtn" wire:click="editTeam(@js($t->team))" data-tip="Rename"><x-ic name="edit" :size="15" /></button>
-                                <button type="button" class="ibtn no" wire:click="clearTeam(@js($t->team))" wire:confirm="Remove the team {{ $t->team }}? Its {{ $t->c }} people will have no team." data-tip="Remove"><x-ic name="trash" :size="15" /></button>
-                            </div></td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="3" class="empty">No teams in this department yet. Type a team name on a person's Edit Details to start one.</td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
+        @if ($sel)
+            @php $list = ($teams[$sel->id] ?? collect())->sortBy('team'); $max = max(1, $list->max('c') ?? 1); @endphp
+            <div class="dpt-r" wire:key="sel{{ $sel->id }}">
+                <div class="dpt-ban">
+                    <div><h2>{{ $sel->name }}</h2><div class="s">Code {{ $sel->code }}</div></div>
+                    <div class="dpt-hd">
+                        @if ($sel->head)
+                            <x-avatar :employee="$sel->head" />
+                            <div><a href="{{ route('people.show', $sel->head->code) }}"><b>{{ $sel->head->name }}</b></a><div class="s">Head of Department</div></div>
+                        @else
+                            <div><b>No Head set</b><div class="s">Promote someone on their profile</div></div>
+                        @endif
+                    </div>
+                    <div class="dpt-bacts">
+                        <button type="button" class="btn" wire:click="editDept({{ $sel->id }})">Edit Department</button>
+                        @if ($sel->code !== 'EXEC')<button type="button" class="btn" wire:click="removeDept({{ $sel->id }})" wire:confirm="Remove the {{ $sel->name }} department?">Remove</button>@endif
+                    </div>
+                </div>
+                <div class="dpt-b">
+                    <div class="dpt-tiles">
+                        <div class="dpt-t" style="background:#dfe9ff;color:#1b3a8a"><small>People</small><b>{{ $sel->employees_count }}</b></div>
+                        <div class="dpt-t" style="background:#d9f5e8;color:#0b6b43"><small>Teams</small><b>{{ $list->count() }}</b></div>
+                        <div class="dpt-t" style="background:#ffeec2;color:#8a5a00"><small>Open Positions</small><b>{{ $open }}</b></div>
+                    </div>
+                    <div class="dpt-sec"><h3>Teams</h3><button type="button" class="btn sm" wire:click="createTeam"><x-ic name="plus" :size="14" />Add Team</button></div>
+                    <div class="tw">
+                        <table>
+                            <thead><tr><th>Team</th><th>People</th><th></th></tr></thead>
+                            <tbody>
+                            @forelse ($list as $t)
+                                <tr wire:key="t{{ $sel->id }}{{ $t->team }}">
+                                    <td><b>{{ $t->team }}</b></td>
+                                    <td data-sort="{{ $t->c }}"><span class="dpt-bar" style="width:{{ max(14, (int) round($t->c / $max * 90)) }}px"></span>{{ $t->c }}</td>
+                                    <td><div class="acts" style="justify-content:flex-end">
+                                        <button type="button" class="ibtn" wire:click="editTeam(@js($t->team))" data-tip="Rename"><x-ic name="edit" :size="15" /></button>
+                                        <a class="ibtn" href="{{ route('people', ['dept' => $sel->id, 'team' => $t->team]) }}" data-tip="View People"><x-ic name="users" :size="15" /></a>
+                                        <button type="button" class="ibtn no" wire:click="clearTeam(@js($t->team))" wire:confirm="Remove the team {{ $t->team }}? Its {{ $t->c }} people will have no team." data-tip="Remove"><x-ic name="trash" :size="15" /></button>
+                                    </div></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="3" class="empty">No teams in this department yet. Use Add Team to start one.</td></tr>
+                            @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-        </div>
-    @endif
+        @endif
+    </div>
 
     @if ($deptForm)
         <div class="ov"><form class="mdl" wire:submit="saveDept">
@@ -76,6 +85,24 @@
                 <p class="sub">Use the name of another team to merge the two.</p>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('teamForm', false)">Cancel</button><button class="btn pri">Save</button></div>
+        </form></div>
+    @endif
+
+    @if ($newTeamForm && $sel)
+        <div class="ov"><form class="mdl" wire:submit="saveNewTeam">
+            <div class="mh"><div class="mt"><h3>Add Team To {{ $sel->name }}</h3></div><button type="button" class="ibtn" wire:click="$set('newTeamForm', false)"><x-ic name="x" /></button></div>
+            <div class="mb">
+                <div class="fld"><label>Team Name</label><input wire:model="teamName" maxlength="60" placeholder="e.g. Payments">@error('teamName')<div class="ferr">{{ $message }}</div>@enderror</div>
+                <div class="fld"><label>Who Is In The Team</label>
+                    <div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px">
+                        @foreach ($members as $m)
+                            <label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" value="{{ $m->id }}" wire:model="newTeamPeople"> {{ $m->name }} @if ($m->team)<span class="muted">(now {{ $m->team }})</span>@endif</label>
+                        @endforeach
+                    </div>
+                    @error('newTeamPeople')<div class="ferr">{{ $message }}</div>@enderror
+                </div>
+            </div>
+            <div class="mf"><button type="button" class="btn" wire:click="$set('newTeamForm', false)">Cancel</button><button class="btn pri">Save</button></div>
         </form></div>
     @endif
 </div>
