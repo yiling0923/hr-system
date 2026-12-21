@@ -29,7 +29,7 @@ class Approvals
 
         foreach (LeaveRequest::with('employee')->where('status', 'Pending')->where('auto_recorded', false)->orderBy('id')->get() as $r) {
             if ($me->canDecideLeave($r)) {
-                $items->push(self::item("leave:{$r->id}", 'Leave', $r->employee, "{$r->type} leave · ".self::days($r->days).($r->stage > 1 ? ' · 2nd approval' : ' · 1st approval'), $r->from_on->format('j M y').($r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : '').($r->reason ? ' · '.$r->reason : ''), $r->created_at, route('leave', ['tab' => 'approve']), true, 'Approve', $r->from_on));
+                $items->push(self::item("leave:{$r->id}", 'Leave', $r->employee, "{$r->type} leave · ".self::days($r->days).($r->stage > 1 ? ' · 2nd approval' : ' · 1st approval'), $r->from_on->format('j M y').($r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : '').($r->reason ? ' · '.$r->reasonTitle() : ''), $r->created_at, route('leave', ['tab' => 'approve']), true, 'Approve', $r->from_on));
             }
         }
         if ($me->isHr()) {

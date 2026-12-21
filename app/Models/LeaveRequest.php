@@ -56,6 +56,12 @@ class LeaveRequest extends Model
         return $this->stage <= 1 ? 'Awaiting '.$this->firstStepRole() : 'Awaiting '.($this->employee->isHr() ? 'GM' : 'HR');
     }
 
+    /** The reason as shown on screen, in Title Case (what was typed is kept as it was). */
+    public function reasonTitle(): string
+    {
+        return $this->reason ? mb_convert_case(trim($this->reason), MB_CASE_TITLE, 'UTF-8') : '';
+    }
+
     public function acknowledgedBy(): BelongsToMany
     {
         return $this->belongsToMany(Employee::class, 'leave_acknowledgements')->withPivot('acknowledged_at');

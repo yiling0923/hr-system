@@ -28,7 +28,7 @@
                 <td style="white-space:nowrap" data-sort="{{ $r->from_on->format('Y-m-d') }}">{{ $r->from_on->format('j M y') }}</td>
                 <td style="white-space:nowrap" data-sort="{{ $r->to_on->format('Y-m-d') }}">{{ $r->to_on->format('j M y') }}</td>
                 <td>{{ rtrim(rtrim(number_format($r->days, 1), '0'), '.') }}</td>
-                <td>{{ $r->reason ?: '—' }}@if ($r->decision_note)<div class="muted small">{{ $r->decision_note }}</div>@endif</td>
+                <td>{{ $r->reasonTitle() ?: '—' }}@if ($r->decision_note)<div class="muted small">{{ \Illuminate\Support\Str::title($r->decision_note) }}</div>@endif</td>
                 <td><span class="badge {{ $r->badge() }}">{{ $r->label() }}</span></td>
                 <td>{{ $r->auto_recorded ? 'Auto (no approver)' : ($r->decider?->name ?? '—') }}</td>
                 <td><div class="acts">

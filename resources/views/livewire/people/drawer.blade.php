@@ -61,7 +61,7 @@
                 @elseif ($tab === 'lv')
                     <div class="dfg">@foreach ($balances as $t => $n)<div class="dfc"><div class="k"><x-ic name="calendar" :size="12" />{{ $t }}</div><div class="v">{{ $n === null ? '—' : rtrim(rtrim(number_format($n, 1), '0'), '.').' / '.config("hr.leave.entitlement.$t").' left' }}</div></div>@endforeach</div>
                     @if ($leaves->isNotEmpty())
-                        <div class="dlst">@foreach ($leaves as $r)<div class="it"><div style="flex:1"><div class="v">{{ $r->from_on->format('j M y') }}@if ($r->to_on->ne($r->from_on)) – {{ $r->to_on->format('j M y') }}@endif</div><div class="k">{{ $r->type }} · {{ rtrim(rtrim(number_format($r->days, 1), '0'), '.') }} {{ $r->days == 1 ? 'day' : 'days' }}@if ($r->reason) · {{ $r->reason }}@endif</div></div><span class="badge {{ $r->badge() }}">{{ $r->status }}</span></div>@endforeach</div>
+                        <div class="dlst">@foreach ($leaves as $r)<div class="it"><div style="flex:1"><div class="v">{{ $r->from_on->format('j M y') }}@if ($r->to_on->ne($r->from_on)) – {{ $r->to_on->format('j M y') }}@endif</div><div class="k">{{ $r->type }} · {{ rtrim(rtrim(number_format($r->days, 1), '0'), '.') }} {{ $r->days == 1 ? 'day' : 'days' }}@if ($r->reason) · {{ $r->reasonTitle() }}@endif</div></div><span class="badge {{ $r->badge() }}">{{ $r->status }}</span></div>@endforeach</div>
                     @else<div class="empty">No leave requests.</div>@endif
                 @else
                     @if ($docs->isNotEmpty())
