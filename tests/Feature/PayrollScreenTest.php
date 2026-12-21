@@ -41,8 +41,8 @@ class PayrollScreenTest extends TestCase
     public function test_staff_cannot_open_payroll_but_see_their_own_payslips_when_paid(): void
     {
         $this->signInAs('Rex');
-        $this->get('/payroll')->assertOk()->assertSee('My Payslips')->assertDontSee('New Pay Run')->assertDontSee('Statutory Settings');   // staff only get their own payslips tab
-        $this->get('/payroll?tab=rates')->assertOk()->assertDontSee('Statutory Settings');
+        $this->get('/payroll')->assertRedirect(route('payslips'));        // staff use My Payslips in the menu
+        $this->get('/payroll?tab=rates')->assertRedirect(route('payslips'));
         $this->get('/payslips')->assertOk()->assertSee('No payslips yet');
 
         $hr = Employee::where('name', 'Ellie')->first();

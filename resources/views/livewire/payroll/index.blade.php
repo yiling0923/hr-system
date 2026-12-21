@@ -10,7 +10,6 @@
     </div>
     <div class="tabs">
         @if ($seesAll)<a class="{{ $tab === 'runs' ? 'on' : '' }}" wire:click="setTab('runs')">Pay Runs</a>@endif
-        <a class="{{ $tab === 'slips' ? 'on' : '' }}" wire:click="setTab('slips')">My Payslips</a>
         @if ($seesAll)<a class="{{ $tab === 'rates' ? 'on' : '' }}" wire:click="setTab('rates')">Settings</a>@endif
     </div>
 

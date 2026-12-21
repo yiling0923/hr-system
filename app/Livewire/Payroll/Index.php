@@ -30,8 +30,12 @@ class Index extends Component
     /** @var array<string, string> */
     public array $rates = [];
 
-    public function mount(): void
+    public function mount()
     {
+        if (! Auth::user()->employee->seesAll()) {
+            return $this->redirectRoute('payslips');   // staff have My Payslips in the menu
+        }
+        $this->tab = $this->tab === 'slips' ? 'runs' : $this->tab;
         $this->setTab($this->tab);
         $this->loadRates();
     }
