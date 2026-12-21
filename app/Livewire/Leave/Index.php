@@ -507,8 +507,8 @@ class Index extends Component
                 $segs[$k]['lane'] = $l;
             }
             $hasHol = collect($week)->contains(fn ($c) => $c['holiday']);
-            $top = $hasHol ? 48 : 30;
-            $bars[] = ['segs' => $segs, 'top' => $top, 'height' => max(72, $top + 2 + count($lanes) * 20 + 8)];
+            $top = $hasHol ? 58 : 32;
+            $bars[] = ['segs' => $segs, 'top' => $top, 'height' => max(76, $top + 2 + count($lanes) * 25 + 8)];
             $weeks[] = $week;
         }
         $sel = CarbonImmutable::parse($this->calDay);
