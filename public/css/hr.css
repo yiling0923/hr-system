@@ -815,3 +815,8 @@ table tbody tr:hover td{background:#e1ebfd}
 table tbody tr.sel td{background:#d8e5fc}
 .card:has(>.tw){padding-bottom:0}
 .card:has(>.tw)>.tw:last-child table{margin-bottom:0}
+/* search bar a little darker; filter drop-downs with a clearer border */
+.sbx{background:#dce6f9;border:1px solid #9fb3dc}
+.sbx input::placeholder{color:#5f6f93}
+.tb .cs-b,.tbf .cs-b,.tools .cs-b{border-color:#8497c2;border-width:1.5px}
+.tb .cs-b:hover,.tbf .cs-b:hover{border-color:#5f7bc2}
