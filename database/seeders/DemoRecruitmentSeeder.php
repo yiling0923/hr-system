@@ -50,7 +50,7 @@ class DemoRecruitmentSeeder extends Seeder
                 ]);
                 $iv->interviewers()->sync(array_filter(array_map(fn ($code) => $emp($code)?->id, $v['who'])));
                 foreach ($v['cards'] as $k) {
-                    InterviewScorecard::updateOrCreate(['interview_id' => $iv->id, 'employee_id' => $emp($k['by'])->id], ['score' => $k['score'], 'recommendation' => $k['rec'], 'comment' => $k['notes']]);
+                    InterviewScorecard::updateOrCreate(['interview_id' => $iv->id, 'employee_id' => $emp($k['by'])->id], ['score' => $k['score'], 'recommendation' => null, 'scores' => array_fill_keys(array_keys(InterviewScorecard::CRITERIA), $k['score']), 'languages' => ['English' => min(5, $k['score'] + 1)], 'comment' => $k['notes']]);
                 }
             }
         }

@@ -7,6 +7,7 @@ enum CandidateStage: string
     case Applied = 'Applied';
     case Interview1 = 'Interview 1';
     case Interview2 = 'Interview 2';
+    case Reviewing = 'Reviewing';
     case HireDecision = 'Hire decision';
     case Hired = 'Hired';
     case Rejected = 'Rejected';
@@ -16,6 +17,7 @@ enum CandidateStage: string
         return match ($this) {
             self::Applied => 'b-purple',
             self::Interview1, self::Interview2 => 'b-blue',
+            self::Reviewing => 'b-teal',
             self::HireDecision => 'b-amber',
             self::Hired => 'b-green',
             self::Rejected => 'b-red',

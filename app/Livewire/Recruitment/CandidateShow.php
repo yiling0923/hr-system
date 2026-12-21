@@ -47,12 +47,18 @@ class CandidateShow extends Component
 
     public string $rNote = '';
 
-    // scorecard
-    public string $cScore = '4';
+    // scorecard: a score for each point, and an optional level for each language
+    /** @var array<string, string|int> */
+    public array $cScores = [];
 
-    public string $cRec = 'Yes';
+    /** @var array<string, string|int> */
+    public array $cLang = [];
 
     public string $cNote = '';
+
+    // invite more people to a meeting
+    /** @var array<int, string> */
+    public array $iWho = [];
 
     // reject
     public string $xReason = '';
@@ -71,9 +77,11 @@ class CandidateShow extends Component
     public string $hLevel = 'Junior 1';
 
     // result: the scorecard is filled in the same step
-    public string $rScore = '4';
+    /** @var array<string, string|int> */
+    public array $rScores = [];
 
-    public string $rRec = 'Yes';
+    /** @var array<string, string|int> */
+    public array $rLang = [];
 
     public string $rCard = '';
 
@@ -197,13 +205,67 @@ class CandidateShow extends Component
 
     // ---- scorecard (each interviewer, once) ----
 
+    private function blankScores(): array
+    {
+        return array_fill_keys(array_keys(InterviewScorecard::CRITERIA), '4');
+    }
+
+    private function blankLang(): array
+    {
+        return array_fill_keys(InterviewScorecard::LANGUAGES, '');
+    }
+
+    /** Rules for the scores and languages of a scorecard form ($p is the property: cScores or rScores). */
+    private function scoreRules(string $scores, string $lang): array
+    {
+        $rules = [];
+        foreach (array_keys(InterviewScorecard::CRITERIA) as $k) {
+            $rules["{$scores}.{$k}"] = ['required', 'integer', 'between:1,5'];
+        }
+        foreach (InterviewScorecard::LANGUAGES as $l) {
+            $rules["{$lang}.{$l}"] = ['nullable', 'integer', 'between:1,5'];
+        }
+
+        return $rules;
+    }
+
+    /** The overall score is the average of the scores, rounded. */
+    private function overall(array $scores): int
+    {
+        $v = array_map('intval', array_intersect_key($scores, InterviewScorecard::CRITERIA));
+
+        return (int) max(1, min(5, round(array_sum($v) / max(1, count($v)))));
+    }
+
+    private function cleanLang(array $lang): array
+    {
+        $out = [];
+        foreach (InterviewScorecard::LANGUAGES as $l) {
+            if (($lang[$l] ?? '') !== '' && $lang[$l] !== null) {
+                $out[$l] = (int) $lang[$l];
+            }
+        }
+
+        return $out;
+    }
+
+    private function cleanScores(array $scores): array
+    {
+        $out = [];
+        foreach (array_keys(InterviewScorecard::CRITERIA) as $k) {
+            $out[$k] = (int) ($scores[$k] ?? 4);
+        }
+
+        return $out;
+    }
+
     public function openCard(int $interviewId): void
     {
         $iv = $this->interview($interviewId);
         abort_unless($iv->interviewers->contains('id', $this->me()->id) && ! $iv->result && ! $iv->scorecards->contains('employee_id', $this->me()->id), 403);
         $this->interviewId = $iv->id;
-        $this->cScore = '4';
-        $this->cRec = 'Yes';
+        $this->cScores = $this->blankScores();
+        $this->cLang = $this->blankLang();
         $this->cNote = '';
         $this->modal = 'card';
         $this->resetValidation();
@@ -213,13 +275,11 @@ class CandidateShow extends Component
     {
         $iv = $this->interview($this->interviewId);
         abort_unless($iv->interviewers->contains('id', $this->me()->id) && ! $iv->result && ! $iv->scorecards->contains('employee_id', $this->me()->id), 403);
-        $this->validate([
-            'cScore' => ['required', 'integer', 'between:1,5'],
-            'cRec' => ['required', Rule::in(InterviewScorecard::RECOMMENDATIONS)],
-            'cNote' => ['nullable', 'string', 'max:1000'],
-        ], [], ['cScore' => 'score', 'cRec' => 'recommendation', 'cNote' => 'comment']);
-        InterviewScorecard::create(['interview_id' => $iv->id, 'employee_id' => $this->me()->id, 'score' => (int) $this->cScore, 'recommendation' => $this->cRec, 'comment' => trim($this->cNote) ?: null]);
-        Audit::record('Scorecard Submitted', $this->candidate->code, "{$this->candidate->name}, round {$iv->round}: {$this->cScore}/5, {$this->cRec}");
+        $this->validate($this->scoreRules('cScores', 'cLang') + ['cNote' => ['nullable', 'string', 'max:2000']], [], ['cNote' => 'notes']);
+        $scores = $this->cleanScores($this->cScores);
+        $overall = $this->overall($scores);
+        InterviewScorecard::create(['interview_id' => $iv->id, 'employee_id' => $this->me()->id, 'score' => $overall, 'scores' => $scores, 'languages' => $this->cleanLang($this->cLang), 'comment' => trim($this->cNote) ?: null]);
+        Audit::record('Scorecard Submitted', $this->candidate->code, "{$this->candidate->name}, round {$iv->round}: {$overall}/5");
         $this->close();
         $this->fresh();
         $this->dispatch('toast', message: 'Scorecard saved');
@@ -233,8 +293,8 @@ class CandidateShow extends Component
         $this->interviewId = $interviewId;
         $this->rResult = 'Passed';
         $this->rNote = '';
-        $this->rScore = '4';
-        $this->rRec = 'Yes';
+        $this->rScores = $this->blankScores();
+        $this->rLang = $this->blankLang();
         $this->rCard = '';
         $this->modal = 'result';
         $this->resetValidation();
@@ -248,15 +308,15 @@ class CandidateShow extends Component
         $this->validate([
             'rResult' => ['required', 'in:Passed,Rejected'],
             'rNote' => [$this->rResult === 'Rejected' ? 'required' : 'nullable', 'string', 'max:200'],
-            'rScore' => ['required', 'integer', 'between:1,5'],
-            'rRec' => ['required', Rule::in(InterviewScorecard::RECOMMENDATIONS)],
-            'rCard' => ['nullable', 'string', 'max:1000'],
-        ], ['rNote.required' => 'Give a reason for rejecting.'], ['rNote' => 'reason', 'rScore' => 'score', 'rRec' => 'recommendation', 'rCard' => 'notes']);
+            'rCard' => ['nullable', 'string', 'max:2000'],
+        ] + $this->scoreRules('rScores', 'rLang'), ['rNote.required' => 'Give a reason for rejecting.'], ['rNote' => 'reason', 'rCard' => 'notes']);
+        $scores = $this->cleanScores($this->rScores);
+        $overall = $this->overall($scores);
 
-        DB::transaction(function () use ($iv) {
+        DB::transaction(function () use ($iv, $scores, $overall) {
             $me = $this->me();
             if (! $iv->scorecards()->where('employee_id', $me->id)->exists()) {
-                InterviewScorecard::create(['interview_id' => $iv->id, 'employee_id' => $me->id, 'score' => (int) $this->rScore, 'recommendation' => $this->rRec, 'comment' => trim($this->rCard) ?: null]);
+                InterviewScorecard::create(['interview_id' => $iv->id, 'employee_id' => $me->id, 'score' => $overall, 'scores' => $scores, 'languages' => $this->cleanLang($this->rLang), 'comment' => trim($this->rCard) ?: null]);
             }
             $iv->update(['result' => $this->rResult, 'result_by' => $me->id, 'result_at' => now()]);
             if ($this->rResult === 'Rejected') {
@@ -264,13 +324,13 @@ class CandidateShow extends Component
                 $this->candidate->update(['stage' => CandidateStage::Rejected, 'reject_reason' => $reason]);
                 Audit::record('Candidate Rejected', $this->candidate->code, "{$this->candidate->name}. {$reason}");
             } else {
-                $this->candidate->update(['stage' => CandidateStage::HireDecision]);
-                Audit::record('Interview Result', $this->candidate->code, "{$this->candidate->name}: round {$iv->round} passed, {$this->rScore}/5, {$this->rRec}");
+                $this->candidate->update(['stage' => CandidateStage::Reviewing]);
+                Audit::record('Interview Result', $this->candidate->code, "{$this->candidate->name}: round {$iv->round} passed, {$overall}/5. Now reviewing.");
             }
         });
         $this->close();
         $this->fresh();
-        $this->dispatch('toast', message: $this->rResult === 'Passed' ? 'Passed. Book a 2nd interview or hire' : 'Candidate rejected');
+        $this->dispatch('toast', message: $this->rResult === 'Passed' ? 'Result saved. Now reviewing' : 'Candidate rejected');
     }
 
     /** After a passed interview: move on to the hire decision (the second interview is optional). */
@@ -278,11 +338,37 @@ class CandidateShow extends Component
     {
         abort_unless($this->manage(), 403);
         $c = $this->fresh();
-        abort_unless(in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2], true) && $c->interviews->contains('result', 'Passed'), 403);
+        abort_unless(in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::Reviewing], true) && $c->interviews->contains('result', 'Passed'), 403);
         $c->update(['stage' => CandidateStage::HireDecision]);
         Audit::record('Moved To Hire Decision', $c->code, $c->name);
         $this->fresh();
         $this->dispatch('toast', message: 'Ready for the hire decision');
+    }
+
+    // ---- invite more people to a meeting ----
+
+    public function openInvite(int $interviewId): void
+    {
+        $iv = $this->interview($interviewId);
+        abort_unless($this->manage() && ! $iv->result, 403);
+        $this->interviewId = $iv->id;
+        $this->iWho = [];
+        $this->modal = 'invite';
+        $this->resetValidation();
+    }
+
+    public function saveInvite(): void
+    {
+        abort_unless($this->manage(), 403);
+        $iv = $this->interview($this->interviewId);
+        abort_if($iv->result, 403);
+        $this->validate(['iWho' => ['required', 'array', 'min:1', 'max:6'], 'iWho.*' => ['exists:employees,id']], ['iWho.required' => 'Choose at least one person to invite.', 'iWho.min' => 'Choose at least one person to invite.'], []);
+        $ids = array_map('intval', $this->iWho);
+        $iv->interviewers()->syncWithoutDetaching($ids);
+        Audit::record('Interview Invite', $this->candidate->code, "{$this->candidate->name}, round {$iv->round}: invited ".Employee::whereIn('id', $ids)->pluck('name')->implode(', '));
+        $this->close();
+        $this->fresh();
+        $this->dispatch('toast', message: 'Invited to the interview');
     }
 
     // ---- reject ----
@@ -457,28 +543,48 @@ class CandidateShow extends Component
         $c = $this->fresh();
         $manage = $me->canManageCandidate($c);
         $ivs = $c->interviews;
-        $steps = [CandidateStage::Applied, CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::HireDecision, CandidateStage::Hired];
-        $order = array_flip(array_map(fn ($s) => $s->value, $steps));
-        $cur = $c->stage === CandidateStage::Rejected ? ($ivs->isEmpty() ? 0 : ($ivs->last()->result === 'Rejected' ? min(2, $ivs->last()->round) : 3)) : ($order[$c->stage->value] ?? 0);
         $iv1 = $ivs->firstWhere('round', 1);
         $iv2 = $ivs->firstWhere('round', 2);
-        $ivTxt = fn ($v) => $v->starts_at->format('j M y').' · '.($v->result ?: 'Scheduled');
         $rej = $c->stage === CandidateStage::Rejected;
-        $subs = [
-            $c->applied_on->format('j M y'),
-            $iv1 ? $ivTxt($iv1) : 'Not booked',
-            $iv2 ? $ivTxt($iv2) : ($cur > 2 && ! $rej ? 'Skipped' : 'Optional'),
-            ($cur > 3 || $c->stage === CandidateStage::Hired) ? 'Decided' : ($cur === 3 ? 'Decide next step' : 'Pending'),
-            $c->employee ? $c->employee->code : 'Not yet',
-        ];
+        $ivTxt = function ($v) {
+            if ($v->result) {
+                return $v->starts_at->format('j M y').' · '.$v->result;
+            }
+
+            return $v->starts_at->format('j M y').' · '.($v->starts_at->copy()->addHour()->isPast() ? 'Interview Done' : 'Scheduled');
+        };
+        // the steps: a second interview only appears once it has been booked
+        $list = [['applied', 'Applied', $c->applied_on->format('j M y')], ['i1', $iv2 ? 'Interview 1' : 'Interview', $iv1 ? $ivTxt($iv1) : 'Not booked']];
+        if ($iv2) {
+            $list[] = ['i2', 'Interview 2', $ivTxt($iv2)];
+        }
+        $reviewDone = in_array($c->stage, [CandidateStage::HireDecision, CandidateStage::Hired], true);
+        $list[] = ['review', 'Reviewing', $reviewDone ? 'Reviewed' : ($c->stage === CandidateStage::Reviewing ? 'Review the result' : 'After the interview')];
+        $list[] = ['hire', 'Hire Decision', $c->stage === CandidateStage::Hired ? 'Decided' : ($c->stage === CandidateStage::HireDecision ? 'Decide next step' : 'Pending')];
+        $list[] = ['hired', 'Hired', $c->employee ? $c->employee->code : 'Not yet'];
+        $keys = array_column($list, 0);
+        $curKey = match (true) {
+            $c->stage === CandidateStage::Applied => 'applied',
+            $c->stage === CandidateStage::Interview1 => 'i1',
+            $c->stage === CandidateStage::Interview2 => 'i2',
+            $c->stage === CandidateStage::Reviewing => 'review',
+            $c->stage === CandidateStage::HireDecision => 'hire',
+            $c->stage === CandidateStage::Hired => 'hired',
+            $ivs->isEmpty() => 'applied',
+            $ivs->last()->result === 'Rejected' => 'i'.min(2, $ivs->last()->round),
+            default => 'review',
+        };
+        $cur = array_search($curKey, $keys, true);
+        $cur = $cur === false ? 0 : $cur;
+        $steps = array_map(fn ($row, $i) => ['label' => $row[1], 'sub' => $rej && $i === $cur ? 'Rejected' : $row[2], 'cls' => $rej ? ($i < $cur ? 'd' : ($i === $cur ? 'x' : '')) : ($c->stage === CandidateStage::Hired || $i < $cur ? 'd' : ($i === $cur ? 'c' : ''))], $list, array_keys($list));
 
         return view('livewire.recruitment.candidate-show', [
-            'me' => $me, 'c' => $c, 'manage' => $manage, 'ivs' => $ivs, 'steps' => $steps, 'cur' => $cur, 'order' => $order, 'subs' => $subs, 'hireLevels' => self::HIRE_LEVELS,
+            'me' => $me, 'c' => $c, 'manage' => $manage, 'ivs' => $ivs, 'steps' => $steps, 'cur' => $cur, 'hireLevels' => self::HIRE_LEVELS,
             'nextRound' => $manage ? $this->nextRound() : null,
-            'canToHire' => $manage && in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2], true) && $ivs->contains('result', 'Passed'),
-            'people' => $this->modal === 'book' ? Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->is_hr || $e->level->rank() <= Level::Senior1->rank())->values() : collect(),
-            'recs' => InterviewScorecard::RECOMMENDATIONS,
-            'cardIv' => in_array($this->modal, ['card', 'result', 'editiv'], true) && $this->interviewId ? $ivs->firstWhere('id', $this->interviewId) : null,
+            'canToHire' => $manage && in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::Reviewing], true) && $ivs->contains('result', 'Passed'),
+            'people' => in_array($this->modal, ['book', 'invite'], true) ? Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->is_hr || $e->level->rank() <= Level::Senior1->rank())->values() : collect(),
+            'criteria' => InterviewScorecard::CRITERIA, 'languages' => InterviewScorecard::LANGUAGES,
+            'cardIv' => in_array($this->modal, ['card', 'result', 'editiv', 'invite'], true) && $this->interviewId ? $ivs->firstWhere('id', $this->interviewId) : null,
         ]);
     }
 }

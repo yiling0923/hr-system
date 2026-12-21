@@ -39,7 +39,7 @@ class Nav
     {
         $b = ['approvals' => Approvals::count($me)];
         if ($me->canRecruit()) {
-            $b['recruitment'] = \App\Models\Candidate::whereIn('stage', ['Applied', 'Hire decision'])->get()->filter(fn ($c) => $me->canManageCandidate($c))->count();
+            $b['recruitment'] = \App\Models\Candidate::whereIn('stage', ['Applied', 'Reviewing', 'Hire decision'])->get()->filter(fn ($c) => $me->canManageCandidate($c))->count();
         }
 
         return $b;

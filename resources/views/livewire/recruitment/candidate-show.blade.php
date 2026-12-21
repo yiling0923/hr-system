@@ -13,7 +13,7 @@
         </div>
         @if ($manage)
             <div class="hact">
-                @if ($nextRound)<button type="button" class="btn pri" wire:click="openBook"><x-ic name="calendar" :size="15" />Book {{ $nextRound === 2 && $c->stage === \App\Enums\CandidateStage::HireDecision ? '2nd Interview' : 'Interview '.$nextRound }}</button>@endif
+                @if ($nextRound)<button type="button" class="btn pri" wire:click="openBook"><x-ic name="calendar" :size="15" />{{ $nextRound === 2 ? 'Book 2nd Interview (Optional)' : 'Book Interview' }}</button>@endif
                 @if ($canToHire)<button type="button" class="btn {{ $nextRound ? '' : 'pri' }}" wire:click="toHireDecision"><x-ic name="check" :size="15" />Go To Hire Decision</button>@endif
                 @if ($c->stage === \App\Enums\CandidateStage::HireDecision)
                     <button type="button" class="btn pri" wire:click="openHire('Probation')"><x-ic name="userplus" :size="15" />Hire As Probation</button>
@@ -34,12 +34,8 @@
     <div class="card" style="margin-bottom:14px;padding:18px 22px">
         <div class="lc">
             @foreach ($steps as $i => $st)
-                @php
-                    $rej = $c->stage === \App\Enums\CandidateStage::Rejected;
-                    $cls = $rej ? ($i < $cur ? 'd' : ($i === $cur ? 'x' : '')) : ($c->stage === \App\Enums\CandidateStage::Hired || $i < $cur ? 'd' : ($i === $cur ? 'c' : ''));
-                    if ($i === 2 && ! $rej && $cur > 2 && ! $ivs->firstWhere('round', 2)) { $cls = 'sk'; }
-                @endphp
-                <div class="st {{ $cls }}"><i>@if ($cls === 'd')<x-ic name="check" :size="14" />@elseif ($cls === 'x')<x-ic name="x" :size="14" />@else{{ $i + 1 }}@endif</i><b>{{ $st->value }}{{ $i === 2 ? ' (optional)' : '' }}</b><small>{{ $rej && $i === $cur ? 'Rejected' : $subs[$i] }}</small></div>
+                @php $cls = $st['cls']; @endphp
+                <div class="st {{ $cls }}"><i>@if ($cls === 'd')<x-ic name="check" :size="14" />@elseif ($cls === 'x')<x-ic name="x" :size="14" />@else{{ $i + 1 }}@endif</i><b>{{ $st['label'] }}</b><small>{{ $st['sub'] }}</small></div>
             @endforeach
         </div>
     </div>
@@ -66,7 +62,7 @@
                 <dt>Notice Period</dt><dd>{{ $c->notice_period ?: '—' }}</dd>
                 <dt>Expected Salary</dt><dd>@if ($manage){{ $c->expected_salary_sen ? 'RM '.number_format($c->expected_salary_sen / 100, 2) : '—' }} <span class="muted small">(demo)</span>@else<span class="muted">Hidden for interviewers</span>@endif</dd>
                 <dt>Resume</dt>
-                <dd>@if ($c->resume_path)<a class="btn sm" href="{{ route('candidates.resume', $c) }}"><x-ic name="download" :size="14" />{{ $c->resume_name }}</a>@else<span class="muted">No file</span>@endif</dd>
+                <dd>@if ($c->resume_path)<a class="btn sm" href="{{ route('candidates.resume', $c) }}" target="_blank" rel="noopener"><x-ic name="file" :size="14" />{{ $c->resume_name }}</a>@else<span class="muted">No file</span>@endif</dd>
             </dl>
         </div>
 
@@ -77,8 +73,10 @@
                 <div class="chg" wire:key="iv{{ $iv->id }}">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
                         <b>Round {{ $iv->round }} · {{ $iv->starts_at->format('j M y · H:i') }}</b>
+                        @php $ended = $iv->starts_at->copy()->addHour()->isPast(); @endphp
                         @if ($iv->result)<span class="badge {{ $iv->result === 'Passed' ? 'b-green' : 'b-red' }}">{{ $iv->result }}</span>
-                        @else<span class="badge {{ $iv->starts_at->isPast() ? 'b-red' : 'b-grey' }}">Scheduled</span>@endif
+                        @elseif ($ended)<span class="badge b-amber">Interview Done · Waiting For Result</span>
+                        @else<span class="badge b-grey">Scheduled</span>@endif
                     </div>
                     <div class="small muted" style="margin:4px 0">{{ $iv->mode }}</div>
                     <div class="small" style="display:flex;gap:8px;align-items:center;margin:2px 0 6px">
@@ -87,13 +85,11 @@
                         @else
                             <span class="small">{{ $iv->place ?: 'No location set' }}</span>
                         @endif
-                        @if ($manage && ! $iv->result)<button type="button" class="ibtn" style="margin-left:auto" wire:click="openEditIv({{ $iv->id }})" data-tip="Edit Interview / Set Meeting Link"><x-ic name="edit" :size="15" /></button>@endif
+                        @if ($manage && ! $iv->result)<button type="button" class="btn sm" style="margin-left:auto" wire:click="openInvite({{ $iv->id }})"><x-ic name="userplus" :size="14" />Invite</button><button type="button" class="ibtn" wire:click="openEditIv({{ $iv->id }})" data-tip="Edit Interview / Set Meeting Link"><x-ic name="edit" :size="15" /></button>@endif
                     </div>
                     <div class="small">Interviewers: {{ $iv->interviewers->pluck('name')->implode(', ') }}</div>
                     @foreach ($iv->scorecards as $sc)
-                        @if ($manage || $sc->employee_id === $me->id)
-                            <div class="small" style="border-top:1px solid var(--line);margin-top:8px;padding-top:6px"><b>{{ $sc->employee->name }}</b> <span class="badge b-grey">{{ $sc->score }}/5</span> <span class="badge {{ str_contains(strtolower($sc->recommendation), 'yes') ? 'b-green' : 'b-red' }}">{{ $sc->recommendation }}</span>@if ($sc->comment)<br>{{ $sc->comment }}@endif</div>
-                        @endif
+                        @if ($manage || $sc->employee_id === $me->id)@include('livewire.recruitment._scorecard', ['sc' => $sc])@endif
                     @endforeach
                     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
                         @if ($mine && ! $myCard && ! $iv->result)<button type="button" class="btn sm pri" wire:click="openCard({{ $iv->id }})">Submit Scorecard</button>@endif
@@ -131,32 +127,49 @@
         </div>
     @elseif ($modal === 'card' && $cardIv)
         <div class="ov" wire:key="m-card">
-            <form class="mdl" wire:submit="saveCard">
+            <form class="mdl wide" wire:submit="saveCard">
                 <div class="mh"><div class="mt"><h3>Scorecard — Round {{ $cardIv->round }}</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
-                    <div class="row2">
-                        <div class="fld"><label>Score (1 To 5)<span class="req">*</span></label><select wire:model="cScore">@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select>@error('cScore')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Recommendation<span class="req">*</span></label><select wire:model="cRec">@foreach ($recs as $r)<option>{{ $r }}</option>@endforeach</select>@error('cRec')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="sfm">
+                        <div class="lb">Scores (1 Poor To 5 Excellent)<span class="req">*</span></div>
+                        <div class="sgrid">@foreach ($criteria as $k => $label)<div class="fld"><label>{{ $label }}</label><select wire:model="cScores.{{ $k }}">@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select>@error('cScores.'.$k)<div class="ferr">{{ $message }}</div>@enderror</div>@endforeach</div>
+                        <div class="lb" style="margin-top:6px">Languages (Optional, 1 Basic To 5 Fluent)</div>
+                        <div class="sgrid">@foreach ($languages as $l)<div class="fld"><label>{{ $l }}</label><select wire:model="cLang.{{ $l }}"><option value="">Not Tested</option>@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select></div>@endforeach</div>
                     </div>
-                    <div class="fld"><label>Comment (Optional)</label><textarea wire:model="cNote" rows="3"></textarea>@error('cNote')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Notes (Optional)</label><textarea wire:model="cNote" rows="6" placeholder="What stood out? Strengths, concerns, follow-ups"></textarea>@error('cNote')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Save Scorecard</button></div>
             </form>
         </div>
     @elseif ($modal === 'result' && $cardIv)
         <div class="ov" wire:key="m-result">
-            <form class="mdl" wire:submit="saveResult">
+            <form class="mdl wide" wire:submit="saveResult">
                 <div class="mh"><div class="mt"><h3>Interview Result — Round {{ $cardIv->round }}</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
                     <div class="fld"><label>Result<span class="req">*</span></label><select wire:model.live="rResult"><option value="Passed">Passed — Go On</option><option value="Rejected">Rejected</option></select></div>
-                    <div class="row2">
-                        <div class="fld"><label>Score (1 Poor To 5 Excellent)<span class="req">*</span></label><select wire:model="rScore">@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select>@error('rScore')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Recommendation<span class="req">*</span></label><select wire:model="rRec">@foreach ($recs as $r)<option>{{ $r }}</option>@endforeach</select></div>
+                    <div class="sfm">
+                        <div class="lb">Scores (1 Poor To 5 Excellent)<span class="req">*</span></div>
+                        <div class="sgrid">@foreach ($criteria as $k => $label)<div class="fld"><label>{{ $label }}</label><select wire:model="rScores.{{ $k }}">@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select>@error('rScores.'.$k)<div class="ferr">{{ $message }}</div>@enderror</div>@endforeach</div>
+                        <div class="lb" style="margin-top:6px">Languages (Optional, 1 Basic To 5 Fluent)</div>
+                        <div class="sgrid">@foreach ($languages as $l)<div class="fld"><label>{{ $l }}</label><select wire:model="rLang.{{ $l }}"><option value="">Not Tested</option>@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select></div>@endforeach</div>
                     </div>
-                    <div class="fld"><label>Scorecard Notes</label><textarea wire:model="rCard" rows="2" placeholder="What stood out? Strengths, concerns, follow-ups"></textarea>@error('rCard')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>Scorecard Notes</label><textarea wire:model="rCard" rows="6" placeholder="What stood out? Strengths, concerns, follow-ups"></textarea>@error('rCard')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <div class="fld"><label>@if ($rResult === 'Rejected')Reject Reason<span class="req">*</span>@else Decision Note (Optional)@endif</label><textarea wire:model="rNote" rows="2"></textarea>@error('rNote')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri {{ $rResult === 'Rejected' ? 'danger' : '' }}">Save Result</button></div>
+            </form>
+        </div>
+    @elseif ($modal === 'invite' && $cardIv)
+        <div class="ov" wire:key="m-invite">
+            <form class="mdl" wire:submit="saveInvite">
+                <div class="mh"><div class="mt"><h3>Invite To The Interview</h3><div class="ms">Round {{ $cardIv->round }} · {{ $cardIv->starts_at->format('j M y · H:i') }} · {{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
+                <div class="mb">
+                    <div class="fld"><label>Who Else Joins<span class="req">*</span></label>
+                        <div class="ivl">@foreach ($people->reject(fn ($p) => $cardIv->interviewers->contains('id', $p->id)) as $p)<label class="chk"><input type="checkbox" value="{{ $p->id }}" wire:model="iWho"> {{ $p->name }} <span class="muted small">· {{ $p->roleLabel() }}</span></label>@endforeach</div>
+                        @error('iWho')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <p class="small muted" style="margin:0">Already invited: {{ $cardIv->interviewers->pluck('name')->implode(', ') }}. They can then see the meeting link and fill in a scorecard.</p>
+                </div>
+                <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Invite</button></div>
             </form>
         </div>
     @elseif ($modal === 'reject')

@@ -100,7 +100,10 @@ class HiringFlowTest extends TestCase
         $this->show('Daniel Tan')->assertForbidden();
 
         $this->signInAs('Rex');
-        $this->show('Daniel Tan')->call('openCard', $iv->id)->set('cScore', '5')->set('cRec', 'Strong yes')->set('cNote', 'Great')->call('saveCard')->assertHasNoErrors();
+        $this->show('Daniel Tan')->call('openCard', $iv->id)->set('cScores', ['skills' => '5', 'experience' => '5', 'problem' => '5', 'communication' => '5', 'teamwork' => '5'])->set('cLang', ['English' => '5', 'Mandarin' => '3'])->set('cNote', 'Great')->call('saveCard')->assertHasNoErrors();
+        $card = $iv->scorecards()->where('employee_id', $this->emp('Rex')->id)->first();
+        $this->assertSame(['English' => 5, 'Mandarin' => 3], $card->languages, 'only the languages that were tested are kept');
+        $this->assertSame(5, $card->scores['skills']);
         $this->assertSame(5, $iv->scorecards()->where('employee_id', $this->emp('Rex')->id)->value('score'));
 
         $this->show('Daniel Tan')->call('openCard', $iv->id)->assertForbidden();   // already scored
@@ -109,12 +112,12 @@ class HiringFlowTest extends TestCase
         $this->show('Daniel Tan')->call('openCard', $iv->id)->assertForbidden();
     }
 
-    public function test_a_scorecard_needs_a_valid_score_and_recommendation(): void
+    public function test_a_scorecard_needs_valid_scores(): void
     {
         $iv = $this->cand('Daniel Tan')->interviews->first();
         $this->signInAs('Rex');
 
-        $this->show('Daniel Tan')->call('openCard', $iv->id)->set('cScore', '9')->set('cRec', 'Maybe')->call('saveCard')->assertHasErrors(['cScore', 'cRec']);
+        $this->show('Daniel Tan')->call('openCard', $iv->id)->set('cScores.skills', '9')->set('cLang.English', '8')->call('saveCard')->assertHasErrors(['cScores.skills', 'cLang.English']);
     }
 
     public function test_only_those_who_manage_the_candidate_can_record_a_result(): void
@@ -327,5 +330,31 @@ class HiringFlowTest extends TestCase
 
         $open = Livewire::test(OnboardingIndex::class)->viewData('open');
         $this->assertSame(['Catherine'], $open->map(fn ($o) => $o->employee->name)->all());
+    }
+
+    public function test_a_passed_result_goes_to_reviewing_and_a_manager_can_invite_more_people(): void
+    {
+        $this->signInAs('Ellie');
+        $iv = $this->cand('Daniel Tan')->interviews->first();
+        $angie = (string) $this->emp('Angie')->id;
+        $this->show('Daniel Tan')->call('openInvite', $iv->id)->set('iWho', [$angie])->call('saveInvite')->assertHasNoErrors();
+        $this->assertTrue($iv->fresh()->interviewers->contains('id', (int) $angie));
+        $this->assertTrue($iv->fresh()->interviewers->count() > 1, 'the people already invited stay');
+        $this->show('Daniel Tan')->call('openInvite', $iv->id)->call('saveInvite')->assertHasErrors('iWho');
+
+        $this->show('Daniel Tan')->call('openResult', $iv->id)->set('rResult', 'Passed')->call('saveResult')->assertHasNoErrors();
+        $this->assertSame(CandidateStage::Reviewing, $this->cand('Daniel Tan')->stage);
+        $this->show('Daniel Tan')->call('openInvite', $iv->id)->assertForbidden();   // the interview is over
+        $this->show('Daniel Tan')->call('toHireDecision')->assertHasNoErrors();
+        $this->assertSame(CandidateStage::HireDecision, $this->cand('Daniel Tan')->stage);
+    }
+
+    public function test_the_second_interview_only_shows_once_it_is_booked(): void
+    {
+        $this->signInAs('Ellie');
+        $c = $this->show('Daniel Tan');
+        $labels = collect($c->viewData('steps'))->pluck('label')->all();
+        $this->assertNotContains('Interview 2', $labels);
+        $this->assertContains('Reviewing', $labels);
     }
 }

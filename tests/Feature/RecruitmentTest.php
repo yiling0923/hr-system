@@ -84,7 +84,7 @@ class RecruitmentTest extends TestCase
 
         $this->signInAs('Ellie');
         $this->get(route('candidates.resume', $c))->assertOk();
-        $this->assertTrue(AuditLog::where('action', 'Resume Downloaded')->exists());
+        $this->assertTrue(AuditLog::where('action', 'Resume Opened')->exists());
 
         $this->signInAs('Gary'); // not involved
         $this->get(route('candidates.resume', $c))->assertForbidden();

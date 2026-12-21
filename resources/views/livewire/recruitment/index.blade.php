@@ -182,8 +182,8 @@
     @if ($peekCand)
         @php
             $pc = $peekCand; $pm = $me->canManageCandidate($pc); $pn = $pc->interviews->filter(fn ($i) => ! $i->result)->sortBy('starts_at')->first();
-            $flow = [\App\Enums\CandidateStage::Applied, \App\Enums\CandidateStage::Interview1, \App\Enums\CandidateStage::Interview2, \App\Enums\CandidateStage::HireDecision, \App\Enums\CandidateStage::Hired];
-            $pi = collect($flow)->search($pc->stage);
+            $flow = [\App\Enums\CandidateStage::Applied, \App\Enums\CandidateStage::Interview1, \App\Enums\CandidateStage::Reviewing, \App\Enums\CandidateStage::HireDecision, \App\Enums\CandidateStage::Hired];
+            $pi = collect($flow)->search($pc->stage === \App\Enums\CandidateStage::Interview2 ? \App\Enums\CandidateStage::Interview1 : $pc->stage);
             $prej = $pc->stage === \App\Enums\CandidateStage::Rejected;
             $pi = $pi === false ? 0 : $pi;
         @endphp
@@ -201,8 +201,10 @@
                         <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Next interview · Round {{ $pn->round }}</b> — {{ $pn->starts_at->format('j M y') }} at {{ $pn->starts_at->format('H:i') }} ({{ $pn->mode }}) with {{ $pn->interviewers->pluck('name')->implode(', ') }}.</div></div>
                     @elseif ($pc->stage === \App\Enums\CandidateStage::Applied && $pm)
                         <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Next step:</b> book the first interview, or reject.</div></div>
+                    @elseif ($pc->stage === \App\Enums\CandidateStage::Reviewing && $pm)
+                        <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Reviewing:</b> read the scorecards, then book a 2nd interview (optional) or go to the hire decision.</div></div>
                     @elseif ($pc->stage === \App\Enums\CandidateStage::HireDecision && $pm)
-                        <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Decision needed:</b> book a 2nd interview, or hire as probation / intern.</div></div>
+                        <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Decision needed:</b> hire as probation / intern, or reject.</div></div>
                     @endif
                     @if ($prej)<div class="dnx" style="background:rgba(220,38,38,.1);color:var(--red)"><x-ic name="x" :size="16" /><div><b>Rejected:</b> {{ $pc->reject_reason ?: '—' }}</div></div>@endif
                     <div class="dfg">
@@ -217,11 +219,11 @@
                         <div class="dper" style="margin-bottom:12px"><div class="dtop2"><b>Round {{ $iv->round }}</b><span class="badge {{ $iv->result === 'Passed' ? 'b-green' : ($iv->result === 'Rejected' ? 'b-red' : 'b-blue') }}">{{ $iv->result ?: 'Scheduled' }}</span></div>
                             <div class="small muted" style="margin-top:6px">{{ $iv->starts_at->format('j M y · H:i') }} · {{ $iv->mode }}<br>{{ $iv->interviewers->pluck('name')->implode(', ') }}</div>
                             <div class="small" style="margin-top:8px">@if ($iv->mode === 'Online')@if ($iv->link)<a class="lnk" href="{{ $iv->link }}" target="_blank" rel="noopener noreferrer">Join Meeting</a>@else<span class="muted">No meeting link yet</span>@endif @else{{ $iv->place ?: 'No location set' }}@endif</div>
-                            @foreach ($iv->scorecards as $sc)@if ($pm || $sc->employee_id === $me->id)<div class="small" style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px"><b>{{ $sc->employee->name }}</b> <span class="badge b-grey">{{ $sc->score }}/5</span> <span class="badge {{ str_contains(strtolower($sc->recommendation), 'yes') ? 'b-green' : 'b-red' }}">{{ $sc->recommendation }}</span>@if ($sc->comment)<br>{{ $sc->comment }}@endif</div>@endif @endforeach
+                            @foreach ($iv->scorecards as $sc)@if ($pm || $sc->employee_id === $me->id)@include('livewire.recruitment._scorecard', ['sc' => $sc])@endif @endforeach
                         </div>
                     @empty<div class="empty">No interviews yet.</div>@endforelse
                 @else
-                    <div class="dlst"><div class="it"><span class="ico"><x-ic name="file" :size="16" /></span><div style="flex:1;min-width:0"><div class="v">Resume / CV</div><div class="k">{{ $pc->resume_name ?: 'No file' }}</div></div>@if ($pc->resume_path)<a class="ibtn" href="{{ route('candidates.resume', $pc) }}" data-tip="Download"><x-ic name="download" :size="15" /></a>@endif</div></div>
+                    <div class="dlst"><div class="it"><span class="ico"><x-ic name="file" :size="16" /></span><div style="flex:1;min-width:0"><div class="v">Resume / CV</div><div class="k">{{ $pc->resume_name ?: 'No file' }}</div></div>@if ($pc->resume_path)<a class="ibtn" href="{{ route('candidates.resume', $pc) }}" target="_blank" rel="noopener" data-tip="Open"><x-ic name="download" :size="15" /></a>@endif</div></div>
                 @endif
             </div>
             <div class="dfoot"><div class="row"><a class="btn pri" href="{{ route('candidates.show', $pc) }}"><x-ic name="ext" :size="15" />{{ $pm ? 'Open Candidate To Take Action' : 'Open Full Candidate Page' }}</a>@if ($pm)<a class="btn" href="{{ route('candidates.edit', $pc) }}"><x-ic name="edit" :size="15" />Edit</a>@endif</div></div>

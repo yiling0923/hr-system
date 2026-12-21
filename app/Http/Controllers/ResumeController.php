@@ -15,8 +15,14 @@ class ResumeController extends Controller
     {
         abort_unless(Auth::user()->employee->canViewCandidate($candidate), 403);
         abort_unless($candidate->resume_path && Storage::disk('local')->exists($candidate->resume_path), 404);
-        Audit::record('Resume Downloaded', $candidate->code, $candidate->name);
+        Audit::record('Resume Opened', $candidate->code, $candidate->name);
 
-        return Storage::disk('local')->download($candidate->resume_path, $candidate->resume_name ?: 'resume.pdf');
+        $name = $candidate->resume_name ?: 'resume.pdf';
+        // a PDF opens in the browser; Word files cannot be shown there, so they download
+        if (str_ends_with(strtolower($candidate->resume_path), '.pdf') || str_ends_with(strtolower($name), '.pdf')) {
+            return Storage::disk('local')->response($candidate->resume_path, $name, ['Content-Type' => 'application/pdf'], 'inline');
+        }
+
+        return Storage::disk('local')->download($candidate->resume_path, $name);
     }
 }

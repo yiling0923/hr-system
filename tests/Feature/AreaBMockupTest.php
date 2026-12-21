@@ -29,13 +29,13 @@ class AreaBMockupTest extends TestCase
         return Candidate::where('name', $n)->firstOrFail();
     }
 
-    public function test_a_passed_result_with_a_scorecard_goes_to_hire_decision_and_a_second_interview_can_still_be_booked(): void
+    public function test_a_passed_result_with_a_scorecard_goes_to_reviewing_and_a_second_interview_can_still_be_booked(): void
     {
         $this->signInAs('Ellie');
         $iv = $this->cand('Daniel Tan')->interviews->first();
-        Livewire::test(CandidateShow::class, ['candidate' => $this->cand('Daniel Tan')])->call('openResult', $iv->id)->set('rResult', 'Passed')->set('rScore', '5')->set('rRec', 'Strong yes')->set('rCard', 'Solid')->call('saveResult')->assertHasNoErrors();
+        Livewire::test(CandidateShow::class, ['candidate' => $this->cand('Daniel Tan')])->call('openResult', $iv->id)->set('rResult', 'Passed')->set('rScores', ['skills' => '5', 'experience' => '5', 'problem' => '5', 'communication' => '5', 'teamwork' => '5'])->set('rCard', 'Solid')->call('saveResult')->assertHasNoErrors();
 
-        $this->assertSame(CandidateStage::HireDecision, $this->cand('Daniel Tan')->stage);
+        $this->assertSame(CandidateStage::Reviewing, $this->cand('Daniel Tan')->stage);
         $this->assertSame(5, $iv->scorecards()->where('employee_id', Employee::where('name', 'Ellie')->value('id'))->value('score'));
 
         $p = Livewire::test(CandidateShow::class, ['candidate' => $this->cand('Daniel Tan')])->call('openBook')->assertHasNoErrors();
