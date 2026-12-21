@@ -692,3 +692,17 @@ tbody tr.rowlink{cursor:pointer}
 .cview .mb{padding-top:6px}
 .mf .btn:not(.pri){border-color:#9fb3dc}
 .mf .btn:not(.pri):hover{border-color:#6f8ccc}
+/* login page, design 6: rounded blue panel with benefits, form on the right */
+.lg6{grid-template-columns:1fr 1fr;background:#e6edfb;padding:0}
+.lg6 .lgp{margin:14px;border-radius:32px;padding:44px 52px;background:linear-gradient(170deg,#1b3a8a,#2f5fe8)}
+.lg6 .lgp:before{width:380px;height:380px;right:-130px;top:auto;bottom:-130px}.lg6 .lgp:after{display:none}
+.lg6-mid{margin:auto 0}
+.lg6 .lgp h1{font-size:clamp(30px,3vw,40px);line-height:1.1;margin:0 0 6px;letter-spacing:-.03em;font-weight:800}
+.lg6-l{list-style:none;margin:0;padding:0}.lg6-l li{display:flex;gap:12px;align-items:center;margin-top:16px;font-size:17px;font-weight:600}
+.lg6-l span{width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.lg6 .lgx{margin-top:0}
+.lg6 .lgm{background:transparent}
+.lg6 .lgw{max-width:400px}
+.lg6 .lgw .btn.pri{padding:13px;border-radius:12px;box-shadow:0 8px 20px rgba(47,95,232,.35)}
+.lg6 .lgw input:not([type=checkbox]){border-radius:12px;padding:12px 14px}
+@media(max-width:860px){.lg6{grid-template-columns:1fr}.lg6 .lgp{display:none}}

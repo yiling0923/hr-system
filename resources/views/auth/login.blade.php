@@ -7,15 +7,16 @@
         <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
 </head>
 <body>
-<div class="lgr">
+<div class="lgr lg6">
     <div class="lgp">
         <div class="logo" style="color:#fff;padding:0"><i>LN</i><div>LN HR<small style="color:#fff;opacity:.75">Worldwide Resources</small></div></div>
-        <h1>Everything about your people, in one place.</h1>
-        <p>Records, leave, attendance, hiring and onboarding for all {{ $people }} people across {{ $depts }} departments.</p>
-        <div class="lgf">
-            @foreach ([['users', 'Org Chart And Employee Records'], ['calendar', 'Leave, Public Holidays And Attendance'], ['briefcase', 'Recruitment Through To Onboarding'], ['shield', 'Every Action Kept In An Audit History']] as [$i, $t])
-                <div><span><x-ic :name="$i" :size="18" /></span>{{ $t }}</div>
-            @endforeach
+        <div class="lg6-mid">
+            <h1>Work made<br>simple for everyone.</h1>
+            <ul class="lg6-l">
+                @foreach (['Request leave in two clicks', 'Track claims from submit to paid', 'See your payslips any time', 'Onboarding steps, never missed'] as $t)
+                    <li><span><x-ic name="check" :size="16" /></span>{{ $t }}</li>
+                @endforeach
+            </ul>
         </div>
         <div class="lgx">LN Worldwide Resources · Internal Use Only</div>
     </div>
