@@ -681,3 +681,8 @@ tbody tr.rowlink{cursor:pointer}
 .npop .empty{padding:8px}
 .npop p{margin:2px 0}
 .npop>div:first-child{margin-bottom:8px}
+/* claim details pop-up: light blue title bar, blue accents */
+.cview .mh{background:#e3ecff;border-bottom:1px solid #c5d6f7;border-radius:16px 16px 0 0}
+.cview .mh h3{color:#1b3a8a}
+.cview .sh{color:#2f5fe8}
+.cview .kv dd b{color:#1b3a8a}
