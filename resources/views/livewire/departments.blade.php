@@ -89,21 +89,38 @@
     @endif
 
     @if ($newTeamForm && $sel)
-        <div class="ov"><form class="mdl" wire:submit="saveNewTeam">
+        <div class="ov"><form class="mdl dpt-m" wire:submit="saveNewTeam">
             <div class="mh"><div class="mt"><h3>Add Team To {{ $sel->name }}</h3></div><button type="button" class="ibtn" wire:click="$set('newTeamForm', false)"><x-ic name="x" /></button></div>
-            <div class="mb">
-                <div class="fld"><label>Team Name</label><input wire:model="teamName" maxlength="60" placeholder="e.g. Payments">@error('teamName')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Who Is In The Team</label>
-                    <div class="dpt-pick" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px">
-                        @foreach ($members as $m)
-                            <label><input type="checkbox" value="{{ $m->id }}" wire:model="newTeamPeople"> {{ $m->name }} @if ($m->team)<span class="muted">(now {{ $m->team }})</span>@endif</label>
-                        @endforeach
-                    </div>
-                    @if ($members->isEmpty())<p class="sub">Nobody is in this department yet. Use Add People first.</p>@endif
-                    @error('newTeamPeople')<div class="ferr">{{ $message }}</div>@enderror
-                </div>
+            <div class="dpt-steps">
+                <span class="dpt-sn {{ $nStep === 1 ? 'on' : 'done' }}">{{ $nStep === 1 ? '1' : '✓' }}</span><b class="{{ $nStep === 1 ? '' : 'muted' }}">Choose People</b>
+                <span class="dpt-sl"></span>
+                <span class="dpt-sn {{ $nStep === 2 ? 'on' : '' }}">2</span><b class="{{ $nStep === 2 ? '' : 'muted' }}">Team &amp; Confirm</b>
             </div>
-            <div class="mf"><button type="button" class="btn" wire:click="$set('newTeamForm', false)">Cancel</button><button class="btn pri">Save</button></div>
+            <div class="mb">
+                @if ($nStep === 1)
+                    <div class="fld"><input wire:model.live.debounce.250ms="nSearch" placeholder="Search by name"></div>
+                    <div class="dpt-pick dpt-box" style="margin-top:6px">
+                        @forelse ($members as $m)
+                            <label wire:key="nm{{ $m->id }}"><input type="checkbox" value="{{ $m->id }}" wire:model.live="newTeamPeople"><x-avatar :employee="$m" /><span class="dpt-nm">{{ $m->name }}</span>@if ($m->team)<span class="dpt-tag">{{ $m->team }}</span>@endif</label>
+                        @empty
+                            <span class="muted" style="padding:6px">{{ $sel->employees_count === 0 ? 'Nobody is in this department yet. Use Add People first.' : 'No one found' }}</span>
+                        @endforelse
+                    </div>
+                    @error('newTeamPeople')<div class="ferr">{{ $message }}</div>@enderror
+                @else
+                    <div class="dpt-sum">@foreach ($nPicked as $m)<span class="dpt-pill" wire:key="np{{ $m->id }}">{{ $m->name }}</span>@endforeach</div>
+                    <div class="fld"><label>Team Name</label><input wire:model="teamName" maxlength="60" placeholder="e.g. Payments">@error('teamName')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="note blue" style="margin-top:8px">{{ $nPicked->count() }} {{ $nPicked->count() === 1 ? 'person joins' : 'people join' }} this team in <b>{{ $sel->name }}</b>. Anyone who was in another team moves out of it.</div>
+                @endif
+            </div>
+            <div class="mf">
+                @if ($nStep === 1)
+                    <span class="muted" style="margin-right:auto">{{ count($newTeamPeople) }} selected</span>
+                    <button type="button" class="btn" wire:click="$set('newTeamForm', false)">Cancel</button><button type="button" class="btn pri" wire:click="nNext">Next →</button>
+                @else
+                    <button type="button" class="btn" wire:click="nBack">← Back</button><button class="btn pri">Save Team</button>
+                @endif
+            </div>
         </form></div>
     @endif
 

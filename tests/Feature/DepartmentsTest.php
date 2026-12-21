@@ -61,7 +61,7 @@ class DepartmentsTest extends TestCase
         $ids = Employee::where('department_id', $d->id)->limit(2)->pluck('id')->all();
         Livewire::test(Departments::class)->set('selected', $d->code)->call('createTeam')->set('teamName', 'Brand New')->set('newTeamPeople', $ids)->call('saveNewTeam')->assertHasNoErrors();
         $this->assertSame(count($ids), Employee::where('department_id', $d->id)->where('team', 'Brand New')->count());
-        Livewire::test(Departments::class)->set('selected', $d->code)->call('createTeam')->set('teamName', 'Empty')->call('saveNewTeam')->assertHasErrors('newTeamPeople');
+        Livewire::test(Departments::class)->set('selected', $d->code)->call('createTeam')->call('nNext')->assertHasErrors('newTeamPeople');
     }
 
     public function test_add_people_moves_staff_into_an_empty_department(): void

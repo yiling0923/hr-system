@@ -47,6 +47,10 @@ class Departments extends Component
 
     public bool $newTeamForm = false;
 
+    public int $nStep = 1;
+
+    public string $nSearch = '';
+
     /** @var array<int,int|string> */
     public array $newTeamPeople = [];
 
@@ -192,9 +196,22 @@ class Departments extends Component
     {
         $this->guard();
         $this->current();
-        $this->reset('teamName', 'newTeamPeople');
+        $this->reset('teamName', 'newTeamPeople', 'nSearch');
+        $this->nStep = 1;
         $this->resetValidation();
         $this->newTeamForm = true;
+    }
+
+    public function nNext(): void
+    {
+        $this->guard();
+        $this->validate(['newTeamPeople' => ['required', 'array', 'min:1']], ['newTeamPeople.required' => 'Pick at least one person for the team.', 'newTeamPeople.min' => 'Pick at least one person for the team.']);
+        $this->nStep = 2;
+    }
+
+    public function nBack(): void
+    {
+        $this->nStep = 1;
     }
 
     public function saveNewTeam(): void
@@ -251,8 +268,10 @@ class Departments extends Component
             ->when($this->pDept !== '', fn ($q) => $q->where('department_id', (int) $this->pDept))
             ->when(trim($this->pSearch) !== '', fn ($q) => $q->where('name', 'like', '%'.trim($this->pSearch).'%'))->orderBy('name')->limit(80)->get() : collect();
         $picked = ($sel && $this->peopleForm && $this->pStep === 2) ? Employee::with('department')->whereIn('id', $this->pPeople)->orderBy('name')->get() : collect();
-        $members = ($sel && $this->newTeamForm) ? Employee::where('department_id', $sel->id)->orderBy('name')->get(['id', 'name', 'team']) : collect();
+        $members = ($sel && $this->newTeamForm) ? Employee::where('department_id', $sel->id)
+            ->when(trim($this->nSearch) !== '', fn ($q) => $q->where('name', 'like', '%'.trim($this->nSearch).'%'))->orderBy('name')->get() : collect();
+        $nPicked = ($sel && $this->newTeamForm && $this->nStep === 2) ? Employee::whereIn('id', $this->newTeamPeople)->orderBy('name')->get() : collect();
 
-        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel, 'open' => $open, 'members' => $members, 'others' => $others, 'picked' => $picked]);
+        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel, 'open' => $open, 'members' => $members, 'others' => $others, 'picked' => $picked, 'nPicked' => $nPicked]);
     }
 }
