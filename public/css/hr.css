@@ -579,3 +579,26 @@ th{background:#e6eefc!important;color:#3b4a6b;border-top:1px solid #d5e1f7;borde
 table tbody tr:nth-child(even) td{background:#f1f6ff}
 table tbody tr:hover td{background:#e8f0ff}
 table tbody tr.sel td{background:var(--pri-l)}
+
+/* smaller paddings: toolbar, drop-downs, table cells */
+.cs-b{height:28px;padding:0 8px 0 10px;font-size:12.5px;border-radius:8px;gap:6px}
+.cs-b .cs-c{width:12px;height:12px}
+.tb .cs-b,.tbf .cs-b,.tools .cs-b{min-width:110px}
+.cs-o{padding:4px 9px;font-size:13px}.cs-p{padding:4px;border-radius:12px}
+.sbx{height:28px;padding:0 9px;border-radius:8px}.sbx input{font-size:13px}
+.tb{gap:6px;margin-bottom:6px}.card>.tb:first-child{margin-top:0}
+.btn{padding:4px 10px;font-size:13px}.btn.sm{padding:3px 8px}
+th{padding:5px 8px!important;font-size:10.5px}
+td{padding:4px 8px}
+.who{gap:7px}.who .av,td .av{width:26px;height:26px;font-size:11px}
+.badge{padding:1px 8px;font-size:11.5px}
+.ibtn{width:26px;height:26px;border-radius:8px}
+.tabs a{padding:6px 10px}
+.card{padding:10px 12px}.card h3{font-size:14px;margin:0 0 6px}
+
+/* clearer zebra: odd rows white, even rows a visible light blue; darker title row */
+table tbody tr:nth-child(odd) td{background:#fff}
+table tbody tr:nth-child(even) td{background:#e4edfc}
+table tbody tr:hover td{background:#d3e2fa}
+table tbody tr.sel td{background:#cfe0ff}
+th{background:#d3e0f8!important;color:#2c3c60}
