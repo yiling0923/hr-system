@@ -686,3 +686,9 @@ tbody tr.rowlink{cursor:pointer}
 .cview .mh h3{color:#1b3a8a}
 .cview .sh{color:#2f5fe8}
 .cview .kv dd b{color:#1b3a8a}
+/* claim details: tighter title bar; secondary buttons in pop-up footers get a clearer border */
+.cview .mh{padding:8px 16px}
+.cview .mh h3{margin:0;line-height:1.25}.cview .mh .ms{margin-top:0}
+.cview .mb{padding-top:6px}
+.mf .btn:not(.pri){border-color:#9fb3dc}
+.mf .btn:not(.pri):hover{border-color:#6f8ccc}
