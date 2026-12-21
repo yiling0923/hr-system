@@ -142,6 +142,13 @@ class InformationForm extends Component
                     Storage::disk('local')->delete($photoPath);
                 }
                 $photoPath = $new;
+            } elseif ($sub && $this->photo_pending !== '' && str_starts_with($this->photo_pending, 'employee-photos/pending-'.$e->code.'-') && Storage::disk('local')->exists($this->photo_pending)) {
+                $final = 'employee-photos/'.$e->code.'-'.bin2hex(random_bytes(6)).'.'.pathinfo($this->photo_pending, PATHINFO_EXTENSION);
+                Storage::disk('local')->move($this->photo_pending, $final);
+                if ($photoPath) {
+                    Storage::disk('local')->delete($photoPath);
+                }
+                $photoPath = $final;
             } elseif ($this->removePhoto && $photoPath) {
                 Storage::disk('local')->delete($photoPath);
                 $photoPath = null;

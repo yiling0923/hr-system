@@ -138,6 +138,31 @@ class StaffFormTest extends TestCase
         $this->get('/form/'.$token)->assertSee('This Link Is Not Valid');
     }
 
+    public function test_staff_can_upload_a_picture_and_hr_acceptance_keeps_it(): void
+    {
+        [$s, $token] = $this->send();
+        $c = $this->fillIn(Livewire::test(StaffForm::class, ['token' => $token]))
+            ->set('photo', \Illuminate\Http\UploadedFile::fake()->image('me.png', 200, 200));
+        $c->assertHasNoErrors();
+        $pending = $c->get('photo_pending');
+        Storage::disk('local')->assertExists($pending);
+        $c->set('signed_name', $s->employee->name)->set('agree', true)->call('submit');
+        $e = $s->employee;
+
+        $this->signInAs('Ellie');
+        Livewire::test(HrForm::class, ['employee' => $e])->call('save')->assertHasNoErrors();
+        $e->refresh();
+        $this->assertNotNull($e->photo_path);
+        Storage::disk('local')->assertExists($e->photo_path);
+        Storage::disk('local')->assertMissing($pending);
+    }
+
+    public function test_a_non_image_picture_is_refused(): void
+    {
+        [$s, $token] = $this->send();
+        Livewire::test(StaffForm::class, ['token' => $token])->set('photo', \Illuminate\Http\UploadedFile::fake()->create('x.pdf', 10, 'application/pdf'))->assertHasErrors('photo');
+    }
+
     public function test_hr_returns_the_form_with_a_note_and_the_old_link_stops_working(): void
     {
         [$s, $token] = $this->send();

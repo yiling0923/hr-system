@@ -27,6 +27,7 @@
                         <div style="flex:1;min-width:0"><input type="file" wire:model="photo" accept=".jpg,.jpeg,.png,.webp" style="height:auto;padding:6px">
                             @if ($e->photo_path && ! $photo)<label class="chk" style="margin-top:4px"><input type="checkbox" wire:model="removePhoto"> <span class="small">Remove current picture</span></label>@endif</div>
                     </div>
+                    @if ($photo_pending && ! $photo)<div class="muted small">The employee uploaded a picture. It is used when you save.</div>@endif
                     <div wire:loading wire:target="photo" class="muted small">Uploading…</div>@error('photo')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
         </div>

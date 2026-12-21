@@ -9,6 +9,17 @@
     @if ($s->status === 'Returned' && $s->return_note)<div class="note" style="margin-bottom:14px"><x-ic name="alert" :size="15" /> <span><b>HR asked you to correct:</b> {{ $s->return_note }}</span></div>@endif
     @if ($notice)<div class="note blue" style="margin-bottom:14px">{{ $notice }}</div>@endif
     <form wire:submit="submit" class="ef" novalidate>
+        <div class="card efc" style="margin-bottom:16px">
+            <h3>Profile Picture (Optional)</h3>
+            <div class="muted small" style="margin:-4px 0 12px">A clear photo of your face. JPG, PNG or WebP, up to 3 MB. It is used as your picture in the system.</div>
+            <div style="display:flex;align-items:center;gap:12px">
+                @if ($photo && ! $errors->has('photo'))<img src="{{ $photo->temporaryUrl() }}" class="av lg" style="object-fit:cover" alt="">@endif
+                <div class="fld" style="max-width:420px;margin:0"><input type="file" wire:model="photo" accept=".jpg,.jpeg,.png,.webp" style="height:auto;padding:6px">
+                    <div wire:loading wire:target="photo" class="muted small">Uploading…</div>
+                    @if ($photo_pending && ! $photo)<div class="muted small">A picture is already uploaded. Choose another file to replace it.</div>@endif
+                    @error('photo')<div class="ferr">{{ $message }}</div>@enderror</div>
+            </div>
+        </div>
         @include('livewire.people._form-sections')
 
         <div class="card efc" style="margin-top:16px">
