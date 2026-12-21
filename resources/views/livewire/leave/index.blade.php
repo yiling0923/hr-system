@@ -189,7 +189,14 @@
                             <td data-sort="{{ $b['bday']->format('Y-m-d') }}">{{ $b['bday']->format('D j M y') }}</td>
                             <td>{{ $b['bday']->year - $e->date_of_birth->year }}</td>
                             <td><span class="badge {{ $b['leaveBadge'] }}">{{ $b['leaveLabel'] }}</span></td>
-                            <td><span class="badge {{ $b['giftBadge'] }}">{{ $b['giftLabel'] }}</span>@if ($b['gift'] && $b['gift']->note) <span class="muted small">{{ $b['gift']->note }}</span>@endif</td>
+                            <td>
+                                <div class="rw-c">
+                                    @if ($me->isHr() && ! $b['gift'])
+                                        <select class="rw-sel" wire:model="rewardPick.{{ $e->id }}" aria-label="Reward for {{ $e->name }}">@foreach ($rewardChoices as $rc)<option value="{{ $rc }}">{{ $rc }}</option>@endforeach</select>
+                                    @endif
+                                    <span class="badge {{ $b['giftBadge'] }}">{{ $b['giftLabel'] }}</span>@if ($b['gift'] && $b['gift']->note) <span class="muted small">{{ $b['gift']->note }}</span>@endif
+                                </div>
+                            </td>
                             @if ($me->isHr())
                                 <td><div class="acts">
                                     @if ($b['gift'])<button type="button" class="ibtn no" wire:click="undoGift({{ $e->id }})" wire:confirm="Mark the reward for {{ $e->name }} as not given?" data-tip="Undo — Mark As Not Given"><x-ic name="redo" :size="15" /></button>

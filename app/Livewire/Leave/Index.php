@@ -89,6 +89,9 @@ class Index extends Component
 
     public string $giftReward = '';
 
+    /** @var array<int|string, string> the reward picked in the Rewards column, per person */
+    public array $rewardPick = [];
+
     /** /leave?request=1 opens the request form straight away (the dashboard button and the Ctrl K quick action use it). */
     #[Url(as: 'request', except: '')]
     public string $request = '';
@@ -457,7 +460,8 @@ class Index extends Component
         abort_unless($this->me()->isHr(), 403);
         $this->giftFor = $employeeId;
         $this->giftNote = '';
-        $this->giftReward = Leave::rewardChoices()[0];
+        $choices = Leave::rewardChoices();
+        $this->giftReward = in_array($this->rewardPick[$employeeId] ?? '', $choices, true) ? $this->rewardPick[$employeeId] : $choices[0];
         $this->giftOn = today()->format('Y-m-d');
     }
 

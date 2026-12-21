@@ -44,7 +44,7 @@ return [
         'intern_epf' => 1,                  // same for EPF
         'intern_socso' => 1,                // same for SOCSO
         'hrd_bp' => 0,                      // HRD Corp levy, employer only (0 = off, 100 = 1.00%)
-        'birthday_rewards' => "RM 100",     // reward choices, one per line (the first is the default)
+        'birthday_rewards' => "RM 100\nGift",     // reward choices, one per line (the first is the default)
         'day_divisor' => 26,                // one day of pay = monthly pay / this
         'rates_effective' => '2026-01-01',  // "effective from" date shown on the rates
         'relief_self_sen' => 900000,        // tax estimate reliefs (yearly)

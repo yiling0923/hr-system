@@ -861,3 +861,6 @@ table tbody tr.sel td{background:#d8e5fc}
 .calnav h3{min-width:150px;text-align:center;margin:0 4px}
 .calnav .btn.sm{border-color:#8497c2;border-width:1.5px}
 .calnav .btn.sm:hover{border-color:#5f7bc2}
+/* birthdays: reward picker inside the Rewards column */
+.rw-c{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rw-c .cs-b,.rw-c .rw-sel{min-width:120px!important;width:auto;height:28px}
