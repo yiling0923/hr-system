@@ -196,7 +196,7 @@ document.addEventListener('click', function (e) {
     });
     pop.appendChild(list); document.body.appendChild(pop);
     var rc = b.getBoundingClientRect();
-    pop.style.minWidth = Math.max(rc.width, 160) + 'px';
+    pop.style.minWidth = rc.width + 'px';
     var h = pop.offsetHeight, below = window.innerHeight - rc.bottom - 10;
     pop.style.left = Math.max(8, Math.min(rc.left, window.innerWidth - pop.offsetWidth - 8)) + 'px';
     pop.style.top = (below >= Math.min(h, 240) || rc.top < h ? rc.bottom + 4 : Math.max(8, rc.top - h - 4)) + 'px';
