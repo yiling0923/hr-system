@@ -265,19 +265,23 @@
         <div class="ov" wire:key="m-hire">
             <form class="mdl wide" wire:submit="saveHire">
                 <div class="mh"><div class="mt"><h3>Hire Decision</h3><div class="ms">{{ $c->name }} · {{ $c->opening->title }} · {{ $c->opening->department->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
-                <div class="mb">
+                <div class="mb hire-f">
                     <div class="row2">
-                        <div class="fld"><label>Join As</label><input value="{{ $hKind === 'Intern' ? 'Intern (this opening is for an intern)' : 'Probation (permanent position)' }}" disabled></div>
+                        <div class="fld"><label>Join As</label><input value="{{ $hKind === 'Intern' ? 'Intern' : 'Probation (Permanent)' }}" disabled></div>
                         <div class="fld"><label>Period<span class="req">*</span></label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}">{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
-                    @if ($hKind !== 'Intern')
-                        <div class="fld"><label>Level</label><select wire:model="hLevel">@foreach ($hireLevels as $l)<option>{{ $l }}</option>@endforeach</select>@error('hLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    @endif
                     <div class="row2">
+                        @if ($hKind !== 'Intern')
+                            <div class="fld"><label>Level<span class="req">*</span></label><select wire:model="hLevel">@foreach ($hireLevels as $l)<option>{{ $l }}</option>@endforeach</select>@error('hLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        @else
+                            <div class="fld"><label>Level</label><input value="Intern" disabled></div>
+                        @endif
                         <div class="fld"><label>Start Date<span class="req">*</span></label><input type="date" wire:model="hStart" min="{{ today()->format('Y-m-d') }}">@error('hStart')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model="hSalary" inputmode="decimal">@error('hSalary')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
-                    <div class="fld"><label>Team (Optional)</label><input wire:model="hTeam" maxlength="60">@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="row2">
+                        <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model="hSalary" inputmode="decimal">@error('hSalary')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>Team (Optional)</label><input wire:model="hTeam" maxlength="60">@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    </div>
                     <p class="small muted" style="margin:0">{{ $hKind === 'Intern' ? 'Interns can be 3 or 6 months; afterwards they can be moved to probation and stay in the company.' : 'Probation can be 1 to 6 months; the Head of Department decides at the end.' }} Saving creates the employee record and the onboarding checklist straight away. There is no extra approval step.</p>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Hire And Start Onboarding</button></div>
