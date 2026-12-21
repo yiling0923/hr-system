@@ -88,7 +88,7 @@
                             <td>{{ $c->opening->title }}</td>
                             <td>{{ $c->source }}</td>
                             <td><span class="badge {{ $c->stage->badge() }}">{{ $c->stage->value }}</span></td>
-                            <td data-sort="{{ $next?->starts_at->format('Y-m-d H:i') }}">@if ($next)@php [$tone, $txt] = $rel($next); @endphp<span class="badge {{ $tone }}">{{ $next->starts_at->format('j M · H:i') }}</span><div class="small muted" style="margin-top:3px">Round {{ $next->round }} · {{ $txt }}</div>@else <span class="muted">—</span> @endif</td>
+                            <td data-sort="{{ $next?->starts_at->format('Y-m-d H:i') }}">@if ($next)@php [$tone, $txt] = $rel($next); @endphp<span class="badge ivb {{ $tone }}">{{ $next->starts_at->format('j M · H:i') }}</span><div class="small muted" style="margin-top:3px">Round {{ $next->round }} · {{ $txt }}</div>@else <span class="muted">—</span> @endif</td>
                             <td style="white-space:nowrap" data-sort="{{ $c->applied_on->format('Y-m-d') }}">{{ $c->applied_on->format('j M y') }}</td>
                             <td><div class="acts"><a class="ibtn" href="{{ route('candidates.show', $c) }}" data-tip="View Candidate"><x-ic name="eye" :size="15" /></a></div></td>
                         </tr>

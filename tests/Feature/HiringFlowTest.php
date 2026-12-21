@@ -336,11 +336,13 @@ class HiringFlowTest extends TestCase
     {
         $this->signInAs('Ellie');
         $iv = $this->cand('Daniel Tan')->interviews->first();
-        $angie = (string) $this->emp('Angie')->id;
-        $this->show('Daniel Tan')->call('openInvite', $iv->id)->set('iWho', [$angie])->call('saveInvite')->assertHasNoErrors();
-        $this->assertTrue($iv->fresh()->interviewers->contains('id', (int) $angie));
+        $outsider = (string) $this->emp('Angie')->id;   // Customer Service, not Back End
+        $this->show('Daniel Tan')->call('openInvite', $iv->id)->set('iWho', [$outsider])->call('saveInvite')->assertHasErrors('iWho');
+        $chris = (string) $this->emp('Chris')->id;
+        $this->show('Daniel Tan')->call('openInvite', $iv->id)->set('iWho', [$chris])->call('saveInvite')->assertHasNoErrors();
+        $this->assertTrue($iv->fresh()->interviewers->contains('id', (int) $chris));
         $this->assertTrue($iv->fresh()->interviewers->count() > 1, 'the people already invited stay');
-        $this->show('Daniel Tan')->call('openInvite', $iv->id)->call('saveInvite')->assertHasErrors('iWho');
+        $this->show('Daniel Tan')->call('openInvite', $iv->id)->set('iWho', [])->call('saveInvite')->assertHasErrors('iWho');
 
         $this->show('Daniel Tan')->call('openResult', $iv->id)->set('rResult', 'Passed')->call('saveResult')->assertHasNoErrors();
         $this->assertSame(CandidateStage::Reviewing, $this->cand('Daniel Tan')->stage);

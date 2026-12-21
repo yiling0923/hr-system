@@ -352,7 +352,9 @@ class CandidateShow extends Component
         $iv = $this->interview($interviewId);
         abort_unless($this->manage() && ! $iv->result, 403);
         $this->interviewId = $iv->id;
-        $this->iWho = [];
+        // only the opening's department; the Head of Department is ticked already (unless already invited)
+        $head = $this->candidate->opening->department->head_employee_id;
+        $this->iWho = $head && ! $iv->interviewers->contains('id', $head) ? [(string) $head] : [];
         $this->modal = 'invite';
         $this->resetValidation();
     }
@@ -363,7 +365,12 @@ class CandidateShow extends Component
         $iv = $this->interview($this->interviewId);
         abort_if($iv->result, 403);
         $this->validate(['iWho' => ['required', 'array', 'min:1', 'max:6'], 'iWho.*' => ['exists:employees,id']], ['iWho.required' => 'Choose at least one person to invite.', 'iWho.min' => 'Choose at least one person to invite.'], []);
-        $ids = array_map('intval', $this->iWho);
+        $ids = Employee::active()->where('department_id', $this->candidate->opening->department_id)->whereIn('id', array_map('intval', $this->iWho))->pluck('id')->all();
+        if (! $ids) {
+            $this->addError('iWho', 'You can invite people from '.$this->candidate->opening->department->name.' only.');
+
+            return;
+        }
         $iv->interviewers()->syncWithoutDetaching($ids);
         Audit::record('Interview Invite', $this->candidate->code, "{$this->candidate->name}, round {$iv->round}: invited ".Employee::whereIn('id', $ids)->pluck('name')->implode(', '));
         $this->close();
@@ -582,7 +589,7 @@ class CandidateShow extends Component
             'me' => $me, 'c' => $c, 'manage' => $manage, 'ivs' => $ivs, 'steps' => $steps, 'cur' => $cur, 'hireLevels' => self::HIRE_LEVELS,
             'nextRound' => $manage ? $this->nextRound() : null,
             'canToHire' => $manage && in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::Reviewing], true) && $ivs->contains('result', 'Passed'),
-            'people' => in_array($this->modal, ['book', 'invite'], true) ? Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->is_hr || $e->level->rank() <= Level::Senior1->rank())->values() : collect(),
+            'people' => $this->modal === 'invite' ? Employee::active()->where('department_id', $c->opening->department_id)->orderByRaw('id = '.(int) ($c->opening->department->head_employee_id ?: 0).' desc')->orderBy('name')->get() : ($this->modal === 'book' ? Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->is_hr || $e->level->rank() <= Level::Senior1->rank())->values() : collect()),
             'criteria' => InterviewScorecard::CRITERIA, 'languages' => InterviewScorecard::LANGUAGES,
             'cardIv' => in_array($this->modal, ['card', 'result', 'editiv', 'invite'], true) && $this->interviewId ? $ivs->firstWhere('id', $this->interviewId) : null,
         ]);

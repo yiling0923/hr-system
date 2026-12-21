@@ -154,7 +154,7 @@
                         <div class="sgrid">@foreach ($languages as $l)<div class="fld"><label>{{ $l }}</label><select wire:model="rLang.{{ $l }}"><option value="">Not Tested</option>@foreach ([5, 4, 3, 2, 1] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach</select></div>@endforeach</div>
                     </div>
                     <div class="fld"><label>Scorecard Notes</label><textarea wire:model="rCard" rows="6" placeholder="What stood out? Strengths, concerns, follow-ups"></textarea>@error('rCard')<div class="ferr">{{ $message }}</div>@enderror</div>
-                    <div class="fld"><label>@if ($rResult === 'Rejected')Reject Reason<span class="req">*</span>@else Decision Note (Optional)@endif</label><textarea wire:model="rNote" rows="2"></textarea>@error('rNote')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <div class="fld"><label>@if ($rResult === 'Rejected')Reject Reason<span class="req">*</span>@else Decision Note (Optional)@endif</label><textarea wire:model="rNote" rows="4"></textarea>@error('rNote')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri {{ $rResult === 'Rejected' ? 'danger' : '' }}">Save Result</button></div>
             </form>
@@ -164,8 +164,8 @@
             <form class="mdl" wire:submit="saveInvite">
                 <div class="mh"><div class="mt"><h3>Invite To The Interview</h3><div class="ms">Round {{ $cardIv->round }} · {{ $cardIv->starts_at->format('j M y · H:i') }} · {{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb">
-                    <div class="fld"><label>Who Else Joins<span class="req">*</span></label>
-                        <div class="ivl">@foreach ($people->reject(fn ($p) => $cardIv->interviewers->contains('id', $p->id)) as $p)<label class="chk"><input type="checkbox" value="{{ $p->id }}" wire:model="iWho"> {{ $p->name }} <span class="muted small">· {{ $p->roleLabel() }}</span></label>@endforeach</div>
+                    <div class="fld"><label>Who Else Joins ({{ $c->opening->department->name }})<span class="req">*</span></label>
+                        <div class="ivl ivl-d">@forelse ($people->reject(fn ($p) => $cardIv->interviewers->contains('id', $p->id)) as $p)<label class="chk"><input type="checkbox" value="{{ $p->id }}" wire:model="iWho"> {{ $p->name }} <span class="muted small">· {{ $p->roleLabel() }}</span></label>@empty<span class="muted small" style="padding:6px">Everyone in {{ $c->opening->department->name }} is already invited.</span>@endforelse</div>
                         @error('iWho')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <p class="small muted" style="margin:0">Already invited: {{ $cardIv->interviewers->pluck('name')->implode(', ') }}. They can then see the meeting link and fill in a scorecard.</p>
                 </div>
