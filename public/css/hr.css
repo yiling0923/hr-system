@@ -726,3 +726,8 @@ tbody tr.rowlink{cursor:pointer}
 .lg5-card .btn.pri{padding:13px;border-radius:12px;box-shadow:0 8px 20px rgba(47,95,232,.35)}
 .lg5-foot{position:relative;margin-top:auto;padding-top:22px;font-size:12.5px;color:#6b7896}
 .lg5 .lgd{margin-bottom:12px}
+/* wider sign-in card, smaller red notice */
+.lg5-card{max-width:560px;padding:30px 40px}
+.lg-err{padding:6px 10px;gap:8px;margin:8px 0;font-size:13px;border-radius:8px;border-left-width:4px}
+.lg-err svg{width:16px;height:16px}
+.lg-ok{padding:8px 12px;font-size:13px;border-radius:8px}
