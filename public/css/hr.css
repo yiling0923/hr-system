@@ -664,3 +664,4 @@ tbody tr.rowlink{cursor:pointer}
 .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row2>*{min-width:0}
 .row2 .cs-b,.row2 select,.row2 input{width:100%;max-width:100%}
 .cs-b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dpt-tl:hover b{color:#2f5fe8;text-decoration:underline}

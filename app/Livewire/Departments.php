@@ -18,6 +18,9 @@ class Departments extends Component
     #[Url(except: '')]
     public string $selected = '';
 
+    #[Url(except: '')]
+    public string $teamFilter = '';
+
     public bool $deptForm = false;
 
     public ?int $editingId = null;
@@ -79,6 +82,7 @@ class Departments extends Component
     public function select(string $code): void
     {
         $this->selected = $code;
+        $this->teamFilter = '';
     }
 
     public function createDept(): void
@@ -263,6 +267,10 @@ class Departments extends Component
         $depts = Department::with('head')->withCount('employees')->orderByRaw("code = 'EXEC' desc")->orderBy('name')->get();
         $teams = Employee::whereNotNull('team')->where('team', '!=', '')->selectRaw('department_id, team, count(*) as c')->groupBy('department_id', 'team')->get()->groupBy('department_id');
         $sel = $depts->firstWhere('code', $this->selected) ?? $depts->first();
+        $people = $sel ? Employee::active()->with('manager')->where('department_id', $sel->id)
+            ->when($this->teamFilter === '__none', fn ($q) => $q->where(fn ($w) => $w->whereNull('team')->orWhere('team', '')))
+            ->when($this->teamFilter !== '' && $this->teamFilter !== '__none', fn ($q) => $q->where('team', $this->teamFilter))
+            ->orderBy('name')->get() : collect();
         $open = $sel ? JobOpening::where('department_id', $sel->id)->where('status', 'Open')->count() : 0;
         $others = ($sel && $this->peopleForm) ? Employee::active()->with('department')->where('department_id', '!=', $sel->id)
             ->when($this->pDept !== '', fn ($q) => $q->where('department_id', (int) $this->pDept))
@@ -272,6 +280,6 @@ class Departments extends Component
             ->when(trim($this->nSearch) !== '', fn ($q) => $q->where('name', 'like', '%'.trim($this->nSearch).'%'))->orderBy('name')->get() : collect();
         $nPicked = ($sel && $this->newTeamForm && $this->nStep === 2) ? Employee::whereIn('id', $this->newTeamPeople)->orderBy('name')->get() : collect();
 
-        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel, 'open' => $open, 'members' => $members, 'others' => $others, 'picked' => $picked, 'nPicked' => $nPicked]);
+        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel, 'open' => $open, 'members' => $members, 'others' => $others, 'picked' => $picked, 'nPicked' => $nPicked, 'people' => $people]);
     }
 }

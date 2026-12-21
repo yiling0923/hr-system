@@ -75,4 +75,17 @@ class DepartmentsTest extends TestCase
         $this->assertSame('Alpha', $e->team);
         Livewire::test(Departments::class)->set('selected', 'PRO')->call('addPeople')->call('pNext')->assertHasErrors('pPeople')->set('pPeople', [$e->id])->call('pNext')->assertSet('pStep', 2);
     }
+
+    public function test_the_page_lists_the_people_of_the_department_and_filters_by_team(): void
+    {
+        $this->signInAs('Ellie');
+        $e = Employee::whereNotNull('team')->where('team', '!=', '')->firstOrFail();
+        $c = Livewire::test(Departments::class)->set('selected', $e->department->code);
+        $c->assertSee($e->name);
+        $c->set('teamFilter', $e->team)->assertSee($e->name);
+        $other = Employee::where('department_id', $e->department_id)->where(fn ($q) => $q->whereNull('team')->orWhere('team', '!=', $e->team))->first();
+        if ($other) {
+            $c->assertDontSee($other->name);
+        }
+    }
 }

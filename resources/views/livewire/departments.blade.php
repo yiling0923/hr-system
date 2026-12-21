@@ -47,7 +47,7 @@
                             <tbody>
                             @forelse ($list as $t)
                                 <tr wire:key="t{{ $sel->id }}{{ $t->team }}">
-                                    <td><b>{{ $t->team }}</b></td>
+                                    <td><a class="dpt-tl" wire:click="$set('teamFilter', @js($t->team))" style="cursor:pointer"><b>{{ $t->team }}</b></a></td>
                                     <td data-sort="{{ $t->c }}"><span class="dpt-bar" style="width:{{ max(14, (int) round($t->c / $max * 90)) }}px"></span>{{ $t->c }}</td>
                                     <td><div class="acts" style="justify-content:flex-end">
                                         <button type="button" class="ibtn" wire:click="editTeam(@js($t->team))" data-tip="Rename"><x-ic name="edit" :size="15" /></button>
@@ -57,6 +57,31 @@
                                 </tr>
                             @empty
                                 <tr><td colspan="3" class="empty">No teams in this department yet. @if ($sel->employees_count === 0) Use Add People to move staff in first, then add a team. @else Use Add Team to start one. @endif</td></tr>
+                            @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="dpt-sec" style="margin-top:16px"><h3>People ({{ $people->count() }})</h3>
+                        <div class="dpt-chips" style="margin:0">
+                            <a class="dpt-c {{ $teamFilter === '' ? 'on' : '' }}" wire:click="$set('teamFilter', '')">All</a>
+                            @foreach ($list as $t)<a class="dpt-c {{ $teamFilter === $t->team ? 'on' : '' }}" wire:key="f{{ $loop->index }}" wire:click="$set('teamFilter', @js($t->team))">{{ $t->team }}</a>@endforeach
+                            @if ($list->isNotEmpty())<a class="dpt-c {{ $teamFilter === '__none' ? 'on' : '' }}" wire:click="$set('teamFilter', '__none')">No Team</a>@endif
+                        </div>
+                    </div>
+                    <div class="tw">
+                        <table>
+                            <thead><tr><th>Name</th><th>Level</th><th>Team</th><th>Reports To</th><th>Status</th></tr></thead>
+                            <tbody>
+                            @forelse ($people as $e)
+                                <tr wire:key="pp{{ $e->id }}" class="rowlink">
+                                    <td><a class="who" href="{{ route('people.show', $e) }}"><x-avatar :employee="$e" /><b>{{ $e->name }}</b></a></td>
+                                    <td>{{ $e->level->value }}</td>
+                                    <td>{{ $e->team ?: '—' }}</td>
+                                    <td>{{ $e->manager?->name ?? '—' }}</td>
+                                    <td><span class="badge {{ $e->status->badge() }}">{{ $e->status->value }}</span></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="empty">No people here{{ $teamFilter !== '' ? ' for this team' : ' yet. Use Add People to move staff in' }}.</td></tr>
                             @endforelse
                             </tbody>
                         </table>
