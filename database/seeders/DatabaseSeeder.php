@@ -15,5 +15,6 @@ class DatabaseSeeder extends Seeder
         $this->call(DemoClaimsSeeder::class);
         $this->call(DemoPayrollSeeder::class);
         $this->call(TemplateSeeder::class);
+        $this->call(SystemAdminSeeder::class);
     }
 }

@@ -23,6 +23,10 @@ class LoginController extends Controller
                     }
                 }
             }
+            if ($admin = \App\Models\User::with('employee')->where('email', 'admin1@ln-worldwide.example')->first()) {
+                $demo['System Admin'] = $admin->employee;
+                $demo['System Admin']->setRelation('user', $admin);
+            }
         }
 
         return view('auth.login', ['demo' => $demo, 'demoPassword' => 'password']);

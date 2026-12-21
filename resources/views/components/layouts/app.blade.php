@@ -28,7 +28,7 @@
             <button type="button" class="ibtn" id="railBtn" data-tip="Collapse Sidebar"><x-ic name="menu" /></button>
             <div class="srch" id="palBtn" role="button" tabindex="0"><x-ic name="search" /><span>Search people, candidates, documents…</span><kbd>Ctrl K</kbd></div>
             <div style="flex:1"></div>
-            <livewire:attendance.check-in />
+            @unless ($me->isSystem())<livewire:attendance.check-in />@endunless
             <livewire:notifications.bell />
             <div class="me" id="meBtn">
                 <x-avatar :employee="$me" />
@@ -39,7 +39,7 @@
                     <x-avatar :employee="$me" />
                     <div><b>{{ $me->name }}</b><div class="small muted">{{ $me->roleLabel() }} · {{ $me->department->name }}</div></div>
                 </div>
-                <a class="pm" href="{{ route('people.show', $me) }}" style="display:flex"><x-ic name="users" /> My Profile</a>
+                @unless ($me->isSystem())<a class="pm" href="{{ route('people.show', $me) }}" style="display:flex"><x-ic name="users" /> My Profile</a>@endunless
                 <form method="post" action="{{ route('logout') }}">@csrf
                     <button class="pm" style="width:100%;text-align:left"><x-ic name="logout" /> Sign Out</button>
                 </form>

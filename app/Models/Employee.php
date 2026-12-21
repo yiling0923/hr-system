@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable([
     'code', 'name', 'department_id', 'team', 'level', 'status', 'manager_id', 'is_hr', 'work_email', 'personal_email',
     'phone', 'id_type', 'id_number', 'nationality', 'date_of_birth', 'salary_sen', 'joined_on', 'last_working_day',
-    'probation_months', 'period_start', 'period_end', 'intern_months', 'prev_level', 'promotion_snapshot', 'prev_status',
+    'probation_months', 'period_start', 'period_end', 'intern_months', 'prev_level', 'promotion_snapshot', 'prev_status', 'is_system',
 ])]
 class Employee extends Model
 {
@@ -26,6 +26,7 @@ class Employee extends Model
             'level' => Level::class,
             'status' => EmploymentStatus::class,
             'is_hr' => 'boolean',
+            'is_system' => 'boolean',
             'id_number' => 'encrypted',
             'date_of_birth' => 'date',
             'joined_on' => 'date',
@@ -38,6 +39,10 @@ class Employee extends Model
 
     protected static function booted(): void
     {
+        // System administrators are not people: every list, count, chart, payroll and search leaves them out.
+        // Use Employee::withoutGlobalScope('people') (or the user->employee relation) to reach one.
+        static::addGlobalScope('people', fn (Builder $q) => $q->where($q->getModel()->getTable().'.is_system', false));
+
         // The hash lets us find or reject a duplicate IC / passport without decrypting every row.
         static::saving(function (Employee $e) {
             if ($e->isDirty('id_number')) {
@@ -298,6 +303,12 @@ class Employee extends Model
         return $this->is_hr;
     }
 
+    /** A system administrator account: can change anything in the system but is not a person (no place in lists, teams or the org chart). */
+    public function isSystem(): bool
+    {
+        return (bool) $this->is_system;
+    }
+
     public function isHead(): bool
     {
         return $this->level === Level::Head;
@@ -325,6 +336,10 @@ class Employee extends Model
     /** Role words shown under the name. */
     public function roleLabel(): string
     {
+        if ($this->isSystem()) {
+            return 'System Admin';
+        }
+
         if ($this->isHr()) {
             return 'HR Admin';
         }
