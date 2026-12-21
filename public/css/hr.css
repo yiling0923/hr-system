@@ -799,3 +799,6 @@ tbody tr.rowlink{cursor:pointer}
 /* choice cards (leave type, duration, ...): clearer border; a tint when you point at one; the chosen one stays as it is */
 .tl2 span{border-color:#9fb3dc}
 .tl2:hover input:not(:checked)+span{background:#eaf1ff;border-color:#6f8ccc}
+/* leave request: who it goes to, shown just above the reason */
+.lv-to{display:flex;align-items:center;gap:6px;background:#dfe9ff;color:#1b3a8a;font-weight:700;font-size:13px;border-radius:10px;padding:6px 12px;border:1px solid #9fb3dc;margin:2px 0 10px}
+.lv-to:before{content:"➜";font-size:12px}

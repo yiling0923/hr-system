@@ -182,7 +182,7 @@
     {{-- ===== request form ===== --}}
     @if ($requestOpen)
         <div class="ov" wire:key="request-modal"><form class="mdl wide" wire:submit="sendRequest">
-            <div class="mh"><div class="mt"><h3>Request Leave</h3><div class="ms">{{ $me->manager ? 'Sent to '.$me->manager->name.' for approval' : 'Recorded straight away — the GM and HR will be notified' }}</div></div><button type="button" class="ibtn" wire:click="$set('requestOpen', false)"><x-ic name="x" /></button></div>
+            <div class="mh"><div class="mt"><h3>Request Leave</h3></div><button type="button" class="ibtn" wire:click="$set('requestOpen', false)"><x-ic name="x" /></button></div>
             <div class="mb">
                 @php $dots = ['Annual' => '#6b8fe8', 'Sick' => '#e98a8a', 'Unpaid' => '#a3adbd', 'Other' => '#a98ae8', 'Birthday' => '#e08fb5']; @endphp
                 <div class="fld"><label>Leave Type</label>
@@ -223,6 +223,7 @@
                 @endif
 
                 @if ($rType !== 'Birthday')
+                    <div class="lv-to">{{ $me->manager ? 'Sent to '.$me->manager->name.' for approval' : 'Recorded straight away — the GM and HR will be notified' }}</div>
                     <div class="fld"><label>Reason</label><textarea wire:model="rReason" rows="2" placeholder="Short reason for your manager"></textarea>@error('rReason')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endif
             </div>
