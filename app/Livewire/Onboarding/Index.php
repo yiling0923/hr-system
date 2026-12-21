@@ -14,6 +14,9 @@ use Livewire\Component;
 /** New joiners and their checklists. Everyone who can see the person sees the list; only HR ticks tasks. */
 class Index extends Component
 {
+    /** A finished checklist stays on this page this many days, then it is hidden (its history stays on the profile and in the audit history). */
+    public const SHOW_COMPLETED_DAYS = 7;
+
     #[Url(except: '')]
     public string $focus = '';
 
@@ -132,11 +135,11 @@ class Index extends Component
             'me' => $me,
             'banner' => $this->new ? $all->first(fn ($o) => $o->employee->code === $this->new) : null,
             'open' => $all->where('status', 'Open')->values(),
-            'done' => $all->where('status', 'Completed')->values(),
+            'done' => $all->where('status', 'Completed')->filter(fn ($o) => $o->completed_at && $o->completed_at->gte(now()->subDays(self::SHOW_COMPLETED_DAYS)))->values(),
             'canTick' => $me->isHr(),
             'exitsOpen' => EmployeeExit::with(['employee.department', 'tasks'])->where('status', 'Open')
                 ->whereHas('employee', fn ($q) => $me->seesAll() ? $q : $q->where('department_id', $me->department_id))->orderBy('last_working_day')->get(),
-            'exitsDone' => EmployeeExit::with(['employee.department', 'tasks'])->where('status', 'Completed')
+            'exitsDone' => EmployeeExit::with(['employee.department', 'tasks'])->where('status', 'Completed')->where('completed_at', '>=', now()->subDays(self::SHOW_COMPLETED_DAYS))
                 ->whereHas('employee', fn ($q) => $me->seesAll() ? $q : $q->where('department_id', $me->department_id))->orderByDesc('completed_at')->limit(30)->get(),
         ]);
     }

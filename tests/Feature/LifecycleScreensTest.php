@@ -201,4 +201,19 @@ class LifecycleScreensTest extends TestCase
         \App\Support\Lifecycle::confirm($p->fresh(), $head);                          // confirm early
         $this->assertSame('Active', $p->fresh()->status->value);
     }
+
+    public function test_finished_checklists_are_hidden_after_seven_days(): void
+    {
+        $this->signInAs('Ellie');
+        $a = \App\Models\Onboarding::first();
+        $b = \App\Models\Onboarding::where('id', '!=', $a->id)->first();
+        if (! $b) {
+            $this->markTestSkipped('needs two onboardings');
+        }
+        $a->forceFill(['status' => 'Completed', 'completed_at' => now()->subDays(3)])->save();
+        $b->forceFill(['status' => 'Completed', 'completed_at' => now()->subDays(8)])->save();
+        $ids = Livewire::test(OnboardingIndex::class)->viewData('done')->pluck('id')->all();
+        $this->assertContains($a->id, $ids);
+        $this->assertNotContains($b->id, $ids);
+    }
 }

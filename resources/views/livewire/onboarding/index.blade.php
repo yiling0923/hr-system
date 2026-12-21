@@ -1,5 +1,5 @@
 <div>
-    <div class="top"><div><h1>Onboarding &amp; Exit</h1><p class="sub">Checklists for joiners and leavers. Ticking a task is recorded in the audit history.</p></div></div>
+    <div class="top"><div><h1>Onboarding &amp; Exit</h1><p class="sub">Checklists for joiners and leavers. Ticking a task is recorded in the audit history. Finished checklists are hidden after 7 days.</p></div></div>
     <div class="tabs">
         <a class="{{ $tab === 'onboarding' ? 'on' : '' }}" wire:click="$set('tab', 'onboarding')">Onboarding <span class="muted small">{{ $open->count() }}</span></a>
         <a class="{{ $tab === 'exit' ? 'on' : '' }}" wire:click="$set('tab', 'exit')">Exit <span class="muted small">{{ $exitsOpen->count() }}</span></a>
