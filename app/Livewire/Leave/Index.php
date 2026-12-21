@@ -454,7 +454,7 @@ class Index extends Component
 
     private function requestsQuery()
     {
-        return LeaveRequest::with(['employee.department', 'decider'])->orderByDesc('from_on')->orderByDesc('id');
+        return LeaveRequest::with(['employee.department.head', 'decider', 'firstApprover'])->orderByDesc('from_on')->orderByDesc('id');
     }
 
     /** Search, type, status and department filters shared by every list tab. */

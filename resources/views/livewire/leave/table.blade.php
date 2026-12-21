@@ -6,7 +6,7 @@
     <table>
         <thead><tr>
             <th style="width:34px">@if ($selectable)<input type="checkbox" wire:click="toggleAll(@js($selectable))" @checked(count($selectable) && ! array_diff($selectable, $selected)) aria-label="Select all">@endif</th>
-            <th>ID</th>@if ($withEmp)<th>Employee</th>@endif<th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Decided By</th><th></th>
+            <th>ID</th>@if ($withEmp)<th>Employee</th>@endif<th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Approvals</th><th></th>
         </tr></thead>
         <tbody>
         @forelse ($rows as $r)
@@ -30,7 +30,14 @@
                 <td>{{ rtrim(rtrim(number_format($r->days, 1), '0'), '.') }}</td>
                 <td>{{ $r->reasonTitle() ?: '—' }}@if ($r->decision_note)<div class="muted small">{{ \Illuminate\Support\Str::title($r->decision_note) }}</div>@endif</td>
                 <td><span class="badge {{ $r->badge() }}">{{ $r->label() }}</span></td>
-                <td>{{ $r->auto_recorded ? 'Auto (no approver)' : ($r->decider?->name ?? '—') }}</td>
+                <td>
+                    @if ($r->auto_recorded)<span class="muted">Auto (No Approver)</span>
+                    @else
+                        @foreach ($r->approvalSteps() as [$who, $state])
+                            <div class="apv"><span>{{ $who }}</span><i class="apv-{{ $state }}">{{ ['done' => 'Approved', 'wait' => 'Waiting', 'next' => 'Next', 'no' => 'Rejected', 'skip' => ''][$state] }}</i></div>
+                        @endforeach
+                    @endif
+                </td>
                 <td><div class="acts">
                     @if ($canDecide)
                         <button type="button" class="ibtn ok" wire:click="approve({{ $r->id }})" data-tip="Approve"><x-ic name="check" :size="15" /></button>

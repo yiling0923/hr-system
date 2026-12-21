@@ -17,10 +17,10 @@
     </div>
 
     <div class="tabs">
+        @if ($canEveryone)<a class="{{ $tab === 'everyone' ? 'on' : '' }}" wire:click="setTab('everyone')">{{ $canBirthdays ? 'All' : 'My Department' }}</a>@endif
         <a class="{{ $tab === 'my' ? 'on' : '' }}" wire:click="setTab('my')">My Leave</a>
         <a class="{{ $tab === 'calendar' ? 'on' : '' }}" wire:click="setTab('calendar')">Calendar</a>
         @if ($canApproveTab)<a class="{{ $tab === 'approve' ? 'on' : '' }}" wire:click="setTab('approve')">To Approve @if ($approveCount)<span class="badge b-red">{{ $approveCount }}</span>@endif</a>@endif
-        @if ($canEveryone)<a class="{{ $tab === 'everyone' ? 'on' : '' }}" wire:click="setTab('everyone')">{{ $canBirthdays ? 'Everyone' : 'My Department' }}</a>@endif
         @if ($canBirthdays)<a class="{{ $tab === 'birthdays' ? 'on' : '' }}" wire:click="setTab('birthdays')">Birthdays</a>@endif
     </div>
 

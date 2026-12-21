@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Leave;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -54,6 +55,35 @@ class LeaveRequest extends Model
         }
 
         return $this->stage <= 1 ? 'Awaiting '.$this->firstStepRole() : 'Awaiting '.($this->employee->isHr() ? 'GM' : 'HR');
+    }
+
+    /**
+     * Who is asked to approve and how far it has got, for the Approvals column: [name, state] with state done, wait, next, no or skip.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    public function approvalSteps(): array
+    {
+        $first = Leave::firstApproverName($this->employee);
+        $second = $this->employee->isHr() ? 'GM / CEO' : 'HR';
+        if ($this->status === 'Rejected') {
+            $rejecter = $this->decider?->name ?? '—';
+            if ($this->first_by) {
+                return [[$this->firstApprover?->name ?? $first, 'done'], [$rejecter, 'no']];
+            }
+
+            return [[$rejecter, 'no']];
+        }
+        if ($this->status === 'Cancelled') {
+            return [['Cancelled', 'skip']];
+        }
+        if ($this->status === 'Approved') {
+            return [[$this->firstApprover?->name ?? $first, 'done'], [$this->decider?->name ?? $second, 'done']];
+        }
+
+        return $this->stage <= 1
+            ? [[$first, 'wait'], [$second, 'next']]
+            : [[$this->firstApprover?->name ?? $first, 'done'], [$second, 'wait']];
     }
 
     /** The reason as shown on screen, in Title Case (what was typed is kept as it was). */
