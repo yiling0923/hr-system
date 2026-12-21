@@ -260,14 +260,35 @@ class Employee extends Model
 
     // ---- leave and time ----
 
-    /** Approve or reject someone's leave: their manager, the Head of their department, the CEO or HR. Never your own. (The GM approves as the direct manager only.) */
+    /** Could this person ever approve leave for $requester (at either step)? Used for who may see a request. Never your own. */
     public function canApproveLeave(Employee $requester): bool
     {
         if ($this->is($requester)) {
             return false;
         }
 
-        return \App\Support\Permissions::allows('leave.approve', $this, $requester);
+        return \App\Support\Permissions::allows('leave.approve1', $this, $requester) || \App\Support\Permissions::allows('leave.approve2', $this, $requester)
+            || ($requester->isGm() && $this->isCeo()) || ($requester->isHr() && ($this->isGm() || $this->isCeo()));
+    }
+
+    /**
+     * Leave is approved in two steps. Step 1: the Head of the person's department, or the GM when there is no Head (the CEO for the GM's own leave).
+     * Step 2: HR (the GM or CEO for HR's own leave), and never the same person as step 1. Nobody decides about their own leave.
+     */
+    public function canDecideLeave(LeaveRequest $r): bool
+    {
+        $who = $r->employee;
+        if ($r->status !== 'Pending' || $this->is($who)) {
+            return false;
+        }
+        if ($r->stage <= 1) {
+            return \App\Support\Permissions::allows('leave.approve1', $this, $who) || ($who->isGm() && $this->isCeo());
+        }
+        if ($r->first_by === $this->id && ! $this->isSystem()) {
+            return false;
+        }
+
+        return \App\Support\Permissions::allows('leave.approve2', $this, $who) || ($who->isHr() && ($this->isGm() || $this->isCeo()));
     }
 
     /** First approval of a claim: their manager, the Head of their department, the GM or the CEO. HR checks claims in the next step, so HR does not approve here. Never your own. */

@@ -77,8 +77,8 @@ class ApprovalsTest extends TestCase
         $this->signInAs('Gan Siong Yi');
         $this->get('/approvals')->assertOk()->assertSee('Approvals');
         Livewire::test(Index::class)->set('selected', ["leave:{$a->id}", "leave:{$b->id}", "claim:{$cl->id}"])->call('bulkApprove');
-        $this->assertSame('Approved', $a->fresh()->status);
-        $this->assertSame('Approved', $b->fresh()->status);
+        $this->assertSame(2, $a->fresh()->stage);                               // leave: the Head is only the first of two approvals
+        $this->assertSame('Pending', $b->fresh()->status);
         $this->assertSame('Pending HR Check', $cl->fresh()->status);
         $this->assertDatabaseHas('audit_logs', ['action' => 'Bulk Approval']);
 
@@ -86,7 +86,10 @@ class ApprovalsTest extends TestCase
             ->set('reason', 'Team is short that day')->call('saveReject');
         $this->assertSame('Rejected', $c->fresh()->status);
 
-        $this->signInAs('Ellie');                                               // HR checks the claim in bulk
+        $this->signInAs('Ellie');                                               // HR gives the second leave approval and checks the claim in bulk
+        Livewire::test(Index::class)->set('selected', ["leave:{$a->id}", "leave:{$b->id}"])->call('bulkApprove');
+        $this->assertSame('Approved', $a->fresh()->status);
+        $this->assertSame('Approved', $b->fresh()->status);
         Livewire::test(Index::class)->set('selected', ["claim:{$cl->id}"])->call('bulkApprove');
         $this->assertSame('Awaiting Payment', $cl->fresh()->status);
         Livewire::test(Index::class)->set('selected', ["claim:{$cl->id}"])->call('bulkApprove');   // paying is never bulk

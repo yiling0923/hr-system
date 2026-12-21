@@ -256,7 +256,7 @@ class Index extends Component
     public function approve(int $id): void
     {
         $r = $this->find($id);
-        abort_unless($this->me()->canApproveLeave($r->employee), 403);
+        abort_unless($this->me()->canDecideLeave($r), 403);
         if ($this->run(fn () => Leave::approve($r, $this->me()))) {
             $this->dispatch('toast', message: 'Leave approved');
         }
@@ -276,7 +276,7 @@ class Index extends Component
         if ($this->rejecting === 'bulk') {
             $done = 0;
             foreach ($this->selectedRequests() as $r) {
-                if ($r->status === 'Pending' && $me->canApproveLeave($r->employee) && $this->run(fn () => Leave::reject($r, $me, $this->rejectNote))) {
+                if ($r->status === 'Pending' && $me->canDecideLeave($r) && $this->run(fn () => Leave::reject($r, $me, $this->rejectNote))) {
                     $done++;
                 }
             }
@@ -284,7 +284,7 @@ class Index extends Component
             $msg = "Rejected {$done}";
         } else {
             $r = $this->find((int) substr((string) $this->rejecting, 4));
-            abort_unless($me->canApproveLeave($r->employee), 403);
+            abort_unless($me->canDecideLeave($r), 403);
             $this->run(fn () => Leave::reject($r, $me, $this->rejectNote));
             $msg = 'Leave rejected';
         }
@@ -373,7 +373,7 @@ class Index extends Component
         $me = $this->me();
 
         return $rows->filter(fn (LeaveRequest $r) => match ($mode) {
-            'ok', 'no' => $r->status === 'Pending' && $me->canApproveLeave($r->employee),
+            'ok', 'no' => $r->status === 'Pending' && $me->canDecideLeave($r),
             'mcok', 'mcno' => $me->isHr() && $r->mc_status === 'Pending check' && ! in_array($r->status, ['Rejected', 'Cancelled'], true),
             'cancel' => $r->employee_id === $me->id && $r->status === 'Pending',
             default => false,
@@ -411,7 +411,7 @@ class Index extends Component
         $skipped = 0;
         foreach ($rows as $r) {
             $ok = match ($mode) {
-                'ok' => $r->status === 'Pending' && $me->canApproveLeave($r->employee) && $this->run(fn () => Leave::approve($r, $me)),
+                'ok' => $r->status === 'Pending' && $me->canDecideLeave($r) && $this->run(fn () => Leave::approve($r, $me)),
                 'mcok' => $me->isHr() && $r->mc_status === 'Pending check' && $this->run(fn () => Leave::verifyMc($r, $me)),
                 'cancel' => $r->employee_id === $me->id && $r->status === 'Pending' && $this->run(fn () => Leave::cancel($r, $me)),
                 default => false,
@@ -561,7 +561,7 @@ class Index extends Component
         $toApprove = collect();
         $mcQueue = collect();
         if (in_array($this->tab, ['approve'], true)) {
-            $toApprove = $this->filtered($this->requestsQuery()->where('status', 'Pending')->get()->filter(fn ($r) => $me->canApproveLeave($r->employee))->values());
+            $toApprove = $this->filtered($this->requestsQuery()->where('status', 'Pending')->get()->filter(fn ($r) => $me->canDecideLeave($r))->values());
             if ($me->isHr()) {
                 $mcQueue = $this->filtered($this->requestsQuery()->where('mc_status', 'Pending check')->whereNotIn('status', ['Rejected', 'Cancelled'])->get()->reject(fn ($r) => $toApprove->contains('id', $r->id))->values());
             }
@@ -571,7 +571,7 @@ class Index extends Component
             $everyone = $this->filtered($this->requestsQuery()->whereIn('employee_id', $scopeIds)->get());
         }
 
-        $approveCount = LeaveRequest::with('employee')->where('status', 'Pending')->get()->filter(fn ($r) => $me->canApproveLeave($r->employee))->count()
+        $approveCount = LeaveRequest::with('employee')->where('status', 'Pending')->get()->filter(fn ($r) => $me->canDecideLeave($r))->count()
             + ($me->isHr() ? LeaveRequest::where('mc_status', 'Pending check')->whereNotIn('status', ['Rejected', 'Cancelled', 'Pending'])->count() : 0);
 
         $notices = ($me->isGm() || $me->isHr()) && $this->tab === 'approve'

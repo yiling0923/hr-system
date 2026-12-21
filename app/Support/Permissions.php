@@ -16,7 +16,8 @@ class Permissions
 
     /** key => [label, help, roles that make sense, default roles] */
     public const RULES = [
-        'leave.approve' => ['Approve Leave', 'Approve or reject a leave request.', ['manager', 'head', 'gm', 'ceo', 'hr'], ['manager', 'head', 'ceo', 'hr']],
+        'leave.approve1' => ['Approve Leave: First Step', 'The Head of the person\'s department approves first. If the department has no Head, the GM does (the CEO for the GM\'s own leave).', ['head', 'gm', 'ceo'], ['head', 'gm']],
+        'leave.approve2' => ['Approve Leave: Second Step', 'HR approves last, after the first approval. (The GM or CEO for HR\'s own leave.) Nobody approves both steps.', ['hr', 'gm', 'ceo'], ['hr']],
         'claim.approve' => ['Approve Claims (First Step)', 'First approval of a claim. HR checks and pays it afterwards.', ['manager', 'head', 'gm', 'ceo'], ['manager', 'head', 'gm', 'ceo']],
         'opening.raise' => ['Request A Job Opening', 'Ask for a new opening. A Head can only ask for their own department.', ['head', 'gm', 'ceo', 'hr', 'staff'], ['head', 'hr']],
         'opening.decide' => ['Approve A Job Opening', 'Say yes or no to an opening that was requested.', ['gm', 'ceo', 'hr'], ['gm', 'ceo']],
@@ -64,6 +65,14 @@ class Permissions
         return self::$cache = $out;
     }
 
+    /** Does the person's department have a Head who is somebody else? */
+    public static function hasOwnHead(?Employee $person): bool
+    {
+        $head = $person?->department?->head_employee_id;
+
+        return $head !== null && $head !== $person->id;
+    }
+
     public static function defaults(): array
     {
         return array_map(fn ($r) => $r[3], self::RULES);
@@ -94,7 +103,8 @@ class Permissions
             $ok = match ($role) {
                 'manager' => $target !== null && $target->manager_id === $me->id,
                 'head' => $me->isHead() && ($deptId === null || $deptId === $me->department_id),
-                'gm' => $me->isGm(),
+                // first step of leave: the GM only steps in when the department has no Head of its own
+                'gm' => $me->isGm() && ($rule !== 'leave.approve1' || ! self::hasOwnHead($target)),
                 'ceo' => $me->isCeo(),
                 'hr' => $me->isHr(),
                 // everyone who is not a Head, the GM, the CEO or HR

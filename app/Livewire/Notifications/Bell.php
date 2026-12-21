@@ -36,7 +36,7 @@ class Bell extends Component
         $me = $user->employee;
         $seen = $user->notifications_seen_at;
         $about = AuditLog::where('employee_id', $me->id)->where(fn ($q) => $q->whereNull('actor_id')->orWhere('actor_id', '!=', $me->id))
-            ->whereIn('action', ['Leave Approved', 'Leave Rejected', 'MC Verified', 'MC Not Acceptable', 'Claim Approved By Manager', 'Claim Checked', 'Claim Rejected', 'Claim Paid', 'Panel Visit Recorded', 'Promoted (On Probation)', 'Promotion Not Passed', 'Probation Extended', 'Intern Converted', 'Short Day Decided', 'Attendance Corrected', 'Birthday Gift Given'])
+            ->whereIn('action', ['Leave First Approval', 'Leave Approved', 'Leave Rejected', 'MC Verified', 'MC Not Acceptable', 'Claim Approved By Manager', 'Claim Checked', 'Claim Rejected', 'Claim Paid', 'Panel Visit Recorded', 'Promoted (On Probation)', 'Promotion Not Passed', 'Probation Extended', 'Intern Converted', 'Short Day Decided', 'Attendance Corrected', 'Birthday Gift Given'])
             ->where('created_at', '>=', now()->subDays(30))->orderByDesc('id')->limit(8)->get();
         $waiting = Approvals::for($me);
         $unseen = $about->filter(fn ($a) => ! $seen || $a->created_at->gt($seen))->count();

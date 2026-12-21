@@ -1,6 +1,6 @@
 @php
     $emptyText = $emptyText ?? 'No leave requests';
-    $selectable = collect($rows)->filter(fn ($r) => ($r->status === 'Pending' && $me->canApproveLeave($r->employee)) || ($me->isHr() && $r->mc_status === 'Pending check' && ! in_array($r->status, ['Rejected', 'Cancelled'], true)) || ($r->status === 'Pending' && $r->employee_id === $me->id))->pluck('id')->map(fn ($i) => (string) $i)->values()->all();
+    $selectable = collect($rows)->filter(fn ($r) => ($r->status === 'Pending' && $me->canDecideLeave($r)) || ($me->isHr() && $r->mc_status === 'Pending check' && ! in_array($r->status, ['Rejected', 'Cancelled'], true)) || ($r->status === 'Pending' && $r->employee_id === $me->id))->pluck('id')->map(fn ($i) => (string) $i)->values()->all();
 @endphp
 <div class="tw">
     <table>
@@ -11,7 +11,7 @@
         <tbody>
         @forelse ($rows as $r)
             @php
-                $canDecide = $r->status === 'Pending' && $me->canApproveLeave($r->employee);
+                $canDecide = $r->status === 'Pending' && $me->canDecideLeave($r);
                 $canMc = $me->isHr() && $r->mc_status === 'Pending check' && ! in_array($r->status, ['Rejected', 'Cancelled'], true);
                 $canCancel = $r->status === 'Pending' && $r->employee_id === $me->id;
                 $any = $canDecide || $canMc || $canCancel;
@@ -29,7 +29,7 @@
                 <td style="white-space:nowrap" data-sort="{{ $r->to_on->format('Y-m-d') }}">{{ $r->to_on->format('j M y') }}</td>
                 <td>{{ rtrim(rtrim(number_format($r->days, 1), '0'), '.') }}</td>
                 <td>{{ $r->reason ?: '—' }}@if ($r->decision_note)<div class="muted small">{{ $r->decision_note }}</div>@endif</td>
-                <td><span class="badge {{ $r->badge() }}">{{ $r->status }}</span></td>
+                <td><span class="badge {{ $r->badge() }}">{{ $r->label() }}</span></td>
                 <td>{{ $r->auto_recorded ? 'Auto (no approver)' : ($r->decider?->name ?? '—') }}</td>
                 <td><div class="acts">
                     @if ($canDecide)
@@ -41,7 +41,7 @@
                         <button type="button" class="ibtn no" wire:click="askMcNo('one:{{ $r->id }}')" data-tip="MC Not Acceptable: Turns Into Unpaid Leave"><x-ic name="alert" :size="15" /></button>
                     @endif
                     @if ($canCancel)<button type="button" class="ibtn no" wire:click="cancel({{ $r->id }})" data-tip="Cancel Request"><x-ic name="trash" :size="15" /></button>@endif
-                    @if ($r->mc_path && ($r->employee_id === $me->id || $me->seesAll() || $me->canApproveLeave($r->employee)))
+                    @if ($r->mc_path && ($r->employee_id === $me->id || $me->seesAll() || $me->canDecideLeave($r)))
                         <a class="ibtn" href="{{ route('leave.mc', $r) }}" data-tip="Download MC"><x-ic name="download" :size="15" /></a>
                     @endif
                 </div></td>

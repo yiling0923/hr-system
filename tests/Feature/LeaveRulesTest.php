@@ -233,38 +233,90 @@ class LeaveRulesTest extends TestCase
     public function test_who_may_approve(): void
     {
         $rex = $this->emp('Rex');             // reports to Gan Siong Yi (Head, Back End)
-        $this->assertTrue($this->emp('Gan Siong Yi')->canApproveLeave($rex));
-        $this->assertFalse($this->emp('Leon Ong')->canApproveLeave($rex), 'the GM approves only as the direct manager');
-        $this->assertTrue($this->emp('Leon Ong')->canApproveLeave($this->emp('Gan Siong Yi')), 'the GM is the Head\'s manager');
-        $this->assertTrue($this->emp('Ah Fa')->canApproveLeave($rex));
-        $this->assertTrue($this->emp('Ellie')->canApproveLeave($rex), 'HR can approve leave');
-        $this->assertFalse($this->emp('Ellie')->canApproveLeave($this->emp('Ellie')), 'but never her own');
-        $this->assertFalse($this->emp('Angie')->canApproveLeave($rex), 'a Head of another department');
-        $this->assertFalse($this->emp('Chris')->canApproveLeave($rex));
-        $this->assertFalse($rex->canApproveLeave($rex), 'never your own');
+        $head = $this->emp('Gan Siong Yi');
+        $gm = $this->emp('Leon Ong');
+        $ceo = $this->emp('Ah Fa');
+        $hr = $this->emp('Ellie');
+
+        $r = $this->req($rex, ['from' => '2026-03-17']);
+        $this->assertTrue($head->canDecideLeave($r), 'step 1: the Head of the department');
+        $this->assertFalse($gm->canDecideLeave($r), 'the GM only steps in when there is no Head');
+        $this->assertFalse($ceo->canDecideLeave($r));
+        $this->assertFalse($hr->canDecideLeave($r), 'HR comes second');
+        $this->assertFalse($rex->canDecideLeave($r), 'never your own');
+        $this->assertFalse($this->emp('Angie')->canDecideLeave($r), 'a Head of another department');
+
+        Leave::approve($r, $head);
+        $r = $r->fresh();
+        $this->assertTrue($hr->canDecideLeave($r), 'step 2: HR');
+        $this->assertFalse($head->canDecideLeave($r));
+        $this->assertFalse($gm->canDecideLeave($r));
+
+        // a Head's own leave goes to the GM first
+        $h = $this->req($head, ['from' => '2026-03-19']);
+        $this->assertTrue($gm->canDecideLeave($h));
+        $this->assertFalse($head->canDecideLeave($h));
+        $this->assertFalse($hr->canDecideLeave($h));
+
+        // the GM's leave goes to the CEO first, then HR
+        $g = $this->req($gm, ['from' => '2026-03-23']);
+        $this->assertTrue($ceo->canDecideLeave($g));
+        $this->assertFalse($hr->canDecideLeave($g));
+        Leave::approve($g, $ceo);
+        $this->assertTrue($hr->canDecideLeave($g->fresh()));
+
+        // HR's own leave: step 1 as usual, step 2 is the GM or the CEO, never HR
+        $e = $this->req($hr, ['from' => '2026-03-25']);
+        $this->assertFalse($hr->canDecideLeave($e));
+        Leave::approve($e, $this->emp($hr->department->head?->name ?? 'Leon Ong'));
+        $e = $e->fresh();
+        $this->assertFalse($hr->canDecideLeave($e));
+        $this->assertTrue($gm->canDecideLeave($e) || $ceo->canDecideLeave($e));
+    }
+
+    public function test_a_department_without_a_head_goes_to_the_gm_first(): void
+    {
+        $dept = \App\Models\Department::whereNull('head_employee_id')->whereHas('employees', fn ($q) => $q->where('level', \App\Enums\Level::Junior1->value))->firstOrFail();
+        $person = Employee::where('department_id', $dept->id)->where('level', \App\Enums\Level::Junior1->value)->firstOrFail();
+        $r = $this->req($person, ['from' => '2026-03-17']);
+        $this->assertSame('Awaiting GM', $r->label());
+        $this->assertTrue($this->emp('Leon Ong')->canDecideLeave($r));
+        Leave::approve($r, $this->emp('Leon Ong'));
+        $this->assertSame('Awaiting HR', $r->fresh()->label());
     }
 
     public function test_approve_reject_and_cancel_rules(): void
     {
         $rex = $this->emp('Rex');
         $head = $this->emp('Gan Siong Yi');
+        $hr = $this->emp('Ellie');
         $a = $this->req($rex, ['from' => '2026-03-17']);
         $b = $this->req($rex, ['from' => '2026-03-18']);
         $c = $this->req($rex, ['from' => '2026-03-19']);
 
-        Leave::approve($a, $head);
+        Leave::approve($a, $head);                                   // first approval: still pending, now with HR
+        $this->assertSame('Pending', $a->fresh()->status);
+        $this->assertSame(2, $a->fresh()->stage);
+        $this->assertSame($head->id, $a->fresh()->first_by);
+        $this->assertSame('Awaiting HR', $a->fresh()->label());
+        Leave::approve($a->fresh(), $hr);                            // second approval
         $this->assertSame('Approved', $a->fresh()->status);
-        $this->assertSame($head->id, $a->fresh()->decided_by);
+        $this->assertSame($hr->id, $a->fresh()->decided_by);
 
         $this->refuses(fn () => Leave::reject($b, $head, ''), 'note');
         Leave::reject($b, $head, 'Deadline week');
         $this->assertSame('Rejected', $b->fresh()->status);
 
-        Leave::cancel($c, $rex);
-        $this->assertSame('Cancelled', $c->fresh()->status);
+        Leave::approve($c, $head);                                   // HR may still reject at the second step
+        Leave::reject($c->fresh(), $hr, 'Not enough cover');
+        $this->assertSame('Rejected', $c->fresh()->status);
 
-        $this->refuses(fn () => Leave::approve($a->fresh(), $head), 'status');   // already decided
-        $this->refuses(fn () => Leave::cancel($a->fresh(), $rex), 'status');     // only pending can be cancelled
+        $d = $this->req($rex, ['from' => '2026-03-24']);
+        Leave::cancel($d, $rex);
+        $this->assertSame('Cancelled', $d->fresh()->status);
+
+        $this->refuses(fn () => Leave::approve($a->fresh(), $hr), 'status');   // already decided
+        $this->refuses(fn () => Leave::cancel($a->fresh(), $rex), 'status');   // only pending can be cancelled
     }
 
     // ---- medical certificates ----

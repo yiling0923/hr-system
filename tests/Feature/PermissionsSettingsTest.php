@@ -39,23 +39,27 @@ class PermissionsSettingsTest extends TestCase
         $this->get('/settings')->assertForbidden();
     }
 
-    public function test_switching_a_role_off_removes_the_right_and_the_defaults_match_the_old_rules(): void
+    public function test_switching_a_role_off_removes_the_right_and_the_defaults_match_the_rules(): void
     {
-        $hr = $this->emp('Ellie');
+        \Carbon\Carbon::setTestNow('2026-03-16 09:00:00');
         $rex = $this->emp('Rex');
-        $this->assertTrue($hr->canApproveLeave($rex));
-        $this->assertFalse($rex->canManageHolidays());
+        $r = \App\Support\Leave::request($rex, ['type' => 'Annual', 'from' => '2026-03-17', 'reason' => 'Trip']);
+        \App\Support\Leave::approve($r, $this->emp('Gan Siong Yi'));
+        $r = $r->fresh();
+        $this->assertTrue($this->emp('Ellie')->canDecideLeave($r));
+        $this->assertFalse($this->emp('Rex')->canManageHolidays());
 
         $this->signInAs('Ah Fa');
         $page = Livewire::test(PermissionsPage::class);
-        $this->assertContains('hr', $page->get('rules.leave_approve'));
-        $page->set('rules.leave_approve', array_values(array_diff($page->get('rules.leave_approve'), ['hr'])))->call('save');
+        $this->assertContains('hr', $page->get('rules.leave_approve2'));
+        $page->set('rules.leave_approve2', array_values(array_diff($page->get('rules.leave_approve2'), ['hr'])))->call('save');
 
-        $this->assertFalse($this->emp('Ellie')->canApproveLeave($this->emp('Rex')));
+        $this->assertFalse($this->emp('Ellie')->canDecideLeave($r));
         $this->assertDatabaseHas('audit_logs', ['action' => 'Permissions Changed']);
 
         Livewire::test(PermissionsPage::class)->call('resetDefaults');
-        $this->assertTrue($this->emp('Ellie')->canApproveLeave($this->emp('Rex')));
+        $this->assertTrue($this->emp('Ellie')->canDecideLeave($r));
+        \Carbon\Carbon::setTestNow();
     }
 
     public function test_nobody_can_approve_their_own_leave_even_if_allowed(): void

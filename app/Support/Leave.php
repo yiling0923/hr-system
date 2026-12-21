@@ -189,11 +189,31 @@ class Leave
         });
     }
 
+    /** Who is asked first, in words: the Head of the person's department, else the GM (the CEO for the GM). */
+    public static function firstApproverName(Employee $e): string
+    {
+        if ($e->isGm()) {
+            return Employee::where('level', \App\Enums\Level::Ceo->value)->value('name') ?? 'the CEO';
+        }
+        if (\App\Support\Permissions::hasOwnHead($e)) {
+            return $e->department->head->name;
+        }
+
+        return Employee::where('level', \App\Enums\Level::Gm->value)->value('name') ?? 'the GM';
+    }
+
     // ---- deciding ----
 
     public static function approve(LeaveRequest $r, Employee $by): void
     {
         self::mustBePending($r);
+        if ($r->stage <= 1) {
+            // first step done: it now waits for HR
+            $r->update(['stage' => 2, 'first_by' => $by->id, 'first_at' => now()]);
+            Audit::record('Leave First Approval', $r->code, "{$r->type}, {$r->days} day".($r->days == 1 ? '' : 's').', '.$r->from_on->format('j M y').'. Now waiting for the second approval.', $r->employee, null, null, $by);
+
+            return;
+        }
         $r->update(['status' => 'Approved', 'decided_by' => $by->id, 'decided_at' => now()]);
         Audit::record('Leave Approved', $r->code, "{$r->type}, {$r->days} day".($r->days == 1 ? '' : 's').', '.$r->from_on->format('j M y'), $r->employee, null, null, $by);
     }

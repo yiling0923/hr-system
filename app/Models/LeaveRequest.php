@@ -16,7 +16,7 @@ class LeaveRequest extends Model
     {
         return [
             'from_on' => 'date:Y-m-d', 'to_on' => 'date:Y-m-d', 'days' => 'float', 'decided_at' => 'datetime', 'auto_recorded' => 'boolean',
-            'mc_panel' => 'boolean', 'mc_bears_name' => 'boolean', 'mc_checked_at' => 'datetime',
+            'mc_panel' => 'boolean', 'mc_bears_name' => 'boolean', 'mc_checked_at' => 'datetime', 'first_at' => 'datetime',
         ];
     }
 
@@ -28,6 +28,32 @@ class LeaveRequest extends Model
     public function decider(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'decided_by');
+    }
+
+    public function firstApprover(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'first_by');
+    }
+
+    /** Who decides the first step for this person: their Head of Department, else the GM (the CEO for the GM). */
+    public function firstStepRole(): string
+    {
+        $e = $this->employee;
+        if ($e->isGm()) {
+            return 'CEO';
+        }
+
+        return \App\Support\Permissions::hasOwnHead($e) ? 'HOD' : 'GM';
+    }
+
+    /** The status as shown to people: a pending request says who it is waiting for. */
+    public function label(): string
+    {
+        if ($this->status !== 'Pending') {
+            return $this->status;
+        }
+
+        return $this->stage <= 1 ? 'Awaiting '.$this->firstStepRole() : 'Awaiting '.($this->employee->isHr() ? 'GM' : 'HR');
     }
 
     public function acknowledgedBy(): BelongsToMany

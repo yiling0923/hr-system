@@ -142,24 +142,33 @@ class LeaveScreensTest extends TestCase
         $p = Livewire::test(Index::class)->set('tab', 'approve');
         $this->assertSame([$rex->code], $this->ids($p, 'toApprove'));
         $p->call('approve', $rex->id);
-        $this->assertSame('Approved', $rex->fresh()->status);
-        $this->assertSame($this->emp('Gan Siong Yi')->id, $rex->fresh()->decided_by);
+        $this->assertSame('Pending', $rex->fresh()->status, 'the Head is the first of two approvals');
+        $this->assertSame(2, $rex->fresh()->stage);
+        $this->assertSame($this->emp('Gan Siong Yi')->id, $rex->fresh()->first_by);
+        Livewire::test(Index::class)->call('approve', $rex->id)->assertForbidden();   // not a second time, and not the second step
 
         Livewire::test(Index::class)->call('approve', $syndy->id)->assertForbidden();
     }
 
-    public function test_hr_approves_everyones_leave_but_the_gm_only_as_a_direct_manager(): void
+    public function test_the_second_step_is_hr_and_the_gm_only_decides_for_heads(): void
     {
         $r = $this->make('Rex');
         $this->make('Syndy');
-        $head = $this->make('Gan Siong Yi');            // the GM is the Head's manager
+        $head = $this->make('Gan Siong Yi');            // a Head's leave goes to the GM first
 
         $this->signInAs('Leon Ong');
         $this->assertSame([$head->code], $this->ids(Livewire::test(Index::class)->set('tab', 'approve'), 'toApprove'));
         Livewire::test(Index::class)->call('approve', $r->id)->assertForbidden();
 
+        $this->signInAs('Ellie');                       // HR sees nothing until a first approval is done
+        $this->assertCount(0, Livewire::test(Index::class)->set('tab', 'approve')->viewData('toApprove'));
+        Livewire::test(Index::class)->call('approve', $r->id)->assertForbidden();
+
+        $this->signInAs('Gan Siong Yi');
+        Livewire::test(Index::class)->call('approve', $r->id);
+
         $this->signInAs('Ellie');
-        $this->assertCount(3, Livewire::test(Index::class)->set('tab', 'approve')->viewData('toApprove'));
+        $this->assertSame([$r->code], $this->ids(Livewire::test(Index::class)->set('tab', 'approve'), 'toApprove'));
         Livewire::test(Index::class)->call('approve', $r->id);
         $this->assertSame('Approved', $r->fresh()->status);
         $this->assertSame($this->emp('Ellie')->id, $r->fresh()->decided_by);
@@ -173,6 +182,10 @@ class LeaveScreensTest extends TestCase
         Livewire::test(Index::class)->call('approve', $r->id)->assertForbidden();
 
         $this->signInAs('Leon Ong');
+        Livewire::test(Index::class)->call('approve', $r->id);
+        $this->assertSame(2, $r->fresh()->stage);
+
+        $this->signInAs('Ellie');
         Livewire::test(Index::class)->call('approve', $r->id);
         $this->assertSame('Approved', $r->fresh()->status);
     }
@@ -211,9 +224,9 @@ class LeaveScreensTest extends TestCase
 
         Livewire::test(Index::class)->set('tab', 'everyone')->set('selected', [(string) $a->id, (string) $b->id, (string) $c->id])->call('bulk', 'ok');
 
-        $this->assertSame('Approved', $a->fresh()->status);
-        $this->assertSame('Approved', $b->fresh()->status);
-        $this->assertSame('Pending', $c->fresh()->status, 'not their department, and not even visible to them');
+        $this->assertSame(2, $a->fresh()->stage);
+        $this->assertSame(2, $b->fresh()->stage);
+        $this->assertSame(1, $c->fresh()->stage, 'not their department, and not even visible to them');
     }
 
     public function test_bulk_reject_needs_one_reason_for_all(): void
@@ -256,7 +269,8 @@ class LeaveScreensTest extends TestCase
 
         $this->signInAs('Ellie');
         $v = Livewire::test(Index::class)->set('tab', 'approve');
-        $this->assertCount(2, $v->viewData('toApprove'));        // HR approves leave too, so these two are in the approve list with their MC to check
+        $this->assertCount(0, $v->viewData('toApprove'));        // HR approves leave only at the second step; the MCs are in the MC queue
+        $this->assertCount(2, $v->viewData('mcQueue'));
         Livewire::test(Index::class)->call('verifyMc', $a->id);
         Livewire::test(Index::class)->call('askMcNo', 'one:'.$b->id)->call('saveMcNo')->assertHasErrors('mcNote')->set('mcNote', 'Not a panel clinic')->call('saveMcNo')->assertHasNoErrors();
         $this->assertSame('Verified', $a->fresh()->mc_status);
