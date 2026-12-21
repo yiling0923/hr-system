@@ -422,4 +422,16 @@ class LeaveScreensTest extends TestCase
         Livewire::withQueryParams(['request' => '1'])->test(Index::class)->assertSet('requestOpen', true)->assertSet('request', '');
         $this->get('/leave')->assertDontSee('Send Request');
     }
+
+    public function test_the_calendar_shows_three_people_a_day_then_a_more_link(): void
+    {
+        foreach (['Rex', 'Chris', 'Gary', 'Syndy', 'Jasper'] as $n) {
+            $this->make($n, ['from' => '2026-03-17']);
+        }
+        $this->signInAs('Ellie');
+        $c = Livewire::test(Index::class)->set('tab', 'calendar');
+        $bars = collect($c->viewData('bars'));
+        $this->assertGreaterThan(0, $bars->sum(fn ($b) => array_sum($b['more'])), 'two people are folded into "more"');
+        $this->assertLessThanOrEqual(3, $bars->max(fn ($b) => count($b['segs'])));
+    }
 }

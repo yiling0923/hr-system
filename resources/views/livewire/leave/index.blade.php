@@ -73,6 +73,11 @@
                             @if ($cell['holiday'])<span class="mhol" title="{{ $cell['holiday'] }}">{{ $cell['holiday'] }}</span>@endif
                         </div>
                     @endforeach
+                    @foreach ($wb['more'] as $ci => $n)
+                        @if ($n > 0)
+                            <div class="mmore" style="left:calc({{ $ci }}*100%/7 + 5px);width:calc(100%/7 - 10px);top:{{ $wb['top'] + $wb['limit'] * 24 }}px" wire:click="pickDay('{{ $week[$ci]['date']->format('Y-m-d') }}')" title="See everyone on leave this day">+{{ $n }} more</div>
+                        @endif
+                    @endforeach
                     @foreach ($wb['segs'] as $g)
                         @php $r = $g['r']; $first = trim(preg_replace('/\(.*?\)/', '', $r->employee->name)); @endphp
                         <div class="msp {{ $ltone[$r->type] ?? 't-Other' }} {{ $r->status === 'Pending' ? 'pend' : '' }}" style="left:calc({{ $g['c0'] }}*100%/7 + 5px);width:calc({{ $g['c1'] - $g['c0'] + 1 }}*100%/7 - 10px);top:{{ $wb['top'] + $g['lane'] * 24 }}px" title="{{ $r->employee->name }} · {{ $r->type }} leave · {{ $r->from_on->format('j M y') }}{{ $r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : '' }} · {{ $r->status }}" wire:click="pickDay('{{ ($r->from_on->gt($week[0]['date']) ? $r->from_on : $week[0]['date'])->format('Y-m-d') }}')">

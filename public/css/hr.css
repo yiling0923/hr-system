@@ -832,3 +832,6 @@ table tbody tr.sel td{background:#d8e5fc}
 .mcd.ph .mhol{background:transparent!important;box-shadow:none;color:#0b6b62!important;padding:0!important;margin-top:0;font-size:12.5px!important;font-weight:800!important;white-space:normal;line-height:1.25}
 .mcd.ph .mhol:before{content:"\2605  "}
 .mcd.ph.oth{opacity:.6}
+/* leave calendar: "+N more" when more than 3 people are away on one day */
+.mmore{position:absolute;height:20px;border-radius:3px;background:#fff;border:1.5px solid #8497c2;color:#2a56c6;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:3;cursor:pointer}
+.mmore:hover{background:#eaf1ff;border-color:#2f5fe8}

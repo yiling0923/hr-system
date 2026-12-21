@@ -508,7 +508,19 @@ class Index extends Component
             }
             $hasHol = collect($week)->contains(fn ($c) => $c['holiday']);
             $top = $hasHol ? 58 : 32;
-            $bars[] = ['segs' => $segs, 'top' => $top, 'height' => max(76, $top + 2 + count($lanes) * 24 + 8)];
+            // show at most 3 people per day; the rest become "+N more" (click the day to see everyone)
+            $limit = 3;
+            $more = array_fill(0, 7, 0);
+            foreach ($segs as $g) {
+                if ($g['lane'] >= $limit) {
+                    for ($c = $g['c0']; $c <= $g['c1']; $c++) {
+                        $more[$c]++;
+                    }
+                }
+            }
+            $segs = array_values(array_filter($segs, fn ($g) => $g['lane'] < $limit));
+            $shown = min(count($lanes), $limit);
+            $bars[] = ['segs' => $segs, 'top' => $top, 'more' => $more, 'limit' => $limit, 'height' => max(76, $top + 2 + $shown * 24 + (array_sum($more) > 0 ? 24 : 0) + 8)];
             $weeks[] = $week;
         }
         $sel = CarbonImmutable::parse($this->calDay);
