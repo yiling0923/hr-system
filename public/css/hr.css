@@ -826,9 +826,9 @@ table tbody tr.sel td{background:#d8e5fc}
 .mcd.oth .mhol{opacity:.7}
 .leg2 i.t-Holiday{background:#0d9488}
 .holkey{background:#0d9488!important}
-/* a public holiday turns the whole day green */
-.mcd.ph,.mcd.ph:hover{background:#0d9488}
-.mcd.ph b{color:#fff}.mcd.td.ph b{background:#fff;color:#0d9488}
-.mcd.ph .mhol{background:transparent!important;box-shadow:none;color:#fff!important;padding:0!important;margin-top:0;font-size:12.5px!important;white-space:normal;line-height:1.25}
-.mcd.ph.oth{opacity:.55}
-.mcd.we.ph{background:#0d9488}
+/* a public holiday: light green day with a thick green edge on the left and a star */
+.mcd.ph,.mcd.ph:hover,.mcd.we.ph{background:#e6f7f4;box-shadow:inset 5px 0 0 #0d9488}
+.mcd.ph b{color:#0b6b62}.mcd.td.ph b{background:#0d9488;color:#fff}
+.mcd.ph .mhol{background:transparent!important;box-shadow:none;color:#0b6b62!important;padding:0!important;margin-top:0;font-size:12.5px!important;font-weight:800!important;white-space:normal;line-height:1.25}
+.mcd.ph .mhol:before{content:"\2605  "}
+.mcd.ph.oth{opacity:.6}
