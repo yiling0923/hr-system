@@ -232,3 +232,26 @@ document.addEventListener('click', function (e) {
   setInterval(function () { document.querySelectorAll('select.cs-native').forEach(paint); }, 500);   // a Livewire update can change a value without an event
   if (document.readyState !== 'loading') all(); else document.addEventListener('DOMContentLoaded', all);
 })();
+
+/* ---- a click anywhere on a table row does what a click on the person's name does ---- */
+(function () {
+  function target(tr) {
+    var w = tr.querySelector('.who');
+    if (!w || w.closest('[data-norow]')) return null;
+    return w;
+  }
+  document.addEventListener('mouseover', function (e) {
+    var tr = e.target.closest && e.target.closest('tbody tr');
+    if (tr && !tr.classList.contains('rowlink') && target(tr)) tr.classList.add('rowlink');
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t.closest) return;
+    var tr = t.closest('tbody tr');
+    if (!tr || !tr.classList.contains('rowlink')) return;
+    if (t.closest('a, button, input, select, textarea, label, .ibtn, .cs-b, .who, [wire\\:click], [onclick], .acts, .cs-p')) return;
+    var w = target(tr); if (!w) return;
+    if (w.tagName === 'A' && w.href) { window.location.href = w.href; return; }
+    w.click();
+  });
+})();

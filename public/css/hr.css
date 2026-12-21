@@ -602,3 +602,12 @@ table tbody tr:nth-child(even) td{background:#e4edfc}
 table tbody tr:hover td{background:#d3e2fa}
 table tbody tr.sel td{background:#cfe0ff}
 th{background:#d3e0f8!important;color:#2c3c60}
+
+/* calendar: smaller */
+.mhead div{padding:0 8px 4px;font-size:10.5px}
+.mcd{padding:4px 8px;gap:2px}.mcd b{width:22px;height:22px;font-size:12px}
+.msp{height:18px!important;font-size:11px;padding:0 7px;border-radius:6px!important}
+.mcd .hol,.mcd .holn{font-size:10.5px;padding:0 6px}
+.leg2{margin-top:8px;gap:12px;font-size:12px}
+/* the whole table row opens the person (like clicking the name) */
+tbody tr.rowlink{cursor:pointer}
