@@ -40,7 +40,7 @@
                         <div class="dpt-t" style="background:#d9f5e8;color:#0b6b43"><small>Teams</small><b>{{ $list->count() }}</b></div>
                         <div class="dpt-t" style="background:#ffeec2;color:#8a5a00"><small>Open Positions</small><b>{{ $open }}</b></div>
                     </div>
-                    <div class="dpt-sec"><h3>Teams</h3><div style="display:flex;gap:6px"><button type="button" class="btn sm" wire:click="addPeople"><x-ic name="users" :size="14" />Add People</button><button type="button" class="btn sm" wire:click="createTeam"><x-ic name="plus" :size="14" />Add Team</button></div></div>
+                    <div class="dpt-sec"><h3>Teams</h3><div style="display:flex;gap:6px"><button type="button" class="btn sm dpt-b1" wire:click="addPeople"><x-ic name="users" :size="14" />Add People</button><button type="button" class="btn sm dpt-b2" wire:click="createTeam"><x-ic name="plus" :size="14" />Add Team</button></div></div>
                     <div class="tw">
                         <table>
                             <thead><tr><th>Team</th><th>People</th><th></th></tr></thead>
