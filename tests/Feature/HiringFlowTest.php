@@ -388,4 +388,20 @@ class HiringFlowTest extends TestCase
         $this->show('Kelvin Lee')->call('openHire')->set('hKind', 'Intern')->set('hStart', today()->addDays(10)->format('Y-m-d'))->set('hSalary', '2000')->call('saveHire');
         $this->assertSame(\App\Enums\EmploymentStatus::Probation, Employee::where('name', 'Kelvin Lee')->first()->status);
     }
+
+    public function test_the_hire_form_offers_the_departments_teams_and_can_start_a_new_one(): void
+    {
+        $this->signInAs('Ellie');
+        $dept = $this->cand('Kelvin Lee')->opening->department;
+        Employee::where('department_id', $dept->id)->limit(2)->update(['team' => 'Platform']);
+        $c = $this->show('Kelvin Lee')->call('openHireNow');
+        $this->assertSame(['Platform'], $c->viewData('deptTeams')->all());
+        $c->set('hTeam', 'Platform')->set('hStart', today()->addDays(10)->format('Y-m-d'))->set('hSalary', '3000')->call('saveHire')->assertHasNoErrors();
+        $this->assertSame('Platform', Employee::where('name', 'Kelvin Lee')->value('team'));
+
+        $d = $this->show('Farah Aziz')->call('openHireNow');
+        $d->set('hTeam', '__new')->set('hStart', today()->addDays(10)->format('Y-m-d'))->set('hSalary', '3000')->call('saveHire')->assertHasErrors('hTeamNew');
+        $d->set('hTeamNew', 'Payments')->call('saveHire')->assertHasNoErrors();
+        $this->assertSame('Payments', Employee::where('name', 'Farah Aziz')->value('team'));
+    }
 }

@@ -280,8 +280,15 @@
                     </div>
                     <div class="row2">
                         <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model="hSalary" inputmode="decimal">@error('hSalary')<div class="ferr">{{ $message }}</div>@enderror</div>
-                        <div class="fld"><label>Team (Optional)</label><input wire:model="hTeam" maxlength="60">@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        @if ($deptTeams->isNotEmpty())
+                            <div class="fld"><label>Team (Optional)</label><select wire:model.live="hTeam"><option value="">No Team</option>@foreach ($deptTeams as $t)<option value="{{ $t }}">{{ $t }}</option>@endforeach<option value="__new">New Team…</option></select>@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        @else
+                            <div class="fld"><label>Team (Optional)</label><input wire:model="hTeam" maxlength="60" placeholder="This department has no teams yet">@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        @endif
                     </div>
+                    @if ($hTeam === '__new')
+                        <div class="row2"><div class="fld"><label>New Team Name<span class="req">*</span></label><input wire:model="hTeamNew" maxlength="60">@error('hTeamNew')<div class="ferr">{{ $message }}</div>@enderror</div><div></div></div>
+                    @endif
                     <p class="small muted" style="margin:0">{{ $hKind === 'Intern' ? 'Interns can be 3 or 6 months; afterwards they can be moved to probation and stay in the company.' : 'Probation can be 1 to 6 months; the Head of Department decides at the end.' }} Saving creates the employee record and the onboarding checklist straight away. There is no extra approval step.</p>
                 </div>
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Hire And Start Onboarding</button></div>

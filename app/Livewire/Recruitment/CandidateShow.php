@@ -78,6 +78,9 @@ class CandidateShow extends Component
 
     public string $hTeam = '';
 
+    /** A team that does not exist yet, typed when "New Team" is chosen. */
+    public string $hTeamNew = '';
+
     public string $hLevel = 'Junior 1';
 
     // result: the scorecard is filled in the same step
@@ -426,6 +429,7 @@ class CandidateShow extends Component
         $this->hStart = today()->addDays(14)->format('Y-m-d');
         $this->hSalary = $this->candidate->expected_salary_sen ? number_format($this->candidate->expected_salary_sen / 100, 2, '.', '') : '';
         $this->hTeam = '';
+        $this->hTeamNew = '';
         $this->modal = 'hire';
         $this->resetValidation();
     }
@@ -448,11 +452,12 @@ class CandidateShow extends Component
             'hStart' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'hSalary' => ['required', new Money, fn ($a, $v, $fail) => (float) $v > 0 ?: $fail('Enter the monthly salary.')],
             'hTeam' => ['nullable', 'string', 'max:60'],
-        ], ['hStart.after_or_equal' => 'The start date cannot be in the past.'], ['hKind' => 'type', 'hMonths' => 'period', 'hLevel' => 'level', 'hStart' => 'start date', 'hSalary' => 'salary']);
+            'hTeamNew' => [$this->hTeam === '__new' ? 'required' : 'nullable', 'string', 'max:60'],
+        ], ['hStart.after_or_equal' => 'The start date cannot be in the past.'], ['hKind' => 'type', 'hMonths' => 'period', 'hLevel' => 'level', 'hStart' => 'start date', 'hSalary' => 'salary', 'hTeamNew' => 'team name']);
 
         $emp = Hiring::hire($this->candidate, [
             'kind' => $this->hKind, 'months' => (int) $this->hMonths, 'level' => $this->hKind === 'Intern' ? null : $this->hLevel,
-            'start_on' => $this->hStart, 'salary_sen' => (int) round(((float) $this->hSalary) * 100), 'team' => trim($this->hTeam) ?: null,
+            'start_on' => $this->hStart, 'salary_sen' => (int) round(((float) $this->hSalary) * 100), 'team' => (trim($this->hTeam === '__new' ? $this->hTeamNew : $this->hTeam)) ?: null,
         ], $this->me());
 
         session()->flash('status', "{$emp->name} hired as {$emp->code}. Onboarding started.");
@@ -621,6 +626,7 @@ class CandidateShow extends Component
             'nextRound' => $manage ? $this->nextRound() : null,
             'canToHire' => $manage && in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::Reviewing, CandidateStage::HireDecision], true) && $ivs->contains('result', 'Passed'),
             'people' => $this->modal === 'invite' ? Employee::active()->where('department_id', $c->opening->department_id)->orderByRaw('id = '.(int) ($c->opening->department->head_employee_id ?: 0).' desc')->orderBy('name')->get() : ($this->modal === 'book' ? Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->is_hr || $e->level->rank() <= Level::Senior1->rank())->values() : collect()),
+            'deptTeams' => $this->modal === 'hire' ? \App\Models\Employee::active()->where('department_id', $c->opening->department_id)->whereNotNull('team')->where('team', '!=', '')->distinct()->orderBy('team')->pluck('team') : collect(),
             'criteria' => InterviewScorecard::CRITERIA, 'languages' => InterviewScorecard::LANGUAGES,
             'cardIv' => in_array($this->modal, ['card', 'result', 'editiv', 'invite'], true) && $this->interviewId ? $ivs->firstWhere('id', $this->interviewId) : null,
         ]);
