@@ -143,17 +143,16 @@
         <div class="card">
             <div class="calbar">
                 <div class="calnav">
-                    <button type="button" class="ibtn" wire:click="shiftMonth(-1)" data-tip="Previous Month"><x-ic name="back" :size="15" /></button>
-                    <h3>{{ $monthDate->format('F Y') }}</h3>
-                    <button type="button" class="ibtn" wire:click="shiftMonth(1)" data-tip="Next Month"><span style="display:inline-block;transform:rotate(180deg);line-height:0"><x-ic name="back" :size="15" /></span></button>
-                    <button type="button" class="btn sm" wire:click="thisMonth">This Month</button>
+                    <button type="button" class="ibtn" wire:click="shiftBdMonth(-1)" data-tip="Previous Month"><x-ic name="back" :size="15" /></button>
+                    <h3>{{ $bdMonthDate->format('F Y') }}</h3>
+                    <button type="button" class="ibtn" wire:click="shiftBdMonth(1)" data-tip="Next Month"><span style="display:inline-block;transform:rotate(180deg);line-height:0"><x-ic name="back" :size="15" /></span></button>
+                    <button type="button" class="btn sm" wire:click="thisBdMonth">This Month</button>
                 </div>
                 <div class="bdv">
                     <button type="button" class="{{ $bdView === 'list' ? 'on' : '' }}" wire:click="setBdView('list')"><x-ic name="list" :size="14" />List</button>
                     <button type="button" class="{{ $bdView === 'calendar' ? 'on' : '' }}" wire:click="setBdView('calendar')"><x-ic name="calendar" :size="14" />Calendar</button>
                 </div>
             </div>
-            <p class="muted small" style="margin:0 12px 8px">Every employee gets a birthday reward ({{ implode(' / ', $rewardChoices) }}) and 1 paid birthday leave day in their birthday month. The reward is given outside payroll.</p>
             <div class="tb">
                 <div class="sbx"><x-ic name="search" :size="17" /><input wire:model.live.debounce.250ms="search" placeholder="Search by name, ID or department…" autocomplete="off"></div>
                 <div class="tbf"><span class="cnt">{{ $birthdays->count() }} People</span></div>
@@ -162,7 +161,7 @@
                 <div class="bdcal">
                     <div class="bdh">@foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $dn)<div>{{ $dn }}</div>@endforeach</div>
                     @foreach ($bdWeeks as $wi => $week)
-                        <div class="bdw" wire:key="bdw{{ $wi }}-{{ $month }}">
+                        <div class="bdw" wire:key="bdw{{ $wi }}-{{ $bdMonth }}">
                             @foreach ($week as $cell)
                                 <div class="bdd {{ $cell['in'] ? '' : 'oth' }} {{ $cell['weekend'] ? 'we' : '' }} {{ $cell['date']->isToday() ? 'td' : '' }} {{ $cell['people']->isNotEmpty() ? 'has' : '' }}">
                                     <b>{{ $cell['date']->day }}</b>
@@ -300,7 +299,7 @@
 
     @if ($giftPerson)
         <div class="ov" wire:key="gift-modal"><form class="mdl" wire:submit="saveGift">
-            <div class="mh"><div class="mt"><h3>Birthday Reward</h3><div class="ms">{{ $giftPerson->name }} · {{ $monthDate->format('F Y') }}</div></div><button type="button" class="ibtn" wire:click="$set('giftFor', null)"><x-ic name="x" /></button></div>
+            <div class="mh"><div class="mt"><h3>Birthday Reward</h3><div class="ms">{{ $giftPerson->name }} · {{ $bdMonthDate->format('F Y') }}</div></div><button type="button" class="ibtn" wire:click="$set('giftFor', null)"><x-ic name="x" /></button></div>
             <div class="mb"><div class="fld"><label>Reward<span class="req">*</span></label><select wire:model="giftReward">@foreach ($rewardChoices as $rc)<option>{{ $rc }}</option>@endforeach</select>@error('giftReward')<div class="ferr">{{ $message }}</div>@enderror</div><div class="fld"><label>Given On<span class="req">*</span></label><input type="date" wire:model="giftOn" max="{{ today()->format('Y-m-d') }}">@error('giftOn')<div class="ferr">{{ $message }}</div>@enderror</div><div class="fld"><label>Note (Optional)</label><input wire:model="giftNote" maxlength="120" placeholder="e.g. Handed over at the team lunch">@error('giftNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('giftFor', null)">Cancel</button><button class="btn pri">Mark As Given</button></div>
         </form></div>

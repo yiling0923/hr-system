@@ -373,7 +373,7 @@ class LeaveScreensTest extends TestCase
     public function test_an_unused_gift_is_overdue_once_the_month_has_passed(): void
     {
         $this->signInAs('Ellie');
-        $p = Livewire::test(Index::class)->set('tab', 'birthdays')->set('month', '2026-02');   // February: already over
+        $p = Livewire::test(Index::class)->set('tab', 'birthdays')->set('bdMonth', '2026-02');   // February: already over
         $ff = $p->viewData('birthdays');
         $this->assertTrue($ff->isEmpty() || $ff->every(fn ($b) => $b['giftState'] === 'Overdue'));
     }
@@ -439,11 +439,20 @@ class LeaveScreensTest extends TestCase
     {
         $this->signInAs('Ellie');
         $e = Employee::where('name', 'Rex')->firstOrFail();
-        $c = Livewire::test(Index::class)->set('tab', 'birthdays')->set('month', $e->date_of_birth->format('Y').'-'.$e->date_of_birth->format('m'))->call('setBdView', 'calendar');
+        $c = Livewire::test(Index::class)->set('tab', 'birthdays')->set('bdMonth', $e->date_of_birth->format('Y').'-'.$e->date_of_birth->format('m'))->call('setBdView', 'calendar');
         $weeks = collect($c->viewData('bdWeeks'));
         $this->assertGreaterThan(0, $weeks->count());
         $names = $weeks->flatten(1)->flatMap(fn ($cell) => $cell['people']->map(fn ($b) => $b['e']->name))->all();
         $this->assertContains('Rex', $names);
         $c->assertSee('Calendar')->assertSee('bdcal', false);
+    }
+
+    public function test_the_birthdays_month_is_separate_from_the_calendar_month(): void
+    {
+        $this->signInAs('Ellie');
+        $c = Livewire::test(Index::class)->set('tab', 'calendar')->set('month', '2026-05');
+        $c->set('tab', 'birthdays')->call('shiftBdMonth', 1)->assertSet('month', '2026-05');
+        $this->assertSame('2026-04', $c->get('bdMonth'));
+        $c->call('thisBdMonth')->assertSet('month', '2026-05');
     }
 }

@@ -31,6 +31,10 @@ class Index extends Component
     #[Url(as: 'month', except: '')]
     public string $month = '';
 
+    /** The Birthdays tab has its own month, separate from the Calendar tab. */
+    #[Url(as: 'bmonth', except: '')]
+    public string $bdMonth = '';
+
     #[Url(as: 'q', except: '')]
     public string $search = '';
 
@@ -111,6 +115,25 @@ class Index extends Component
         return Auth::user()->employee;
     }
 
+    private function selectedBdMonth(): CarbonImmutable
+    {
+        try {
+            return CarbonImmutable::createFromFormat('Y-m-d', ($this->bdMonth ?: today()->format('Y-m')).'-01')->startOfDay();
+        } catch (\Throwable) {
+            return today()->toImmutable()->startOfMonth();
+        }
+    }
+
+    public function shiftBdMonth(int $by): void
+    {
+        $this->bdMonth = $this->selectedBdMonth()->addMonths($by)->format('Y-m');
+    }
+
+    public function thisBdMonth(): void
+    {
+        $this->bdMonth = today()->format('Y-m');
+    }
+
     private function selectedMonth(): CarbonImmutable
     {
         try {
@@ -136,7 +159,7 @@ class Index extends Component
     /** Birthdays laid out on a month grid: weeks of seven days, each with the people born on it. */
     private function birthdayWeeks(Collection $birthdays): array
     {
-        $m = $this->selectedMonth();
+        $m = $this->selectedBdMonth();
         $byDay = $birthdays->groupBy(fn ($b) => $b['bday']->format('Y-m-d'));
         $weeks = [];
         for ($d = $m->startOfWeek(); $d->lte($m->endOfMonth()); $d = $d->addWeek()) {
@@ -470,7 +493,7 @@ class Index extends Component
         abort_unless($this->me()->isHr(), 403);
         $this->validate(['giftNote' => ['nullable', 'string', 'max:120'], 'giftOn' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'], 'giftReward' => ['required', 'string', 'max:40']], [], ['giftNote' => 'note', 'giftOn' => 'date']);
         $e = Employee::findOrFail($this->giftFor);
-        if ($this->run(fn () => Leave::giveGift($e, $this->me(), trim($this->giftNote) ?: null, $this->selectedMonth()->year, $this->giftOn, $this->giftReward))) {
+        if ($this->run(fn () => Leave::giveGift($e, $this->me(), trim($this->giftNote) ?: null, $this->selectedBdMonth()->year, $this->giftOn, $this->giftReward))) {
             $this->dispatch('toast', message: "Reward for {$e->name} marked as given");
         }
         $this->giftFor = null;
@@ -479,7 +502,7 @@ class Index extends Component
     public function undoGift(int $employeeId): void
     {
         abort_unless($this->me()->isHr(), 403);
-        Leave::undoGift(Employee::findOrFail($employeeId), $this->me(), $this->selectedMonth()->year);
+        Leave::undoGift(Employee::findOrFail($employeeId), $this->me(), $this->selectedBdMonth()->year);
         $this->dispatch('toast', message: 'Reward marked as not given');
     }
 
@@ -565,7 +588,7 @@ class Index extends Component
 
     private function birthdays(): Collection
     {
-        $m = $this->selectedMonth();
+        $m = $this->selectedBdMonth();
         $year = $m->year;
         $gifts = BirthdayGift::where('year', $year)->get()->keyBy('employee_id');
         $leaves = LeaveRequest::where('type', 'Birthday')->whereIn('status', ['Pending', 'Approved'])->whereYear('from_on', $year)->whereMonth('from_on', $m->month)->get()->groupBy('employee_id');
@@ -636,12 +659,13 @@ class Index extends Component
             'approveCount' => $approveCount,
             'weeks' => $cal['weeks'] ?? [], 'bars' => $cal['bars'] ?? [], 'calPeople' => $cal['people'] ?? 0, 'calDayInfo' => $cal['day'] ?? null,
             'monthDate' => $this->selectedMonth(),
+            'bdMonthDate' => $this->selectedBdMonth(),
             'birthdays' => $birthdays,
             'bdWeeks' => $this->tab === 'birthdays' && $this->bdView === 'calendar' ? $this->birthdayWeeks($birthdays) : [],
             'bdStats' => [
                 'total' => $birthdays->count(), 'toGive' => $birthdays->where('gift', null)->count(), 'given' => $birthdays->whereNotNull('gift')->count(),
                 'leave' => $birthdays->filter(fn ($b) => in_array($b['leave'], ['Used', 'Booked'], true))->count(),
-                'overdue' => $this->selectedMonth()->endOfMonth()->lt(today()),
+                'overdue' => $this->selectedBdMonth()->endOfMonth()->lt(today()),
             ],
             'balances' => [
                 'Annual' => Leave::left($me, 'Annual'), 'Sick' => Leave::left($me, 'Sick'), 'Other' => Leave::left($me, 'Other'),
