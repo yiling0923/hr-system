@@ -855,3 +855,5 @@ table tbody tr.sel td{background:#d8e5fc}
 .bdp.gv{background:#d9f5e8;color:#0b6b43}.bdp:hover{filter:brightness(.96)}
 .bdl{display:flex;gap:16px;padding:10px 12px 2px;font-size:12px;color:#6b7896}.bdl span{display:inline-flex;align-items:center;gap:6px}
 .bdp-k{width:12px;height:12px;border-radius:3px;background:#fde4ef;display:inline-block}.bdp-k.gv{background:#d9f5e8}
+.sg-f textarea{width:100%;border:1px solid #cfd9ee;border-radius:10px;padding:9px 12px;background:#fff;font:inherit;color:inherit;resize:vertical}
+.sg-f textarea:focus{outline:none;border-color:#2f5fe8;box-shadow:0 0 0 3px rgba(47,95,232,.14)}

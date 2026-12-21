@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\BirthdayGift;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
+use App\Models\Setting;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -268,16 +269,27 @@ class Leave
         }
     }
 
-    // ---- birthday gift (RM 100, outside payroll) ----
+    // ---- birthday reward (given outside payroll; the choices are on the Settings page) ----
 
-    public static function giveGift(Employee $target, Employee $hr, ?string $note = null, ?int $year = null, ?string $on = null): BirthdayGift
+    /** @return list<string> the reward choices, first is the default */
+    public static function rewardChoices(): array
+    {
+        $lines = preg_split('/\R/', (string) Setting::get('birthday_rewards')) ?: [];
+        $out = array_values(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 40), $lines)));
+
+        return $out ?: ['RM 100'];
+    }
+
+    public static function giveGift(Employee $target, Employee $hr, ?string $note = null, ?int $year = null, ?string $on = null, ?string $reward = null): BirthdayGift
     {
         $year ??= (int) today()->format('Y');
         if (BirthdayGift::where('employee_id', $target->id)->where('year', $year)->exists()) {
-            self::fail('gift', 'This gift is already marked as given.');
+            self::fail('gift', 'This reward is already marked as given.');
         }
-        $g = BirthdayGift::create(['employee_id' => $target->id, 'year' => $year, 'given_on' => $on ?: today(), 'given_by' => $hr->id, 'note' => $note ? mb_substr($note, 0, 120) : null]);
-        Audit::record('Birthday Gift Given', $target->name, 'RM 100 for '.$year.($note ? ". {$note}" : ''), $target, null, null, $hr);
+        $choices = self::rewardChoices();
+        $reward = in_array($reward, $choices, true) ? $reward : $choices[0];
+        $g = BirthdayGift::create(['employee_id' => $target->id, 'year' => $year, 'given_on' => $on ?: today(), 'given_by' => $hr->id, 'note' => $note ? mb_substr($note, 0, 120) : null, 'reward' => $reward]);
+        Audit::record('Birthday Gift Given', $target->name, $reward.' for '.$year.($note ? ". {$note}" : ''), $target, null, null, $hr);
 
         return $g;
     }

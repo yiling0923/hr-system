@@ -11,7 +11,7 @@
             <p class="sub">{{ now()->format('D j M y') }} · {{ $me->roleLabel() }} · {{ $me->department->name }}@if ($mgr) · {{ $waiting->whereNotIn('kind', ['Leave Notice', 'Exit'])->count() ? $waiting->whereNotIn('kind', ['Leave Notice', 'Exit'])->count().' need your decision' : 'nothing waiting for you' }}@if ($waiting->whereIn('kind', ['Leave Notice', 'Exit'])->count()) · {{ $waiting->whereIn('kind', ['Leave Notice', 'Exit'])->count() }} {{ $waiting->whereIn('kind', ['Leave Notice', 'Exit'])->count() === 1 ? 'notice' : 'notices' }}@endif @endif</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-            @unless ($me->isSystem())<a class="btn" href="{{ route('leave', ['request' => 1]) }}"><x-ic name="plus" :size="15" />Request Leave</a>@endunless
+            @unless ($me->isSystem())<a class="btn" href="{{ route('leave', ['request' => 1]) }}"><x-ic name="plus" :size="15" />Apply Leave</a>@endunless
             @if ($me->canRecruit())<a class="btn pri" href="{{ route('candidates.create') }}"><x-ic name="userplus" :size="15" />Add Candidate</a>@endif
         </div>
     </div>

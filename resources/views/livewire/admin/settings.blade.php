@@ -38,5 +38,11 @@
             <div class="sg-r"><div class="sg-l"><b>Hours Each Day<span class="req">*</span></b><span>A day shorter than this is a short day.</span></div>
                 <div class="sg-f" style="max-width:200px"><input wire:model="hours" inputmode="decimal" maxlength="5">@error('hours')<div class="ferr">{{ $message }}</div>@enderror</div></div>
         </div>
+
+        <div class="sg-sec">
+            <div class="sg-h">Birthday Rewards</div>
+            <div class="sg-r"><div class="sg-l"><b>Reward Choices<span class="req">*</span></b><span>One per line, for example "RM 100" or "Birthday cake". HR picks one when marking a reward as given. The first line is the default.</span></div>
+                <div class="sg-f"><textarea wire:model="rewards" rows="4" maxlength="600" placeholder="RM 100"></textarea>@error('rewards')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+        </div>
     </div>
 </div>

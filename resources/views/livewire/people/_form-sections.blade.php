@@ -1,7 +1,7 @@
 @php $err = fn ($k) => $errors->has($k) ? 'bad' : ''; @endphp
         <div class="card efc">
             <h3>I. Personal Information</h3>
-            <div class="muted small" style="margin:-4px 0 12px">Date of birth is used for birthday leave and the birthday gift. For a passport holder, type it from the passport.</div>
+            <div class="muted small" style="margin:-4px 0 12px">Date of birth is used for birthday leave and the birthday reward. For a passport holder, type it from the passport.</div>
             <div class="fld"><label>Current Address<span class="req">*</span></label><textarea wire:model.blur="address" rows="2" class="{{ $err('address') }}"></textarea>@error('address')<div class="ferr">{{ $message }}</div>@enderror</div>
             <div class="fgrid fg3">
                 <div class="fld"><label>Nationality<span class="req">*</span></label><input wire:model.blur="nationality" class="{{ $err('nationality') }}">@error('nationality')<div class="ferr">{{ $message }}</div>@enderror</div>

@@ -5,7 +5,7 @@
 <div>
     <div class="top">
         <div><h1>Leave</h1><p class="sub">Requests are sent for approval. Weekends and public holidays are not counted.</p></div>
-        <div><button type="button" class="btn pri" wire:click="openRequest"><x-ic name="plus" :size="15" />Request Leave</button></div>
+        <div><button type="button" class="btn pri" wire:click="openRequest"><x-ic name="plus" :size="15" />Apply Leave</button></div>
     </div>
 
     <div class="grid g5" style="margin-bottom:16px">
@@ -136,8 +136,8 @@
     @elseif ($tab === 'birthdays' && $canBirthdays)
         <div class="grid g4" style="margin-bottom:var(--gap)">
             <x-tile><x-slot name="label">Birthdays</x-slot> {{ $bdStats['total'] }}</x-tile>
-            <x-tile><x-slot name="label">Gifts To Give (RM {{ number_format($bdStats['toGive'] * 100) }})</x-slot> <span style="color:{{ $bdStats['toGive'] && $bdStats['overdue'] ? '#dc2626' : ($bdStats['toGive'] ? '#d97706' : 'inherit') }}">{{ $bdStats['toGive'] }}</span></x-tile>
-            <x-tile><x-slot name="label">Gifts Given</x-slot> <span style="color:#16a34a">{{ $bdStats['given'] }}</span></x-tile>
+            <x-tile><x-slot name="label">Rewards To Give</x-slot> <span style="color:{{ $bdStats['toGive'] && $bdStats['overdue'] ? '#dc2626' : ($bdStats['toGive'] ? '#d97706' : 'inherit') }}">{{ $bdStats['toGive'] }}</span></x-tile>
+            <x-tile><x-slot name="label">Rewards Given</x-slot> <span style="color:#16a34a">{{ $bdStats['given'] }}</span></x-tile>
             <x-tile><x-slot name="label">Birthday Leave Used Or Booked</x-slot> <span style="color:#7c3aed">{{ $bdStats['leave'] }}</span></x-tile>
         </div>
         <div class="card">
@@ -153,7 +153,7 @@
                     <button type="button" class="{{ $bdView === 'calendar' ? 'on' : '' }}" wire:click="setBdView('calendar')"><x-ic name="calendar" :size="14" />Calendar</button>
                 </div>
             </div>
-            <p class="muted small" style="margin:0 12px 8px">Every employee gets RM 100 and 1 paid birthday leave day in their birthday month. The gift is given outside payroll.</p>
+            <p class="muted small" style="margin:0 12px 8px">Every employee gets a birthday reward ({{ implode(' / ', $rewardChoices) }}) and 1 paid birthday leave day in their birthday month. The reward is given outside payroll.</p>
             <div class="tb">
                 <div class="sbx"><x-ic name="search" :size="17" /><input wire:model.live.debounce.250ms="search" placeholder="Search by name, ID or department…" autocomplete="off"></div>
                 <div class="tbf"><span class="cnt">{{ $birthdays->count() }} People</span></div>
@@ -167,18 +167,18 @@
                                 <div class="bdd {{ $cell['in'] ? '' : 'oth' }} {{ $cell['weekend'] ? 'we' : '' }} {{ $cell['date']->isToday() ? 'td' : '' }} {{ $cell['people']->isNotEmpty() ? 'has' : '' }}">
                                     <b>{{ $cell['date']->day }}</b>
                                     @foreach ($cell['people'] as $b)
-                                        <a class="bdp {{ $b['gift'] ? 'gv' : '' }}" href="{{ route('people.show', $b['e']) }}" title="{{ $b['e']->name }} turns {{ $b['bday']->year - $b['e']->date_of_birth->year }} · {{ $b['e']->department->name }} · gift: {{ $b['giftLabel'] }}"><x-ic name="heart" :size="12" /><span>{{ trim(preg_replace('/\(.*?\)/', '', $b['e']->name)) }}</span><em>{{ $b['bday']->year - $b['e']->date_of_birth->year }}</em></a>
+                                        <a class="bdp {{ $b['gift'] ? 'gv' : '' }}" href="{{ route('people.show', $b['e']) }}" title="{{ $b['e']->name }} turns {{ $b['bday']->year - $b['e']->date_of_birth->year }} · {{ $b['e']->department->name }} · reward: {{ $b['giftLabel'] }}"><x-ic name="heart" :size="12" /><span>{{ trim(preg_replace('/\(.*?\)/', '', $b['e']->name)) }}</span><em>{{ $b['bday']->year - $b['e']->date_of_birth->year }}</em></a>
                                     @endforeach
                                 </div>
                             @endforeach
                         </div>
                     @endforeach
-                    <div class="bdl"><span><i class="bdp-k"></i>Gift Not Given Yet</span><span><i class="bdp-k gv"></i>Gift Given</span></div>
+                    <div class="bdl"><span><i class="bdp-k"></i>Reward Not Given Yet</span><span><i class="bdp-k gv"></i>Reward Given</span></div>
                 </div>
             @else
             <div class="tw">
                 <table>
-                    <thead><tr><th>ID</th><th>Employee</th><th>Department</th><th>Birthday</th><th>Age</th><th>Birthday Leave</th><th>RM 100 Gift</th>@if ($me->isHr())<th></th>@endif</tr></thead>
+                    <thead><tr><th>ID</th><th>Employee</th><th>Department</th><th>Birthday</th><th>Age</th><th>Birthday Leave</th><th>Rewards</th>@if ($me->isHr())<th></th>@endif</tr></thead>
                     <tbody>
                     @forelse ($birthdays as $b)
                         @php $e = $b['e']; @endphp
@@ -192,8 +192,8 @@
                             <td><span class="badge {{ $b['giftBadge'] }}">{{ $b['giftLabel'] }}</span>@if ($b['gift'] && $b['gift']->note) <span class="muted small">{{ $b['gift']->note }}</span>@endif</td>
                             @if ($me->isHr())
                                 <td><div class="acts">
-                                    @if ($b['gift'])<button type="button" class="ibtn no" wire:click="undoGift({{ $e->id }})" wire:confirm="Mark the gift for {{ $e->name }} as not given?" data-tip="Undo — Mark As Not Given"><x-ic name="redo" :size="15" /></button>
-                                    @else<button type="button" class="ibtn ok" wire:click="openGift({{ $e->id }})" data-tip="Mark Gift As Given"><x-ic name="check" :size="15" /></button>@endif
+                                    @if ($b['gift'])<button type="button" class="ibtn no" wire:click="undoGift({{ $e->id }})" wire:confirm="Mark the reward for {{ $e->name }} as not given?" data-tip="Undo — Mark As Not Given"><x-ic name="redo" :size="15" /></button>
+                                    @else<button type="button" class="ibtn ok" wire:click="openGift({{ $e->id }})" data-tip="Mark Reward As Given"><x-ic name="check" :size="15" /></button>@endif
                                 </div></td>
                             @endif
                         </tr>
@@ -210,7 +210,7 @@
     {{-- ===== request form ===== --}}
     @if ($requestOpen)
         <div class="ov" wire:key="request-modal"><form class="mdl wide" wire:submit="sendRequest">
-            <div class="mh"><div class="mt"><h3>Request Leave</h3></div><button type="button" class="ibtn" wire:click="$set('requestOpen', false)"><x-ic name="x" /></button></div>
+            <div class="mh"><div class="mt"><h3>Apply Leave</h3></div><button type="button" class="ibtn" wire:click="$set('requestOpen', false)"><x-ic name="x" /></button></div>
             <div class="mb">
                 @php $dots = ['Annual' => '#6b8fe8', 'Sick' => '#e98a8a', 'Unpaid' => '#a3adbd', 'Other' => '#a98ae8', 'Birthday' => '#e08fb5']; @endphp
                 <div class="fld"><label>Leave Type</label>
@@ -293,8 +293,8 @@
 
     @if ($giftPerson)
         <div class="ov" wire:key="gift-modal"><form class="mdl" wire:submit="saveGift">
-            <div class="mh"><div class="mt"><h3>Birthday Gift</h3><div class="ms">{{ $giftPerson->name }} · RM 100 · {{ $monthDate->format('F Y') }}</div></div><button type="button" class="ibtn" wire:click="$set('giftFor', null)"><x-ic name="x" /></button></div>
-            <div class="mb"><div class="fld"><label>Given On<span class="req">*</span></label><input type="date" wire:model="giftOn" max="{{ today()->format('Y-m-d') }}">@error('giftOn')<div class="ferr">{{ $message }}</div>@enderror</div><div class="fld"><label>Note (Optional)</label><input wire:model="giftNote" maxlength="120" placeholder="e.g. Handed over at the team lunch">@error('giftNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+            <div class="mh"><div class="mt"><h3>Birthday Reward</h3><div class="ms">{{ $giftPerson->name }} · {{ $monthDate->format('F Y') }}</div></div><button type="button" class="ibtn" wire:click="$set('giftFor', null)"><x-ic name="x" /></button></div>
+            <div class="mb"><div class="fld"><label>Reward<span class="req">*</span></label><select wire:model="giftReward">@foreach ($rewardChoices as $rc)<option>{{ $rc }}</option>@endforeach</select>@error('giftReward')<div class="ferr">{{ $message }}</div>@enderror</div><div class="fld"><label>Given On<span class="req">*</span></label><input type="date" wire:model="giftOn" max="{{ today()->format('Y-m-d') }}">@error('giftOn')<div class="ferr">{{ $message }}</div>@enderror</div><div class="fld"><label>Note (Optional)</label><input wire:model="giftNote" maxlength="120" placeholder="e.g. Handed over at the team lunch">@error('giftNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('giftFor', null)">Cancel</button><button class="btn pri">Mark As Given</button></div>
         </form></div>
     @endif

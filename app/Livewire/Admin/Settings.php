@@ -31,6 +31,8 @@ class Settings extends Component
 
     public string $hours = '';
 
+    public string $rewards = '';
+
     public const DAYS = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'];
 
     public function mount(): void
@@ -48,6 +50,7 @@ class Settings extends Component
         $this->timezone = config('app.timezone');
         $days = array_filter(array_map('intval', explode(',', Setting::get('work_days') ?: '1,2,3,4,5')));
         $this->workDays = array_map('strval', $days ?: [1, 2, 3, 4, 5]);
+        $this->rewards = implode("\n", \App\Support\Leave::rewardChoices());
         $this->earliest = config('hr.attendance.earliest');
         $this->latest = config('hr.attendance.latest');
         $this->hours = rtrim(rtrim(number_format(((int) config('hr.attendance.required_minutes')) / 60, 2, '.', ''), '0'), '.');
@@ -70,16 +73,23 @@ class Settings extends Component
             'earliest' => ['required', 'date_format:H:i'],
             'latest' => ['required', 'date_format:H:i', 'after:earliest'],
             'hours' => ['required', 'numeric', 'min:1', 'max:12'],
+            'rewards' => ['required', 'string', 'max:600', function ($a, $v, $fail) {
+                $n = count(array_filter(array_map('trim', preg_split('/\R/', (string) $v))));
+                if ($n < 1 || $n > 10) {
+                    $fail('Give between 1 and 10 reward choices, one per line.');
+                }
+            }],
         ], [
             'workDays.required' => 'Pick at least one working day.', 'workDays.min' => 'Pick at least one working day.',
             'latest.after' => 'The on-time limit must be later than the earliest arrival.',
-        ], ['companyName' => 'company name', 'productName' => 'system name', 'earliest' => 'earliest arrival', 'latest' => 'on-time limit', 'hours' => 'hours per day', 'workDays' => 'working days']);
+        ], ['companyName' => 'company name', 'productName' => 'system name', 'earliest' => 'earliest arrival', 'latest' => 'on-time limit', 'hours' => 'hours per day', 'workDays' => 'working days', 'rewards' => 'reward choices']);
 
         $days = collect($this->workDays)->map(fn ($d) => (int) $d)->filter(fn ($d) => $d >= 1 && $d <= 7)->unique()->sort()->values()->implode(',');
         $new = [
             'company_name' => $this->companyName, 'product_name' => $this->productName, 'company_initials' => $this->initials,
             'company_tagline' => $this->tagline, 'timezone' => $this->timezone, 'work_days' => $days,
             'work_earliest' => $this->earliest, 'work_latest' => $this->latest, 'work_minutes' => (string) (int) round(((float) $this->hours) * 60),
+            'birthday_rewards' => implode("\n", array_map(fn ($l) => mb_substr($l, 0, 40), array_values(array_filter(array_map('trim', preg_split('/\R/', $this->rewards)))))),
         ];
         $old = [];
         $changed = [];

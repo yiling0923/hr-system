@@ -367,4 +367,16 @@ class LeaveRulesTest extends TestCase
         Leave::undoGift($rex, $hr);
         $this->assertSame(0, BirthdayGift::count());
     }
+
+    public function test_the_birthday_reward_is_chosen_from_the_settings_list(): void
+    {
+        \App\Models\Setting::put('birthday_rewards', "RM 100\nBirthday cake\nGift voucher");
+        $this->assertSame(['RM 100', 'Birthday cake', 'Gift voucher'], Leave::rewardChoices());
+        $hr = $this->emp('Ellie');
+        $rex = $this->emp('Rex');
+        $g = Leave::giveGift($rex, $hr, null, 2026, '2026-03-16', 'Birthday cake');
+        $this->assertSame('Birthday cake', $g->reward);
+        $other = Leave::giveGift($this->emp('Chris'), $hr, null, 2026, '2026-03-16', 'Something not on the list');
+        $this->assertSame('RM 100', $other->reward, 'an unknown reward falls back to the default');
+    }
 }

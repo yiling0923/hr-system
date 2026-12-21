@@ -87,6 +87,8 @@ class Index extends Component
 
     public string $giftNote = '';
 
+    public string $giftReward = '';
+
     /** /leave?request=1 opens the request form straight away (the dashboard button and the Ctrl K quick action use it). */
     #[Url(as: 'request', except: '')]
     public string $request = '';
@@ -455,16 +457,17 @@ class Index extends Component
         abort_unless($this->me()->isHr(), 403);
         $this->giftFor = $employeeId;
         $this->giftNote = '';
+        $this->giftReward = Leave::rewardChoices()[0];
         $this->giftOn = today()->format('Y-m-d');
     }
 
     public function saveGift(): void
     {
         abort_unless($this->me()->isHr(), 403);
-        $this->validate(['giftNote' => ['nullable', 'string', 'max:120'], 'giftOn' => ['required', 'date_format:Y-m-d', 'before_or_equal:today']], [], ['giftNote' => 'note', 'giftOn' => 'date']);
+        $this->validate(['giftNote' => ['nullable', 'string', 'max:120'], 'giftOn' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'], 'giftReward' => ['required', 'string', 'max:40']], [], ['giftNote' => 'note', 'giftOn' => 'date']);
         $e = Employee::findOrFail($this->giftFor);
-        if ($this->run(fn () => Leave::giveGift($e, $this->me(), trim($this->giftNote) ?: null, $this->selectedMonth()->year, $this->giftOn))) {
-            $this->dispatch('toast', message: "Gift for {$e->name} marked as given");
+        if ($this->run(fn () => Leave::giveGift($e, $this->me(), trim($this->giftNote) ?: null, $this->selectedMonth()->year, $this->giftOn, $this->giftReward))) {
+            $this->dispatch('toast', message: "Reward for {$e->name} marked as given");
         }
         $this->giftFor = null;
     }
@@ -473,7 +476,7 @@ class Index extends Component
     {
         abort_unless($this->me()->isHr(), 403);
         Leave::undoGift(Employee::findOrFail($employeeId), $this->me(), $this->selectedMonth()->year);
-        $this->dispatch('toast', message: 'Gift marked as not given');
+        $this->dispatch('toast', message: 'Reward marked as not given');
     }
 
     // ---- data for the tabs ----
@@ -582,7 +585,7 @@ class Index extends Component
                 }
                 $gift = $gifts->get($e->id);
                 $giftState = $gift ? 'Given' : ($over ? 'Overdue' : 'Pending');
-                $giftLabel = $gift ? 'Given '.$gift->given_on->format('j M') : ($over ? 'Overdue' : ($thisMonth ? 'To Give' : 'Upcoming'));
+                $giftLabel = $gift ? 'Given '.$gift->given_on->format('j M').($gift->reward ? ' · '.$gift->reward : '') : ($over ? 'Overdue' : ($thisMonth ? 'To Give' : 'Upcoming'));
 
                 return ['e' => $e, 'bday' => $bday, 'leave' => $leaveState, 'leaveLabel' => $leaveLabel, 'leaveBadge' => $leaveBadge, 'days' => $mine->sum('days'), 'gift' => $gift, 'giftState' => $giftState, 'giftLabel' => $giftLabel,
                     'giftBadge' => $gift ? 'b-green' : ($over ? 'b-red' : ($thisMonth ? 'b-amber' : 'b-grey'))];
@@ -651,6 +654,7 @@ class Index extends Component
             'canApproveTab' => $everyoneTab || $approveCount > 0,
             'selectedCount' => count($this->selected),
             'giftPerson' => $this->giftFor ? Employee::find($this->giftFor) : null,
+            'rewardChoices' => Leave::rewardChoices(),
             'departments' => $me->seesAll() ? Department::orderBy('name')->get() : collect(),
             'bulkRows' => $this->bulkAsk ? $this->eligible($this->bulkAsk, $this->selectedRequests()) : collect(),
             'bulkLeft' => $this->bulkAsk ? $this->selectedRequests()->count() - $this->eligible($this->bulkAsk, $this->selectedRequests())->count() : 0,
