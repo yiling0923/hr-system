@@ -41,6 +41,10 @@ class Departments extends Component
 
     public string $pTeam = '';
 
+    public int $pStep = 1;
+
+    public string $pDept = '';
+
     public bool $newTeamForm = false;
 
     /** @var array<int,int|string> */
@@ -133,9 +137,22 @@ class Departments extends Component
     {
         $this->guard();
         $this->current();
-        $this->reset('pSearch', 'pPeople', 'pTeam');
+        $this->reset('pSearch', 'pPeople', 'pTeam', 'pDept');
+        $this->pStep = 1;
         $this->resetValidation();
         $this->peopleForm = true;
+    }
+
+    public function pNext(): void
+    {
+        $this->guard();
+        $this->validate(['pPeople' => ['required', 'array', 'min:1']], ['pPeople.required' => 'Pick at least one person.', 'pPeople.min' => 'Pick at least one person.']);
+        $this->pStep = 2;
+    }
+
+    public function pBack(): void
+    {
+        $this->pStep = 1;
     }
 
     public function savePeople(): void
@@ -231,9 +248,11 @@ class Departments extends Component
         $sel = $depts->firstWhere('code', $this->selected) ?? $depts->first();
         $open = $sel ? JobOpening::where('department_id', $sel->id)->where('status', 'Open')->count() : 0;
         $others = ($sel && $this->peopleForm) ? Employee::active()->with('department')->where('department_id', '!=', $sel->id)
+            ->when($this->pDept !== '', fn ($q) => $q->where('department_id', (int) $this->pDept))
             ->when(trim($this->pSearch) !== '', fn ($q) => $q->where('name', 'like', '%'.trim($this->pSearch).'%'))->orderBy('name')->limit(80)->get() : collect();
+        $picked = ($sel && $this->peopleForm && $this->pStep === 2) ? Employee::with('department')->whereIn('id', $this->pPeople)->orderBy('name')->get() : collect();
         $members = ($sel && $this->newTeamForm) ? Employee::where('department_id', $sel->id)->orderBy('name')->get(['id', 'name', 'team']) : collect();
 
-        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel, 'open' => $open, 'members' => $members, 'others' => $others]);
+        return view('livewire.departments', ['depts' => $depts, 'teams' => $teams, 'sel' => $sel, 'open' => $open, 'members' => $members, 'others' => $others, 'picked' => $picked]);
     }
 }

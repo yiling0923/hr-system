@@ -73,6 +73,6 @@ class DepartmentsTest extends TestCase
         $e->refresh();
         $this->assertSame('PRO', $e->department->code);
         $this->assertSame('Alpha', $e->team);
-        Livewire::test(Departments::class)->set('selected', 'PRO')->call('addPeople')->call('savePeople')->assertHasErrors('pPeople');
+        Livewire::test(Departments::class)->set('selected', 'PRO')->call('addPeople')->call('pNext')->assertHasErrors('pPeople')->set('pPeople', [$e->id])->call('pNext')->assertSet('pStep', 2);
     }
 }

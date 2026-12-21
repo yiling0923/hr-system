@@ -108,22 +108,46 @@
     @endif
 
     @if ($peopleForm && $sel)
-        <div class="ov"><form class="mdl" wire:submit="savePeople">
+        @php $existing = ($teams[$sel->id] ?? collect())->sortBy('team')->pluck('team'); @endphp
+        <div class="ov"><form class="mdl dpt-m" wire:submit="savePeople">
             <div class="mh"><div class="mt"><h3>Add People To {{ $sel->name }}</h3></div><button type="button" class="ibtn" wire:click="$set('peopleForm', false)"><x-ic name="x" /></button></div>
-            <div class="mb">
-                <p class="sub">This moves them from their current department. Their manager changes to the Head of {{ $sel->name }} (or the GM if there is none). It is recorded in their job history.</p>
-                <div class="fld"><label>Find Person</label><input wire:model.live.debounce.250ms="pSearch" placeholder="Search by name"></div>
-                <div class="dpt-pick" style="max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px">
-                    @forelse ($others as $m)
-                        <label wire:key="o{{ $m->id }}"><input type="checkbox" value="{{ $m->id }}" wire:model="pPeople"> {{ $m->name }} <span class="muted">({{ $m->department->name }})</span></label>
-                    @empty
-                        <span class="muted">No one found</span>
-                    @endforelse
-                </div>
-                @error('pPeople')<div class="ferr">{{ $message }}</div>@enderror
-                <div class="fld" style="margin-top:8px"><label>Team (Optional)</label><input wire:model="pTeam" maxlength="60" placeholder="e.g. Payments">@error('pTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
+            <div class="dpt-steps">
+                <span class="dpt-sn {{ $pStep === 1 ? 'on' : 'done' }}">{{ $pStep === 1 ? '1' : '✓' }}</span><b class="{{ $pStep === 1 ? '' : 'muted' }}">Choose People</b>
+                <span class="dpt-sl"></span>
+                <span class="dpt-sn {{ $pStep === 2 ? 'on' : '' }}">2</span><b class="{{ $pStep === 2 ? '' : 'muted' }}">Team &amp; Confirm</b>
             </div>
-            <div class="mf"><button type="button" class="btn" wire:click="$set('peopleForm', false)">Cancel</button><button class="btn pri">Move Here</button></div>
+            <div class="mb">
+                @if ($pStep === 1)
+                    <div class="fld"><input wire:model.live.debounce.250ms="pSearch" placeholder="Search by name"></div>
+                    <div class="dpt-chips">
+                        <a class="dpt-c {{ $pDept === '' ? 'on' : '' }}" wire:click="$set('pDept', '')">All</a>
+                        @foreach ($depts as $d)@if ($d->id !== $sel->id)<a class="dpt-c {{ $pDept === (string) $d->id ? 'on' : '' }}" wire:key="pc{{ $d->id }}" wire:click="$set('pDept', '{{ $d->id }}')">{{ $d->name }}</a>@endif @endforeach
+                    </div>
+                    <div class="dpt-pick dpt-box">
+                        @forelse ($others as $m)
+                            <label wire:key="o{{ $m->id }}"><input type="checkbox" value="{{ $m->id }}" wire:model.live="pPeople"><x-avatar :employee="$m" /><span class="dpt-nm">{{ $m->name }}</span><span class="dpt-tag">{{ $m->department->name }}</span></label>
+                        @empty
+                            <span class="muted" style="padding:6px">No one found</span>
+                        @endforelse
+                    </div>
+                    @error('pPeople')<div class="ferr">{{ $message }}</div>@enderror
+                @else
+                    <div class="dpt-sum">@foreach ($picked as $m)<span class="dpt-pill" wire:key="p{{ $m->id }}">{{ $m->name }}</span>@endforeach</div>
+                    <div class="fld"><label>Team (Optional)</label><input wire:model="pTeam" maxlength="60" placeholder="e.g. Payments">@error('pTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    @if ($existing->isNotEmpty())
+                        <div class="dpt-chips">@foreach ($existing as $tn)<a class="dpt-c {{ $pTeam === $tn ? 'on' : '' }}" wire:key="et{{ $loop->index }}" wire:click="$set('pTeam', @js($tn))">{{ $tn }}</a>@endforeach</div>
+                    @endif
+                    <div class="note blue" style="margin-top:8px">{{ $picked->count() }} {{ $picked->count() === 1 ? 'person moves' : 'people move' }} to <b>{{ $sel->name }}</b>. Their manager becomes {{ $sel->head ? $sel->head->name : 'the GM (no Head set)' }}. It is saved in their job history.</div>
+                @endif
+            </div>
+            <div class="mf">
+                @if ($pStep === 1)
+                    <span class="muted" style="margin-right:auto">{{ count($pPeople) }} selected</span>
+                    <button type="button" class="btn" wire:click="$set('peopleForm', false)">Cancel</button><button type="button" class="btn pri" wire:click="pNext">Next →</button>
+                @else
+                    <button type="button" class="btn" wire:click="pBack">← Back</button><button class="btn pri">Move Here</button>
+                @endif
+            </div>
         </form></div>
     @endif
 </div>
