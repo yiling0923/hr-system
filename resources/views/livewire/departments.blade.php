@@ -20,7 +20,7 @@
             @php $list = ($teams[$sel->id] ?? collect())->sortBy('team'); $max = max(1, $list->max('c') ?? 1); @endphp
             <div class="dpt-r" wire:key="sel{{ $sel->id }}">
                 <div class="dpt-ban">
-                    <div><h2>{{ $sel->name }}</h2><div class="s">Code {{ $sel->code }}</div></div>
+                    <div><h2>{{ $sel->name }}</h2><div class="s">{{ $sel->employees_count }} {{ $sel->employees_count === 1 ? 'person' : 'people' }}</div></div>
                     <div class="dpt-hd">
                         @if ($sel->head)
                             <x-avatar :employee="$sel->head" />
@@ -96,7 +96,6 @@
             <div class="mh"><div class="mt"><h3>{{ $editingId ? 'Edit Department' : 'Add Department' }}</h3></div><button type="button" class="ibtn" wire:click="$set('deptForm', false)"><x-ic name="x" /></button></div>
             <div class="mb">
                 <div class="fld"><label>Department Name</label><input wire:model="name" maxlength="60">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Short Code</label><input wire:model="code" maxlength="10" placeholder="e.g. FIN">@error('code')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('deptForm', false)">Cancel</button><button class="btn pri">Save</button></div>
         </form></div>

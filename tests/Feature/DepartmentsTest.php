@@ -22,7 +22,7 @@ class DepartmentsTest extends TestCase
     public function test_hr_can_add_rename_and_remove_an_empty_department(): void
     {
         $this->signInAs('Ellie');
-        Livewire::test(Departments::class)->call('createDept')->set('name', 'Legal')->set('code', 'leg')->call('saveDept')->assertHasNoErrors();
+        Livewire::test(Departments::class)->call('createDept')->set('name', 'Legal')->call('saveDept')->assertHasNoErrors();
         $d = Department::where('code', 'LEG')->firstOrFail();
         Livewire::test(Departments::class)->call('editDept', $d->id)->set('name', 'Legal Affairs')->call('saveDept')->assertHasNoErrors();
         $this->assertSame('Legal Affairs', $d->fresh()->name);
@@ -67,7 +67,7 @@ class DepartmentsTest extends TestCase
     public function test_add_people_moves_staff_into_an_empty_department(): void
     {
         $this->signInAs('Ellie');
-        Livewire::test(Departments::class)->call('createDept')->set('name', 'Project')->set('code', 'PRO')->call('saveDept');
+        Livewire::test(Departments::class)->call('createDept')->set('name', 'Project')->call('saveDept');
         $e = Employee::where('name', 'Rex')->firstOrFail();
         Livewire::test(Departments::class)->set('selected', 'PRO')->call('addPeople')->set('pPeople', [$e->id])->set('pTeam', 'Alpha')->call('savePeople')->assertHasNoErrors();
         $e->refresh();

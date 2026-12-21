@@ -25,8 +25,6 @@ class Departments extends Component
 
     public ?int $editingId = null;
 
-    public string $code = '';
-
     public string $name = '';
 
     public bool $teamForm = false;
@@ -85,10 +83,24 @@ class Departments extends Component
         $this->teamFilter = '';
     }
 
+    /** A short unique code made from the name (the first letters of the words, or the first three letters). */
+    private function makeCode(string $name): string
+    {
+        $words = preg_split('/[^A-Za-z0-9]+/', $name, -1, PREG_SPLIT_NO_EMPTY);
+        $base = count($words) > 1 ? implode('', array_map(fn ($w) => $w[0], $words)) : substr($words[0] ?? 'DEP', 0, 3);
+        $base = strtoupper(substr($base, 0, 8)) ?: 'DEP';
+        $code = $base;
+        for ($i = 2; Department::where('code', $code)->exists(); $i++) {
+            $code = $base.$i;
+        }
+
+        return $code;
+    }
+
     public function createDept(): void
     {
         $this->guard();
-        $this->reset('editingId', 'code', 'name');
+        $this->reset('editingId', 'name');
         $this->resetValidation();
         $this->deptForm = true;
     }
@@ -98,7 +110,6 @@ class Departments extends Component
         $this->guard();
         $d = Department::findOrFail($id);
         $this->editingId = $d->id;
-        $this->code = $d->code;
         $this->name = $d->name;
         $this->resetValidation();
         $this->deptForm = true;
@@ -108,18 +119,17 @@ class Departments extends Component
     {
         $this->guard();
         $this->name = trim($this->name);
-        $this->code = strtoupper(trim($this->code));
         $this->validate([
             'name' => ['required', 'string', 'min:2', 'max:60', Rule::unique('departments', 'name')->ignore($this->editingId)],
-            'code' => ['required', 'alpha_num', 'min:2', 'max:10', Rule::unique('departments', 'code')->ignore($this->editingId)],
-        ], ['name.unique' => 'There is already a department with this name.', 'code.unique' => 'This short code is already used.'], ['name' => 'department name', 'code' => 'short code']);
+        ], ['name.unique' => 'There is already a department with this name.'], ['name' => 'department name']);
 
         if ($this->editingId) {
             $d = Department::findOrFail($this->editingId);
-            $d->update(['name' => $this->name, 'code' => $d->code === 'EXEC' ? 'EXEC' : $this->code]);
+            $d->update(['name' => $this->name]);
             Audit::record('Department Edited', $d->name, $d->code);
         } else {
-            $d = Department::create(['name' => $this->name, 'code' => $this->code]);
+            $d = Department::create(['name' => $this->name, 'code' => $this->makeCode($this->name)]);
+            $this->selected = $d->code;
             Audit::record('Department Added', $d->name, $d->code);
         }
         $this->deptForm = false;
