@@ -101,6 +101,7 @@
                 <div class="mb">
                     @if ($modal === 'confirm')
                         <p style="margin:0">{{ $target->status === \App\Enums\EmploymentStatus::PromotionProbation ? 'Confirm the promotion to '.$target->level->value.'?' : 'Confirm '.$target->name.' as a permanent employee?' }}</p>
+                        @include('livewire.people._salary-field', ['model' => 'salary', 'target' => $target])
                     @elseif ($modal === 'extend')
                         <div class="fld"><label>Extend By</label><select wire:model="months"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select>@error('months')<div class="ferr">{{ $message }}</div>@enderror</div>
                         <div class="fld"><label>Reason (Saved In The Audit History)</label><textarea wire:model="reason" rows="2"></textarea>@error('reason')<div class="ferr">{{ $message }}</div>@enderror</div>
@@ -115,6 +116,7 @@
                     @elseif ($modal === 'convert')
                         <p class="small muted" style="margin-top:0">{{ $target->name }} stays in the company and starts probation today.</p>
                         <div class="fld"><label>New Level</label><select wire:model="level"><option>Junior 1</option><option>Junior 2</option><option>Senior 1</option></select>@error('level')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        @include('livewire.people._salary-field', ['model' => 'salary', 'target' => $target])
                         <div class="fld"><label>Probation Length</label><select wire:model="months">@foreach ([1, 2, 3, 6] as $n)<option value="{{ $n }}">{{ $n }} {{ $n === 1 ? 'month' : 'months' }}</option>@endforeach</select>@error('months')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @elseif ($modal === 'endintern')
                         <div class="fld"><label>Last Working Day</label><input type="date" wire:model="lastDay" min="{{ today()->format('Y-m-d') }}">@error('lastDay')<div class="ferr">{{ $message }}</div>@enderror</div>

@@ -6,6 +6,7 @@
             <div class="mb">
                 @if ($lcModal === 'confirm')
                     <p style="margin:0">{{ $isPromo ? 'Confirm the promotion to '.$t->level->value.'?' : 'Confirm '.$t->name.' as a permanent employee?' }}</p>
+                    @include('livewire.people._salary-field', ['model' => 'lcSalary', 'target' => $t])
                 @elseif ($lcModal === 'extend')
                     <div class="fld"><label>Extend By</label><select wire:model="lcMonths"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select>@error('lcMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <div class="fld"><label>Reason (Saved In The Audit History)</label><textarea wire:model="lcReason" rows="2"></textarea>@error('lcReason')<div class="ferr">{{ $message }}</div>@enderror</div>
@@ -20,6 +21,7 @@
                 @elseif ($lcModal === 'convert')
                     <p class="small muted" style="margin-top:0">{{ $t->name }} stays in the company and starts a {{ config('hr.probation_months') }}-month probation.</p>
                     <div class="fld"><label>Level</label><select wire:model="lcLevel"><option>Junior 1</option><option>Junior 2</option></select>@error('lcLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    @include('livewire.people._salary-field', ['model' => 'lcSalary', 'target' => $t])
                 @elseif ($lcModal === 'endintern')
                     <div class="fld"><label>Last Working Day</label><input type="date" wire:model="lcLastDay" min="{{ today()->format('Y-m-d') }}">@error('lcLastDay')<div class="ferr">{{ $message }}</div>@enderror</div>
                     @error('lcReason')<div class="ferr">{{ $message }}</div>@enderror

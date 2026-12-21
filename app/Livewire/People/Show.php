@@ -56,6 +56,8 @@ class Show extends Component
 
     public string $exitDay = '';
 
+    public string $promoSalary = '';
+
     public function openPromote(): void
     {
         $me = Auth::user()->employee;
@@ -64,6 +66,7 @@ class Show extends Component
         abort_unless($opts, 403);
         $this->newLevel = end($opts)->value;
         $this->promoMonths = '3';
+        $this->promoSalary = $me->seesAll() && $me->canSeeSensitive($this->employee) ? number_format($this->employee->salary_sen / 100, 2, '.', '') : '';
         $this->modal = 'promote';
         $this->resetValidation();
     }
@@ -74,7 +77,7 @@ class Show extends Component
         abort_unless($me->canPromote($this->employee), 403);
         $this->validate(['newLevel' => ['required', 'in:'.implode(',', array_map(fn ($l) => $l->value, Lifecycle::promotionOptions($this->employee->level)))], 'promoMonths' => ['required', 'in:2,3']], [], ['newLevel' => 'new level', 'promoMonths' => 'probation length']);
         try {
-            Lifecycle::promote($this->employee, Level::from($this->newLevel), (int) $this->promoMonths, $me);
+            Lifecycle::promote($this->employee, Level::from($this->newLevel), (int) $this->promoMonths, $me, $this->promoSalary);
         } catch (ValidationException $e) {
             $this->addError('newLevel', collect($e->errors())->flatten()->first());
 

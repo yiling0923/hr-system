@@ -40,6 +40,8 @@ class Index extends Component
 
     public string $lastDay = '';
 
+    public string $salary = '';
+
     public string $level = 'Junior 1';
 
     public function mount(): void
@@ -152,6 +154,9 @@ class Index extends Component
         $this->reason = '';
         $this->lastDay = today()->addDays(14)->format('Y-m-d');
         $this->level = 'Junior 1';
+        $me = $this->me();
+        $t = $id ? Employee::find($id) : null;
+        $this->salary = $t && $me->seesAll() && $me->canSeeSensitive($t) ? number_format($t->salary_sen / 100, 2, '.', '') : '';
         $this->modal = $modal;
     }
 
@@ -176,7 +181,7 @@ class Index extends Component
 
     public function confirmIt(): void
     {
-        $this->run(fn ($e, $me) => Lifecycle::confirm($e, $me), 'Confirmed');
+        $this->run(fn ($e, $me) => Lifecycle::confirm($e, $me, $this->salary), 'Confirmed');
     }
 
     public function extendIt(): void
@@ -194,7 +199,7 @@ class Index extends Component
     public function convertIt(): void
     {
         $this->validate(['level' => ['required', 'in:Junior 1,Junior 2,Senior 1'], 'months' => ['required', 'in:1,2,3,6']]);
-        $this->run(fn ($e, $me) => Lifecycle::convertIntern($e, Level::from($this->level), $me, (int) $this->months), 'Converted to probation');
+        $this->run(fn ($e, $me) => Lifecycle::convertIntern($e, Level::from($this->level), $me, (int) $this->months, $this->salary), 'Converted to probation');
     }
 
     public function endInternIt(): void

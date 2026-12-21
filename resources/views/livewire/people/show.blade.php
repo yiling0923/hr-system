@@ -235,6 +235,7 @@
                 @if ($newLevel === 'GM')
                     <div class="note blue" style="margin:4px 0 12px"><x-ic name="alert" :size="14" /> <span>Promoting to <b>GM</b>: {{ $e->name }} joins the Executive team under the CEO and gets GM access straight away. Their direct reports move to {{ $e->manager?->name ?? 'the GM' }}. If the promotion is not passed, the department, manager and team are put back.</span></div>
                 @endif
+                @include('livewire.people._salary-field', ['model' => 'promoSalary', 'target' => $e])
                 <div class="fld"><label>Probation After Promotion</label><select wire:model="promoMonths"><option value="2">2 months</option><option value="3">3 months</option></select>@error('promoMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="closeModal">Cancel</button><button class="btn pri">Promote</button></div>

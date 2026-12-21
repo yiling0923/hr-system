@@ -21,6 +21,8 @@ trait LifecycleDecisions
 
     public string $lcLevel = 'Junior 1';
 
+    public string $lcSalary = '';
+
     abstract protected function lcSubject(): Employee;
 
     public function openLc(string $modal): void
@@ -32,6 +34,8 @@ trait LifecycleDecisions
         $this->lcReason = '';
         $this->lcLastDay = today()->addDays(14)->format('Y-m-d');
         $this->lcLevel = 'Junior 1';
+        $me = Auth::user()->employee;
+        $this->lcSalary = $me->seesAll() && $me->canSeeSensitive($e) ? number_format($e->salary_sen / 100, 2, '.', '') : '';
         $this->lcModal = $modal;
     }
 
@@ -64,7 +68,7 @@ trait LifecycleDecisions
 
     public function confirmIt(): void
     {
-        $this->runLc(fn ($e, $me) => Lifecycle::confirm($e, $me), 'Confirmed');
+        $this->runLc(fn ($e, $me) => Lifecycle::confirm($e, $me, $this->lcSalary), 'Confirmed');
     }
 
     public function extendIt(): void
@@ -82,7 +86,7 @@ trait LifecycleDecisions
     public function convertIt(): void
     {
         $this->validate(['lcLevel' => ['required', 'in:Junior 1,Junior 2']]);
-        $this->runLc(fn ($e, $me) => Lifecycle::convertIntern($e, Level::from($this->lcLevel), $me), 'Converted to probation');
+        $this->runLc(fn ($e, $me) => Lifecycle::convertIntern($e, Level::from($this->lcLevel), $me, null, $this->lcSalary), 'Converted to probation');
     }
 
     public function endInternIt(): void

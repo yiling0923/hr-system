@@ -38,16 +38,45 @@ class Lifecycle
         EmployeeHistory::create(['employee_id' => $e->id, 'kind' => $kind, 'text' => $text, 'effective_on' => today(), 'actor_id' => $actor?->id]);
     }
 
+    /**
+     * An optional new monthly salary that goes with a decision (convert, confirm, promote). Only HR, the GM and the CEO may set it, and only
+     * for people whose pay they may see. Returns the old salary in sen when it changed, else null. History and audit entries are written.
+     */
+    private static function salaryChange(Employee $e, ?string $rm, Employee $actor, string $why): ?int
+    {
+        $rm = trim((string) $rm);
+        if ($rm === '') {
+            return null;
+        }
+        if (! ($actor->seesAll() && $actor->canSeeSensitive($e))) {
+            self::fail('Only HR, the GM or the CEO can set a salary.');
+        }
+        if (! preg_match('/^\d{1,7}(\.\d{1,2})?$/', $rm) || (float) $rm <= 0) {
+            self::fail('Enter the new monthly salary in numbers only, more than 0, e.g. 3500.');
+        }
+        $new = (int) round(((float) $rm) * 100);
+        $old = (int) $e->salary_sen;
+        if ($new === $old) {
+            return null;
+        }
+        $e->update(['salary_sen' => $new]);
+        self::note($e, 'salary', 'Salary RM '.number_format($old / 100, 2).' → RM '.number_format($new / 100, 2).' ('.$why.')', $actor);
+        Audit::record('Salary Changed', $e->name, 'Salary changed with the decision: '.$why, $e, ['salary_sen' => '(changed)'], ['salary_sen' => '(changed)'], $actor);
+
+        return $old;
+    }
+
     // ---- probation ----
 
-    public static function confirm(Employee $e, Employee $actor): void
+    public static function confirm(Employee $e, Employee $actor, ?string $newSalary = null): void
     {
         if (! in_array($e->status, [S::Probation, S::PromotionProbation], true)) {
             self::fail('Only someone on probation can be confirmed.');
         }
-        DB::transaction(function () use ($e, $actor) {
+        DB::transaction(function () use ($e, $actor, $newSalary) {
             $promo = $e->status === S::PromotionProbation;
             $e->update(['status' => S::Active, 'prev_level' => null, 'promotion_snapshot' => null]);
+            self::salaryChange($e, $newSalary, $actor, $promo ? 'promotion confirmed' : 'probation confirmed');
             self::note($e, 'confirm', $promo ? "Promotion to {$e->level->value} confirmed" : 'Probation passed: confirmed', $actor);
             Audit::record($promo ? 'Promotion Confirmed' : 'Probation Confirmed', $e->name, $e->level->value.', now Active', $e, null, null, $actor);
         });
@@ -88,7 +117,7 @@ class Lifecycle
     // ---- internship ----
 
     /** Convert an intern to probation: they stay in the company. */
-    public static function convertIntern(Employee $e, Level $level, Employee $actor, ?int $months = null): void
+    public static function convertIntern(Employee $e, Level $level, Employee $actor, ?int $months = null, ?string $newSalary = null): void
     {
         if ($e->status !== S::Intern) {
             self::fail('Only an intern can be converted to probation.');
@@ -100,7 +129,8 @@ class Lifecycle
         if (! in_array($months, [1, 2, 3, 6], true)) {
             self::fail('Probation is 1, 2, 3 or 6 months.');
         }
-        DB::transaction(function () use ($e, $level, $actor, $months) {
+        DB::transaction(function () use ($e, $level, $actor, $months, $newSalary) {
+            self::salaryChange($e, $newSalary, $actor, 'internship converted to probation');
             $e->update(['status' => S::Probation, 'level' => $level, 'probation_months' => $months, 'period_start' => today(), 'period_end' => today()->addMonths($months)]);
             self::note($e, 'convert', "Internship converted to probation as {$level->value} ({$months} months)", $actor);
             Audit::record('Intern Converted', $e->name, "Now {$level->value} on {$months}-month probation", $e, null, null, $actor);
@@ -117,7 +147,7 @@ class Lifecycle
 
     // ---- promotion ----
 
-    public static function promote(Employee $e, Level $new, int $months, Employee $actor): void
+    public static function promote(Employee $e, Level $new, int $months, Employee $actor, ?string $newSalary = null): void
     {
         if ($e->status !== S::Active) {
             self::fail('Only someone who is confirmed and active can be promoted.');
@@ -133,7 +163,7 @@ class Lifecycle
             self::fail("{$dept->name} already has a Head of Department.");
         }
 
-        DB::transaction(function () use ($e, $new, $months, $actor, $dept) {
+        DB::transaction(function () use ($e, $new, $months, $actor, $dept, $newSalary) {
             $old = $e->level;
             $snap = ['department_id' => $e->department_id, 'manager_id' => $e->manager_id, 'team' => $e->team, 'head_of' => $e->level === Level::Head ? $e->department_id : null, 'moved_reports' => []];
             $org = '';
@@ -159,6 +189,10 @@ class Lifecycle
                 $org = '; now Head of '.$dept->name;
             }
 
+            $before = self::salaryChange($e, $newSalary, $actor, 'promotion to '.$new->value);
+            if ($before !== null) {
+                $snap['salary_before'] = $before;   // put back if the promotion is not passed
+            }
             $e->update($update + ['promotion_snapshot' => $snap]);
             self::note($e, 'promote', "Promoted {$old->value} → {$new->value} on {$months}-month probation{$org}", $actor);
             Audit::record('Promoted (On Probation)', $e->name, "{$old->value} → {$new->value}, probation until ".today()->addMonths($months)->format('j M y').$org, $e, null, null, $actor);
@@ -189,6 +223,11 @@ class Lifecycle
                 'level' => $back, 'status' => S::Active, 'department_id' => $snap['department_id'] ?? $e->department_id, 'manager_id' => $snap['manager_id'] ?? $e->manager_id,
                 'team' => $snap['team'] ?? $e->team, 'prev_level' => null, 'promotion_snapshot' => null,
             ]);
+            if (isset($snap['salary_before'])) {
+                $cur = (int) $e->salary_sen;
+                $e->update(['salary_sen' => (int) $snap['salary_before']]);
+                self::note($e, 'salary', 'Salary RM '.number_format($cur / 100, 2).' → RM '.number_format($snap['salary_before'] / 100, 2).' (promotion not passed)', $actor);
+            }
             self::note($e, 'promotion failed', "Promotion to {$failed->value} not passed: back to {$back->value}", $actor);
             Audit::record('Promotion Not Passed', $e->name, "Back to {$back->value}; department, manager and team put back", $e, null, null, $actor);
         });
