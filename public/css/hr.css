@@ -1103,3 +1103,9 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .today-ic{width:38px;height:38px;border-radius:10px;background:#fff;display:grid;place-items:center;color:#1d4ed8;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .am .today-ic{color:#b45309}.ok .today-ic{color:#15803d}.gr .today-ic{color:#6b7280}
 .today-t{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.today-t>div{background:#fff;border-radius:9px;padding:7px 12px}.today-t b{font-size:17px}
+
+/* Today card: compact single row */
+.today-c{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:10px}
+.today-b{font-size:12.5px;background:#fff;border:1px solid rgba(0,0,0,.08)}
+.am .today-b{color:#b45309}.ok .today-b{color:#15803d}.gr .today-b{color:#6b7280}.bl .today-b{color:#1d4ed8}
+.today-x small{color:#6b7280;font-size:12px}.today-x b{font-size:13.5px}
