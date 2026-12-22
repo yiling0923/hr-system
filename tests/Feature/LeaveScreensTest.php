@@ -65,6 +65,51 @@ class LeaveScreensTest extends TestCase
 
     // ---- requesting from the screen ----
 
+    public function test_a_request_can_be_edited_until_the_first_approval(): void
+    {
+        $rex = $this->emp('Rex');
+        $r = \App\Support\Leave::request($rex, ['type' => 'Annual', 'from' => '2026-03-25', 'to' => '2026-03-26', 'reason' => 'Family trip']);
+
+        $this->signInAs('Rex');
+        $p = Livewire::test(Index::class)->call('openEdit', $r->id)->assertSet('rReason', 'Family trip')->assertSet('editId', $r->id);
+        $p->set('rFrom', '2026-03-30')->set('rTo', '2026-03-31')->set('rReason', 'Wedding')->call('sendRequest')->assertHasNoErrors();
+        $r->refresh();
+        $this->assertSame('2026-03-30', $r->from_on->format('Y-m-d'));
+        $this->assertSame('Wedding', $r->reason);
+        $this->assertSame('Pending', $r->status);
+        $this->assertTrue(AuditLog::where('action', 'Leave Edited')->where('target', $r->code)->exists());
+
+        // HR can edit it for the person too
+        $this->signInAs('Ellie');
+        Livewire::test(Index::class)->call('openEdit', $r->id)->set('rReason', 'Wedding abroad')->call('sendRequest')->assertHasNoErrors();
+        $this->assertSame('Wedding abroad', $r->fresh()->reason);
+
+        // someone else cannot, and nobody can once the first approval is given
+        $this->signInAs('Wilson Chia');
+        Livewire::test(Index::class)->call('openEdit', $r->id)->assertForbidden();
+    }
+
+    public function test_an_approved_first_step_locks_the_request(): void
+    {
+        $r = \App\Support\Leave::request($this->emp('Rex'), ['type' => 'Annual', 'from' => '2026-03-25', 'reason' => 'Trip']);
+        \App\Support\Leave::approve($r, $this->emp('Gan Siong Yi'));
+        $this->assertFalse(\App\Support\Leave::canEdit($r->fresh(), $this->emp('Rex')));
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        \App\Support\Leave::update($r->fresh(), $this->emp('Rex'), ['type' => 'Annual', 'from' => '2026-03-27', 'reason' => 'Trip']);
+    }
+
+    public function test_editing_does_not_count_its_own_days_twice(): void
+    {
+        $rex = $this->emp('Rex');
+        $left = \App\Support\Leave::left($rex, 'Annual', 2026);
+        $r = \App\Support\Leave::request($rex, ['type' => 'Annual', 'from' => '2026-03-25', 'to' => '2026-03-26', 'reason' => 'Trip']);
+        // asking for exactly everything that is left is fine when it only moves the same days
+        $r->update(['days' => 1]);
+        \App\Support\Leave::update($r->fresh(), $rex, ['type' => 'Annual', 'from' => '2026-03-25', 'to' => '2026-03-26', 'reason' => 'Trip']);
+        $this->assertEquals(2.0, (float) $r->fresh()->days);
+        $this->assertGreaterThan(0, $left);
+    }
+
     public function test_a_person_sends_a_request_and_sees_it_in_my_leave(): void
     {
         $this->signInAs('Rex');

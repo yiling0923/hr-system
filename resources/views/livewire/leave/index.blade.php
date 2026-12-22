@@ -216,7 +216,7 @@
     {{-- ===== request form ===== --}}
     @if ($requestOpen)
         <div class="ov" wire:key="request-modal"><form class="mdl wide" wire:submit="sendRequest">
-            <div class="mh"><div class="mt"><h3>Apply Leave</h3></div><button type="button" class="ibtn" wire:click="$set('requestOpen', false)"><x-ic name="x" /></button></div>
+            <div class="mh"><div class="mt"><h3>{{ $editing ? 'Edit Leave Request' : 'Apply Leave' }}</h3>@if ($editing)<div class="ms">{{ $editing->code }} · {{ $editing->employee->name }}</div>@endif</div><button type="button" class="ibtn" wire:click="$set('requestOpen', false)"><x-ic name="x" /></button></div>
             <div class="mb">
                 @php $dots = ['Annual' => '#6b8fe8', 'Sick' => '#e98a8a', 'Unpaid' => '#a3adbd', 'Other' => '#a98ae8', 'Birthday' => '#e08fb5']; @endphp
                 <div class="fld"><label>Leave Type</label>
@@ -248,7 +248,7 @@
                     <div class="note blue" style="margin-bottom:12px"><x-ic name="calendar" :size="15" /> <span><b>{{ rtrim(rtrim(number_format($summary['days'], 1), '0'), '.') ?: '0' }} working {{ $summary['days'] == 1 ? 'day' : 'days' }}</b> · weekends and public holidays are skipped{{ $summary['left'] !== null ? ' · you have '.(rtrim(rtrim(number_format($summary['left'], 1), '0'), '.') ?: '0').' '.$rType.' '.($summary['left'] == 1 ? 'day' : 'days').' left this year' : '' }}</span></div>
                 @endif
 
-                @if ($rType === 'Sick')
+                @if ($rType === 'Sick' && ! $editing)
                     <div class="fld"><label>Medical Certificate (MC)<span class="req" title="Required">*</span> <span class="muted small">· From A Panel Clinic, With Your Name On It</span></label>
                         <input type="file" wire:model="rMc" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
                         <div wire:loading wire:target="rMc" class="muted small">Uploading…</div>@error('rMc')<div class="ferr">{{ $message }}</div>@enderror</div>
@@ -257,11 +257,11 @@
                 @endif
 
                 @if ($rType !== 'Birthday')
-                    <div class="lv-to">{{ $me->isCeo() ? 'Recorded straight away. The GM and HR will be notified.' : 'Sent to '.\App\Support\Leave::firstApproverName($me).' for approval' }}</div>
+                    <div class="lv-to">{{ $editing ? 'Still waiting for '.\App\Support\Leave::firstApproverName($editing->employee).' to approve' : ($me->isCeo() ? 'Recorded straight away. The GM and HR will be notified.' : 'Sent to '.\App\Support\Leave::firstApproverName($me).' for approval') }}</div>
                     <div class="fld"><label>Reason{!! $rType !== 'Birthday' ? '<span class="req" title="Required">*</span>' : '' !!}</label><textarea wire:model="rReason" rows="2" placeholder="Short reason for your manager"></textarea>@error('rReason')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endif
             </div>
-            <div class="mf"><button type="button" class="btn" wire:click="$set('requestOpen', false)">Cancel</button><button class="btn pri">Send Request</button></div>
+            <div class="mf"><button type="button" class="btn" wire:click="$set('requestOpen', false)">Cancel</button><button class="btn pri">{{ $editing ? 'Save Changes' : 'Send Request' }}</button></div>
         </form></div>
     @endif
 

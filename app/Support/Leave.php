@@ -190,6 +190,87 @@ class Leave
         });
     }
 
+    /** The person who asked (or HR) may change a request until the first approval has been given. */
+    public static function canEdit(LeaveRequest $r, Employee $by): bool
+    {
+        return $r->status === 'Pending' && $r->stage <= 1 && ! $r->auto_recorded && ($r->employee_id === $by->id || $by->isHr());
+    }
+
+    /**
+     * Change the dates, half day, reason (and the type between Annual, Unpaid and Other) of a request that is still waiting for its first approval.
+     * Sick and Birthday leave keep their type; the MC stays as it was.
+     *
+     * @param  array{type?: string, from?: string, to?: string|null, half?: string|null, reason?: string|null}  $d
+     */
+    public static function update(LeaveRequest $r, Employee $by, array $d): LeaveRequest
+    {
+        if (! self::canEdit($r, $by)) {
+            self::fail('status', 'This request can no longer be changed: it has already been approved or decided.');
+        }
+        $e = $r->employee;
+        $keep = in_array($r->type, ['Sick', 'Birthday'], true);
+        $type = $keep ? $r->type : (string) ($d['type'] ?? $r->type);
+        if (! $keep && ! in_array($type, ['Annual', 'Unpaid', 'Other'], true)) {
+            self::fail('type', 'Choose a leave type.');
+        }
+        $half = ($d['half'] ?? null) ?: null;
+        if ($half !== null && ! in_array($half, ['AM', 'PM'], true)) {
+            self::fail('half', 'Choose morning or afternoon.');
+        }
+        if ($r->type === 'Birthday') {
+            $from = $to = CarbonImmutable::parse($r->from_on)->startOfDay();
+            $half = null;
+        } else {
+            try {
+                $from = CarbonImmutable::createFromFormat('Y-m-d', (string) ($d['from'] ?? ''))->startOfDay();
+                $to = CarbonImmutable::createFromFormat('Y-m-d', (string) (($d['to'] ?? null) ?: $d['from']))->startOfDay();
+            } catch (\Throwable) {
+                self::fail('from', 'Enter the dates.');
+            }
+        }
+        if ($to->lt($from)) {
+            self::fail('to', 'The end date is before the start date.');
+        }
+        if ($half && ! $from->equalTo($to)) {
+            self::fail('half', 'A half day is for one date only.');
+        }
+        $changedDates = ! $from->equalTo($r->from_on) || ! $to->equalTo($r->to_on);
+        $earliest = $type === 'Sick' ? today()->subDays((int) config('hr.leave.backdate_sick_days')) : today();
+        if ($changedDates && $from->lt($earliest)) {
+            self::fail('from', $type === 'Sick' ? 'Sick leave can be recorded up to '.config('hr.leave.backdate_sick_days').' days back.' : 'Leave cannot start in the past.');
+        }
+        $days = WorkCalendar::countDays($from, $to, $half);
+        if ($days <= 0) {
+            self::fail('from', 'There is no working day in those dates (weekends and public holidays are not counted).');
+        }
+        $reason = trim((string) ($d['reason'] ?? ''));
+        if ($type !== 'Birthday' && mb_strlen($reason) < 3) {
+            self::fail('reason', 'Give a short reason for the manager.');
+        }
+        if (mb_strlen($reason) > 200) {
+            self::fail('reason', 'Keep the reason under 200 characters.');
+        }
+        if (self::clashes($e, $from, $to, $half, $r->id)) {
+            self::fail('from', 'There is already leave on some of these dates.');
+        }
+        if ($type !== 'Birthday') {
+            $left = self::left($e, $type, $from->year);
+            if ($left !== null && $r->type === $type && (int) $r->from_on->format('Y') === $from->year) {
+                $left += (float) $r->days;   // this request's own days are given back before checking
+            }
+            if ($left !== null && $days > $left) {
+                self::fail('from', "This is {$days} day".($days == 1 ? '' : 's')." but only {$left} {$type} day".($left == 1 ? '' : 's').' are left this year.');
+            }
+        }
+
+        $before = ['type' => $r->type, 'from' => $r->from_on->format('Y-m-d'), 'to' => $r->to_on->format('Y-m-d'), 'days' => (float) $r->days, 'half' => $r->half, 'reason' => $r->reason];
+        $r->update(['type' => $type, 'from_on' => $from, 'to_on' => $to, 'days' => $days, 'half' => $half, 'reason' => $reason ?: null]);
+        $after = ['type' => $type, 'from' => $from->format('Y-m-d'), 'to' => $to->format('Y-m-d'), 'days' => (float) $days, 'half' => $half, 'reason' => $reason ?: null];
+        Audit::record('Leave Edited', $r->code, ($by->is($e) ? '' : $by->name.' edited for '.$e->name.': ')."{$type}, ".$from->format('j M y').($to->equalTo($from) ? '' : ' to '.$to->format('j M y')).", {$days} day".($days == 1 ? '' : 's'), $e, $before, $after, $by);
+
+        return $r;
+    }
+
     /** Who is asked first, in words: the Head of the person's department, else the GM (the CEO for the GM). */
     public static function firstApproverName(Employee $e): string
     {

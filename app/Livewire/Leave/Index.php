@@ -55,6 +55,9 @@ class Index extends Component
     // request form
     public bool $requestOpen = false;
 
+    /** The request being edited (null = a new request). */
+    public ?int $editId = null;
+
     public string $rType = 'Annual';
 
     public string $rFrom = '';
@@ -215,8 +218,23 @@ class Index extends Component
 
     // ---- request leave ----
 
+    public function openEdit(int $id): void
+    {
+        $r = $this->find($id);
+        abort_unless(Leave::canEdit($r, $this->me()), 403);
+        $this->resetValidation();
+        $this->editId = $r->id;
+        $this->rType = $r->type;
+        $this->rFrom = $r->from_on->format('Y-m-d');
+        $this->rTo = $r->to_on->format('Y-m-d');
+        $this->rHalf = (string) $r->half;
+        $this->rReason = (string) $r->reason;
+        $this->requestOpen = true;
+    }
+
     public function openRequest(): void
     {
+        $this->editId = null;
         $this->reset('rType', 'rFrom', 'rTo', 'rHalf', 'rReason', 'rPanel', 'rBearsName', 'rMc');
         $this->rFrom = today()->format('Y-m-d');
         $this->rTo = $this->rFrom;
@@ -250,6 +268,24 @@ class Index extends Component
     {
         $me = $this->me();
         $this->resetValidation();
+        if ($this->editId) {
+            $r = $this->find($this->editId);
+            abort_unless(Leave::canEdit($r, $me), 403);
+            try {
+                Leave::update($r, $me, ['type' => $this->rType, 'from' => $this->rFrom, 'to' => $this->rTo, 'half' => $this->rHalf, 'reason' => $this->rReason]);
+            } catch (ValidationException $e) {
+                foreach ($e->errors() as $field => $msgs) {
+                    $this->addError(['type' => 'rType', 'from' => 'rFrom', 'to' => 'rTo', 'half' => 'rHalf', 'reason' => 'rReason', 'status' => 'rFrom'][$field] ?? 'rFrom', $msgs[0]);
+                }
+
+                return;
+            }
+            $this->requestOpen = false;
+            $this->editId = null;
+            $this->dispatch('toast', message: 'Leave request updated');
+
+            return;
+        }
         $this->rBearsName = $this->rPanel;
         if ($this->rType === 'Sick' && $this->rMc) {
             $this->validate(['rMc' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']], ['rMc.mimes' => 'The MC must be a PDF, JPG or PNG file.', 'rMc.max' => 'The MC must be 10 MB or smaller.'], ['rMc' => 'MC']);
@@ -675,7 +711,10 @@ class Index extends Component
             'birthdayLeft' => $birthdayLeft,
             'birthdayDate' => Leave::birthdayLeaveDate($me),
             'summary' => $this->requestOpen ? $this->summary() : null,
-            'types' => array_values(array_filter(LeaveRequest::TYPES, fn ($t) => $t !== 'Birthday' || ($birthdayLeft ?? 0) > 0)),
+            'types' => $this->editId
+                ? (in_array($this->rType, ['Sick', 'Birthday'], true) ? [$this->rType] : ['Annual', 'Unpaid', 'Other'])
+                : array_values(array_filter(LeaveRequest::TYPES, fn ($t) => $t !== 'Birthday' || ($birthdayLeft ?? 0) > 0)),
+            'editing' => $this->editId ? LeaveRequest::with('employee')->find($this->editId) : null,
             'allTypes' => LeaveRequest::TYPES,
             'canBirthdays' => $me->seesAll(),
             'canEveryone' => $everyoneTab,
