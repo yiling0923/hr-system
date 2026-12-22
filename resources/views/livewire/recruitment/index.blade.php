@@ -53,7 +53,7 @@
                 </div>
             </div>
             @if ($layout === 'board')
-                <div class="board">
+                <div class="board rb">
                     @foreach ($boardStages as $st)
                         @php $col = $rows->filter(fn ($c) => $c->stage === $st); @endphp
                         <div class="col" wire:key="col-{{ $st->value }}"><h4>{{ $st->value }}<span>{{ $col->count() }}</span></h4>

@@ -937,8 +937,8 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .inv2-list{margin-top:6px}.inv2-r{padding:3px 8px;gap:8px;margin-bottom:1px}
 .inv2 .mf{padding:8px 16px}
 /* top bar: the menu toggle and the notification bell have no border */
-#railBtn,header .ibtn[data-tip="Approvals"]{border-color:transparent!important;background:transparent;box-shadow:none}
-#railBtn:hover,header .ibtn[data-tip="Approvals"]:hover{background:#e6edfb;border-color:transparent!important}
+#railBtn,header .ibtn[data-tip="Approvals"],header .ibtn[data-tip="Notifications"]{border-color:transparent!important;background:transparent;box-shadow:none}
+#railBtn:hover,header .ibtn[data-tip="Approvals"]:hover,header .ibtn[data-tip="Notifications"]:hover{background:#e6edfb;border-color:transparent!important}
 /* hire form: every field the same height and width, three tidy rows */
 .hire-f .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .hire-f input,.hire-f select,.hire-f .cs-b{height:38px;min-height:38px;padding:0 12px;font-size:13.5px;border-radius:10px;width:100%;box-sizing:border-box}
@@ -1057,3 +1057,11 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .ntf-a{display:flex;gap:6px;margin-top:6px}.ntf-a .btn{padding:3px 9px;font-size:11.5px}.btn.sm.ok{background:#16a34a;border-color:#16a34a;color:#fff}
 .ntf-f{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #c5d6f7;font-size:12px;font-weight:600}.ntf-f a,.ntf-f button{color:#1b3a8a;background:none;border:0;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
 .dpt-bacts .ibtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);width:34px;height:34px}.dpt-bacts .ibtn:hover{background:rgba(255,255,255,.3);color:#fff}
+
+/* recruitment board: same look as the onboarding board */
+.board.rb{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);overflow-x:auto;padding-bottom:8px;align-items:start}
+.board.rb .col{background:#dfe8fa;border:1px solid #c3d0ea;border-radius:14px;padding:10px;min-width:0}
+.board.rb .col h4{margin:2px 4px 10px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#33405f;display:flex;justify-content:space-between;align-items:center}
+.board.rb .col h4 span{background:#fff;border-radius:99px;padding:0 8px;color:#2f6bff;font-size:12px}
+.board.rb .kc{background:#fff;border:1px solid #c3d0ea;border-radius:12px;padding:10px 11px;margin-bottom:8px;box-shadow:0 1px 2px rgba(27,58,138,.06)}
+.board.rb .kc:hover{border-color:#2f6bff}
