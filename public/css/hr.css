@@ -1127,3 +1127,5 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 /* choice cards: no empty space when there is no second line */
 .tl2 span:not(:has(small)){min-height:42px;padding-top:8px;justify-content:center}
 .tl2 span:has(small){min-height:56px;padding-top:9px}
+
+.ackbox.em:has(input:checked){background:#fde4e4;border-color:#e08a8a;color:#7f1d1d}.ackbox.em:has(input:checked) small{color:#8a3030}.ackbox.em input{accent-color:#b91c1c}

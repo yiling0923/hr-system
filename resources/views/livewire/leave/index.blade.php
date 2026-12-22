@@ -269,7 +269,7 @@
                 @endif
 
                 @if ($rType === 'Annual' && ! $editing)
-                    <label class="chk" style="margin:0 0 10px"><input type="checkbox" wire:model.live="rEmergency"> <span class="small">This is an emergency (less notice than the rule)</span></label>
+                    <label class="ackbox em" style="margin:0 0 10px"><input type="checkbox" wire:model.live="rEmergency"> <span><b>This Is An Emergency</b><small>Tick only if you cannot give the usual notice. A reason and a supporting document are required.</small></span></label>
                     @if ($rEmergency)
                         <div class="fld"><label>Supporting Document<span class="req" title="Required">*</span> <span class="muted small">· PDF Or Photo</span></label>
                             <input type="file" wire:model="rMc" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
