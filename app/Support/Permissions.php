@@ -12,7 +12,7 @@ use App\Models\Setting;
  */
 class Permissions
 {
-    public const ROLES = ['manager' => 'Direct Manager', 'head' => 'Head Of Dept', 'gm' => 'GM', 'ceo' => 'CEO', 'hr' => 'HR', 'staff' => 'Staff'];
+    public const ROLES = ['ceo' => 'CEO', 'gm' => 'GM', 'hr' => 'HR', 'head' => 'Head Of Dept', 'manager' => 'Direct Manager', 'staff' => 'Staff'];
 
     /** key => [label, help, roles that make sense, default roles] */
     public const RULES = [
