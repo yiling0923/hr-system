@@ -1109,3 +1109,13 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .today-b{font-size:12.5px;background:#fff;border:1px solid rgba(0,0,0,.08)}
 .am .today-b{color:#b45309}.ok .today-b{color:#15803d}.gr .today-b{color:#6b7280}.bl .today-b{color:#1d4ed8}
 .today-x small{color:#6b7280;font-size:12px}.today-x b{font-size:13.5px}
+
+/* Today card: option D, badge lines up with the title */
+.today-c,.today-c.am,.today-c.ok,.today-c.gr,.today-c.bl{background:none;border:0;padding:0;gap:14px}
+.today-b{background:#fef3c7;color:#b45309;border:0;padding:3px 11px}
+.ok .today-b{background:#dcfce7;color:#15803d}.gr .today-b{background:#eef1f6;color:#6b7280}.bl .today-b{background:#e0ecff;color:#1d4ed8}
+
+/* Today card (option D): no box, badge lines up with the title */
+.today-c,.today-c.am,.today-c.ok,.today-c.gr,.today-c.bl{background:none;border:0;padding:2px 0;gap:12px}
+.today-b{display:inline-block;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:700;border:0}
+.am .today-b{background:#fef3c7;color:#b45309}.ok .today-b{background:#dcfce7;color:#15803d}.gr .today-b{background:#eceff4;color:#5b6475}.bl .today-b{background:#dbeafe;color:#1d4ed8}

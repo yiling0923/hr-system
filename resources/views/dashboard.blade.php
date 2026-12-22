@@ -24,7 +24,7 @@
                 <h3>Today</h3>
                 @php $st = (string) $mine['status']; $tone = str_contains($st, 'Late') || str_contains($st, 'Short') ? 'am' : (str_contains($st, 'Not') || str_contains($st, 'Absent') ? 'gr' : (str_contains($st, 'Leave') ? 'bl' : 'ok')); @endphp
                 <div class="today-c {{ $tone }}">
-                    <span class="badge today-b">{{ $st }}</span>
+                    <span class="today-b">{{ $st }}</span>
                     <span class="today-x"><small>In</small> <b>{{ $mine['record']?->check_in ? substr($mine['record']->check_in, 0, 5) : '—' }}</b></span>
                     <span class="today-x"><small>Out</small> <b>{{ $mine['record']?->check_out ? substr($mine['record']->check_out, 0, 5) : '—' }}</b></span>
                     <a class="btn sm {{ $tone === 'gr' ? 'pri' : '' }}" href="{{ route('attendance') }}" style="margin-left:auto"><x-ic name="clock" :size="14" />Attendance</a>
