@@ -31,10 +31,16 @@ class Bell extends Component
         $about = AuditLog::where('employee_id', $me->id)->where(fn ($q) => $q->whereNull('actor_id')->orWhere('actor_id', '!=', $me->id))
             ->whereIn('action', self::ABOUT)->where('created_at', '>=', now()->subDay())->orderByDesc('id')->limit(15)->get();
         foreach ($about as $a) {
-            $out['a:'.$a->id] = $a->action.': '.\Illuminate\Support\Str::limit($a->detail ?: (string) $a->target, 70);
+            $out['a:'.$a->id] = $a->action.': '.\Illuminate\Support\Str::limit(self::tidy($a->detail ?: (string) $a->target, $me->name), 70);
         }
 
         return $out;
+    }
+
+    /** Drop the person's own name from the start of a note ("Rex: approved RM200" becomes "approved RM200"). */
+    public static function tidy(string $text, string $name): string
+    {
+        return preg_replace('/^'.preg_quote($name, '/').':\s*/u', '', $text);
     }
 
     public function mount(): void
