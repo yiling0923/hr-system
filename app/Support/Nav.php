@@ -14,24 +14,40 @@ class Nav
             ? ['route' => 'people', 'label' => 'People', 'icon' => 'users']
             : ['route' => 'people.show', 'label' => 'My Profile', 'icon' => 'users', 'params' => ['employee' => $me->code]];
 
-        $time = ['group' => 'Time', 'items' => [['route' => 'leave', 'label' => 'Leave', 'icon' => 'calendar'], ['route' => 'holidays', 'label' => 'Public Holidays', 'icon' => 'sun'], ['route' => 'attendance', 'label' => 'Attendance', 'icon' => 'clock']]];
-
-        return [
+        $groups = [
             ['group' => 'Overview', 'items' => [
                 ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home'],
                 ['route' => 'approvals', 'label' => 'Approvals', 'icon' => 'inbox'],
-                ['route' => 'org', 'label' => 'Org Chart', 'icon' => 'org'],
-                ...($me->seesAll() ? [['route' => 'departments', 'label' => 'Departments & Teams', 'icon' => 'users']] : []),
             ]],
-            ['group' => 'People', 'items' => array_values(array_filter([$people, $me->canRecruit() ? ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'clock'] : null, $me->canRecruit() ? ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'clip'] : null, ['route' => 'documents', 'label' => 'Documents', 'icon' => 'file']]))],
-            $time,
-            ...($me->canRecruit() ? [['group' => 'Hiring', 'items' => [['route' => 'recruitment', 'label' => 'Recruitment', 'icon' => 'briefcase']]]] : []),
-            ['group' => 'Pay', 'items' => [['route' => 'claims', 'label' => 'Claims', 'icon' => 'receipt'], ['route' => 'benefits', 'label' => 'Benefits', 'icon' => 'heart'], ...($me->isSystem() ? [] : [['route' => 'payslips', 'label' => 'My Payslips', 'icon' => 'wallet']]), ...($me->seesAll() ? [['route' => 'payroll', 'label' => 'Payroll', 'icon' => 'wallet']] : [])]],
+            ['group' => 'People', 'items' => array_values(array_filter([
+                $people,
+                $me->seesAll() ? ['route' => 'departments', 'label' => 'Departments & Teams', 'icon' => 'cols'] : null,
+                ['route' => 'org', 'label' => 'Org Chart', 'icon' => 'org'],
+                ['route' => 'documents', 'label' => 'Documents', 'icon' => 'file'],
+            ]))],
+            ['group' => 'Employee Journey', 'items' => $me->canRecruit() ? [
+                ['route' => 'recruitment', 'label' => 'Recruitment', 'icon' => 'briefcase'],
+                ['route' => 'onboarding', 'label' => 'Onboarding & Exit', 'icon' => 'userplus'],
+                ['route' => 'probation', 'label' => 'Probation & Interns', 'icon' => 'hourglass'],
+            ] : []],
+            ['group' => 'Time', 'items' => [
+                ['route' => 'attendance', 'label' => 'Attendance', 'icon' => 'clock'],
+                ['route' => 'leave', 'label' => 'Leave', 'icon' => 'calendar'],
+                ['route' => 'holidays', 'label' => 'Public Holidays', 'icon' => 'sun'],
+            ]],
+            ['group' => 'Pay', 'items' => [
+                ['route' => 'claims', 'label' => 'Claims', 'icon' => 'receipt'],
+                ['route' => 'benefits', 'label' => 'Benefits', 'icon' => 'heart'],
+                ...($me->seesAll() ? [['route' => 'payroll', 'label' => 'Payroll', 'icon' => 'wallet']] : []),
+                ...($me->isSystem() ? [] : [['route' => 'payslips', 'label' => 'My Payslips', 'icon' => 'dollar']]),
+            ]],
             ['group' => 'Admin', 'items' => [
-                ['route' => 'audit', 'label' => 'Audit History', 'icon' => 'shield'],
-                ...($me->canOpenAdmin() ? [['route' => 'permissions', 'label' => 'Permissions', 'icon' => 'shield'], ['route' => 'settings', 'label' => 'Settings', 'icon' => 'clip']] : []),
+                ...($me->canOpenAdmin() ? [['route' => 'permissions', 'label' => 'Permissions', 'icon' => 'key'], ['route' => 'settings', 'label' => 'Settings', 'icon' => 'gear']] : []),
+                ['route' => 'audit', 'label' => 'Audit History', 'icon' => 'list'],
             ]],
         ];
+
+        return array_values(array_filter($groups, fn ($g) => $g['items'] !== []));
     }
 
     /** Counts shown beside sidebar items: what waits in Approvals, and candidates needing a first step in Recruitment. */
