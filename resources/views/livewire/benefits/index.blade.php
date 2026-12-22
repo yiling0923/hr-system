@@ -37,7 +37,7 @@
                 <div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:26px">RM {{ $rm($f['dentalLeft']) }}</b><span class="muted">left of RM {{ $rm($f['dentalLimit']) }}{{ $dFull ? '' : ' (prorated)' }}</span></div>
                 <div class="hbar" style="max-width:none"><i style="width:{{ $dPct }}%;{{ $dPct >= 100 ? 'background:var(--red)' : '' }}"></i></div>
                 <div class="small muted" style="margin-top:6px">RM {{ $rm($f['dentalUsed']) }} used</div>
-                @if ($f['eligible'] && $subject->is($me))<div style="margin-top:10px"><a class="btn sm pri" href="{{ route('claims') }}"><x-ic name="receipt" :size="14" />Make A Dental &amp; Optical Claim</a></div>@endif
+                @if ($f['eligible'] && $subject->is($me))<div style="margin-top:10px"><a class="btn sm pri" href="{{ route('claims', ['new' => 'dental']) }}"><x-ic name="receipt" :size="14" />Make A Dental &amp; Optical Claim</a></div>@endif
             </div>
         </div>
 

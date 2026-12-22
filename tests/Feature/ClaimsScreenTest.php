@@ -35,6 +35,13 @@ class ClaimsScreenTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_the_benefits_button_opens_the_new_claim_box_on_dental(): void
+    {
+        $this->signInAs('Rex');
+        Livewire::withQueryParams(['new' => 'dental'])->test(Index::class)->assertSet('newOpen', true)->assertSet('nType', Claim::DENTAL);
+        $this->get(route('claims', ['new' => 'dental']))->assertOk();
+    }
+
     public function test_the_whole_route_from_the_screens(): void
     {
         $this->signInAs('Rex');

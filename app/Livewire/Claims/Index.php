@@ -69,8 +69,19 @@ class Index extends Component
     #[Url(as: 'view', except: '')]
     public string $view = '';
 
+    /** /claims?new=dental opens the New Claim box with Dental & Optical already chosen (used by the Benefits page). */
+    #[Url(as: 'new', except: '')]
+    public string $new = '';
+
     public function mount(): void
     {
+        if ($this->new !== '') {
+            $this->openNew();
+            if ($this->new === 'dental') {
+                $this->nType = Claim::DENTAL;
+            }
+            $this->new = '';
+        }
         if ($this->view !== '' && ctype_digit($this->view)) {
             $this->viewId = $this->find((int) $this->view)->id;
         }
