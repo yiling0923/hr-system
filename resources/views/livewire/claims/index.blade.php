@@ -151,7 +151,7 @@
 
     @if ($newOpen)
         <div class="ov" wire:key="new"><form class="mdl wide" wire:submit="sendNew">
-            <div class="mh"><div class="mt"><h3>New Claim</h3><div class="ms">{{ $me->manager ? 'Sent to '.$me->manager->name.' for approval' : 'Goes straight to HR for checking' }}</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
+            <div class="mh"><div class="mt"><h3>New Claim</h3></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
             <div class="mb">
                 @php $caps = ['Travel & Transport' => ['Travel', 'Mileage, parking, toll', '#6b8fe8'], 'Meals & Entertainment' => ['Meals', 'Client or overtime meals', '#e9a56b'], 'Dental & Optical' => ['Dental', 'RM'.number_format($dentalAll / 100).' a year, confirmed staff', '#e98a8a'], 'Office & Other' => ['Office', 'Supplies, phone, training', '#a98ae8']]; @endphp
                 <div class="fld"><label>Claim Type<span class="req">*</span></label>
@@ -163,6 +163,7 @@
                     <div class="fld"><label>Expense Date<span class="req">*</span></label><input type="date" wire:model.live="nDate" max="{{ today()->format('Y-m-d') }}">@error('nDate')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <div class="fld"><label>Amount (RM)<span class="req">*</span></label><input wire:model="nAmount" inputmode="decimal" placeholder="45.50">@error('nAmount')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
+                <div class="lv-to">{{ $me->manager ? 'Sent to '.$me->manager->name.' for approval' : 'Goes straight to HR for checking' }}</div>
                 <div class="fld"><label>Details<span class="req">*</span></label><textarea wire:model="nDescription" rows="2" maxlength="200" placeholder="What was it for?"></textarea>@error('nDescription')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Receipt<span class="req">*</span> <span class="muted small">· PDF Or Photo, Up To 10 MB</span></label><input type="file" wire:model="nReceipt" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
                     <div wire:loading wire:target="nReceipt" class="muted small">Uploading…</div>@error('nReceipt')<div class="ferr">{{ $message }}</div>@enderror</div>

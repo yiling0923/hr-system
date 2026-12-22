@@ -140,8 +140,9 @@
     @if ($openingForm)
         <div class="ov" wire:key="opening-modal">
             <form class="mdl" wire:submit="saveOpening">
-                <div class="mh"><div class="mt"><h3>New Opening</h3><div class="ms">Sent to the GM or CEO for approval</div></div><button type="button" class="ibtn" wire:click="$set('openingForm', false)"><x-ic name="x" /></button></div>
+                <div class="mh"><div class="mt"><h3>New Opening</h3></div><button type="button" class="ibtn" wire:click="$set('openingForm', false)"><x-ic name="x" /></button></div>
                 <div class="mb">
+                    <div class="lv-to">Sent to the GM or CEO for approval</div>
                     <div class="fld"><label>Job Title<span class="req">*</span></label><input wire:model="oTitle" maxlength="80">@error('oTitle')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <div class="row2">
                         <div class="fld"><label>Department<span class="req">*</span></label>
