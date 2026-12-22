@@ -1148,7 +1148,7 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   .bar .me>div{display:none}
   .main,.mainwrap .main{padding:12px 12px 24px}
   .main .top{flex-direction:column;align-items:stretch;gap:10px}.main .top>div:last-child{display:flex;gap:8px;flex-wrap:wrap}
-  .main [style*="grid-template-columns"]{grid-template-columns:1fr!important}
+  .main [style*="grid-template-columns"]:not(.tiles){grid-template-columns:1fr!important}
   .g5,.g6{grid-template-columns:repeat(2,1fr)!important}
   .tabs{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}.tabs a{flex:none}
   .tbf{gap:6px}.tbf select,.tbf input{max-width:100%}
@@ -1303,3 +1303,11 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   table.cards.at-sum td[data-l="Present"]::before,table.cards.at-sum td[data-l="Late"]::before,table.cards.at-sum td[data-l="Absent"]::before,table.cards.at-sum td[data-l="Short"]::before,table.cards.at-sum td[data-l="Leave"]::before{display:inline-block!important;flex:none;max-width:none!important;width:auto}
 }
 @media(max-width:860px){table.cards .nb{margin:0!important;padding:0!important;display:inline-flex;position:static!important}}
+
+@media(max-width:860px){
+  .tiles[style*="repeat(4"],.tiles[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .tl2 small{font-size:10.5px}
+  .tl2 span{padding-left:4px;padding-right:4px}
+  .mdl .mh{padding:14px 16px}.mdl .mb{padding:12px 16px}.mdl .mf{padding:10px 16px;position:sticky;bottom:0;background:#fff}
+  .mdl input,.mdl select,.mdl textarea{font-size:16px}
+}
