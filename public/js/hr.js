@@ -32,7 +32,7 @@
     var t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.setAttribute('role', 'status'); t.textContent = msg;
     box.appendChild(t); setTimeout(function () { t.remove(); }, 4500);
   }
-  document.addEventListener('livewire:init', function () { Livewire.on('toast', function (e) { var d = Array.isArray(e) ? e[0] : e; toast(d.message, d.error); }); });
+  document.addEventListener('livewire:init', function () { Livewire.on('copy-link', function (e) { var d = Array.isArray(e) ? e[0] : e; var done = function () { toast('Link copied. Send it to the person.'); }; if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(d.url).then(done, function () { window.prompt('Copy this link:', d.url); }); } else { window.prompt('Copy this link:', d.url); } }); Livewire.on('toast', function (e) { var d = Array.isArray(e) ? e[0] : e; toast(d.message, d.error); }); });
   document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('#toasts .toast'), function (t) { setTimeout(function () { t.remove(); }, 4500); }); });
 
   /* ---- sort arrows on tables ---- */

@@ -38,12 +38,12 @@ class FormLinks
     }
 
     /** Make a fresh private link (older unfinished ones stop working) and e-mail it to the person's personal e-mail. */
-    public static function send(Employee $hr, Employee $e, ?string $note = null, bool $onHire = false): FormSubmission
+    public static function send(Employee $hr, Employee $e, ?string $note = null, bool $onHire = false, bool $mail = true): FormSubmission
     {
         if (! $onHire && ! $hr->canFillInformationForm()) {
             self::fail('form', 'Only HR can send the form.');
         }
-        if (! $e->personal_email) {
+        if ($mail && ! $e->personal_email) {
             self::fail('form', "Add {$e->name}'s personal e-mail first: the private link is sent there.");
         }
         $cur = self::current($e);
@@ -61,8 +61,11 @@ class FormLinks
             'employee_id' => $e->id, 'token_hash' => self::hash($token), 'expires_at' => now()->addDays(self::DAYS), 'status' => $note ? 'Returned' : ($payload ? 'Draft' : 'Sent'),
             'payload' => $payload, 'return_note' => $note, 'sent_by' => $hr->id, 'sent_at' => now(),
         ]);
-        Notification::route('mail', $e->personal_email)->notify(new InformationFormLink($e->name, url('/form/'.$token), $s->expires_at->format('j M y'), $note));
-        Audit::record($note ? 'Information Form Returned' : 'Information Form Link Sent', $e->code, $note ? "{$e->name}: {$note}" : "{$e->name}: private link sent to the personal e-mail, valid {$s->expires_at->format('j M y')}", $e, actor: $hr);
+        $s->url = url('/form/'.$token);
+        if ($mail) {
+            Notification::route('mail', $e->personal_email)->notify(new InformationFormLink($e->name, url('/form/'.$token), $s->expires_at->format('j M y'), $note));
+        }
+        Audit::record($note ? 'Information Form Returned' : ($mail ? 'Information Form Link Sent' : 'Information Form Link Copied'), $e->code, $note ? "{$e->name}: {$note}" : "{$e->name}: private link sent to the personal e-mail, valid {$s->expires_at->format('j M y')}", $e, actor: $hr);
         if (! $note && ($onb = $e->onboarding) && ($t = $onb->tasks()->where('key', 'form_sent')->first()) && ! $t->done_at) {
             $t->update(['done_at' => now(), 'done_by' => $hr->id]);
             Audit::record('Onboarding Task Done', $e->name, $t->title, $e, actor: $hr);

@@ -53,6 +53,7 @@
                 @else<span class="badge b-grey">Not Sent</span>@endif</span>
             @if ($me->canFillInformationForm() && ! $fd && (! $fs || $fs->status !== 'Submitted'))
                 <button type="button" class="btn sm" wire:click="resendForm">{{ $fs ? 'Resend Link' : 'Send Link' }}</button>
+                <button type="button" class="btn sm" wire:click="copyFormLink({{ $c->employee->id }})" wire:confirm="Make a new link and copy it? The old link stops working."><x-ic name="copy" :size="14" />Copy Link</button>
             @endif
             @if ($fs && $fs->status === 'Submitted' && $me->canFillInformationForm())<a class="btn sm pri" href="{{ route('people.information', $c->employee) }}">Check And Accept</a>@endif
             @if ($fd && $me->seesAll())<a class="btn sm" href="{{ route('people.form', $c->employee) }}"><x-ic name="download" :size="14" />Download PDF</a>@endif

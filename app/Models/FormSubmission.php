@@ -9,6 +9,9 @@ class FormSubmission extends Model
 {
     protected $guarded = [];
 
+    /** The private link, known only at the moment it is made (only a hash is stored). */
+    public ?string $url = null;
+
     protected function casts(): array
     {
         return ['payload' => 'encrypted:array', 'expires_at' => 'datetime', 'signed_at' => 'datetime', 'sent_at' => 'datetime', 'reviewed_at' => 'datetime'];

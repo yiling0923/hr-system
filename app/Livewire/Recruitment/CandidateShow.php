@@ -489,6 +489,22 @@ class CandidateShow extends Component
         return $this->redirectRoute('onboarding', ['focus' => $emp->code, 'new' => 1]);
     }
 
+    /** Make a fresh private link without e-mailing it, and hand it to the browser to copy. */
+    public function copyFormLink(int $employeeId): void
+    {
+        $me = Auth::user()->employee;
+        abort_unless($me->canFillInformationForm(), 403);
+        $emp = \App\Models\Employee::findOrFail($employeeId);
+        try {
+            $s = \App\Support\FormLinks::send($me, $emp, null, false, false);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('toast', message: $e->errors()['form'][0], error: true);
+
+            return;
+        }
+        $this->dispatch('copy-link', url: $s->url);
+    }
+
     public function resendForm(): void
     {
         abort_unless($this->me()->canFillInformationForm() && $this->candidate->employee, 403);

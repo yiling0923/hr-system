@@ -94,6 +94,7 @@
                                         @if (! $task->done_at && \App\Models\DocumentTemplate::where('slug', 'employee-information-form')->exists())<a class="btn sm" href="{{ route('templates.download', 'employee-information-form') }}"><x-ic name="download" :size="13" />Blank Form</a>@endif
                                         @if (! $task->done_at && $fs && $fs->status === 'Submitted')<a class="btn sm pri" href="{{ route('people.information', $e) }}"><x-ic name="eye" :size="13" />Review And Accept</a>
                                         @elseif (! $task->done_at)<button type="button" class="btn sm" wire:click="sendFormLink({{ $o->id }})" wire:confirm="E-mail {{ $e->name }} a private link to fill in and sign the form online?"><x-ic name="mail" :size="13" />{{ $fs ? 'Send New Link' : 'Send Form Link' }}</button>@endif
+                                        @if (! $task->done_at && (! $fs || $fs->status !== 'Submitted'))<button type="button" class="btn sm" wire:click="copyFormLink({{ $e->id }})" wire:confirm="Make a new link and copy it? The old link stops working."><x-ic name="copy" :size="13" />Copy Link</button>@endif
                                         <a class="btn sm" href="{{ route('people.information', $e) }}"><x-ic name="edit" :size="13" />{{ $task->done_at ? 'Edit' : 'Fill In' }}</a>
                                     </span>
                                 @endif

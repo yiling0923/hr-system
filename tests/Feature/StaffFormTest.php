@@ -168,6 +168,17 @@ class StaffFormTest extends TestCase
         Livewire::test(StaffForm::class, ['token' => $token])->set('photo', \Illuminate\Http\UploadedFile::fake()->create('x.pdf', 10, 'application/pdf'))->assertHasErrors('photo');
     }
 
+    public function test_hr_can_copy_a_fresh_link_without_e_mail(): void
+    {
+        Notification::fake();
+        $this->signInAs('Ellie');
+        $e = $this->emp('Catherine');
+        $e->update(['personal_email' => null]);   // no e-mail needed to copy the link
+        Livewire::test(\App\Livewire\Onboarding\Index::class)->call('copyFormLink', $e->id)->assertDispatched('copy-link');
+        Notification::assertNothingSent();
+        $this->assertSame('Sent', FormLinks::current($e)->status);
+    }
+
     public function test_hr_returns_the_form_with_a_note_and_the_old_link_stops_working(): void
     {
         [$s, $token] = $this->send();
