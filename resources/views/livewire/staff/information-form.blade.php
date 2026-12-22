@@ -23,7 +23,7 @@
         @include('livewire.people._form-sections')
 
         <div class="card efc" style="margin-top:16px">
-            <h3>IX. Sign</h3>
+            <h3>X. Sign</h3>
             <div class="muted small" style="margin:-4px 0 12px">Typing your full name here is your signature. HR keeps the time you signed.</div>
             <div class="fld" style="max-width:420px"><label>Type Your Full Name: {{ $e->name }}<span class="req">*</span></label><input wire:model="signed_name" autocomplete="off" class="{{ $errors->has('signed_name') ? 'bad' : '' }}">@error('signed_name')<div class="ferr">{{ $message }}</div>@enderror</div>
             <label class="chk"><input type="checkbox" wire:model="agree"> <span class="small">I confirm that the information above is true and complete, and I will tell HR of any change.</span></label>@error('agree')<div class="ferr">{{ $message }}</div>@enderror

@@ -38,7 +38,7 @@
             <div class="note blue" style="margin-top:16px"><x-ic name="check" :size="15" /> <span>Signed online. No paper scan is needed; the time and name they typed are kept.</span></div>
         @else
         <div class="card efc" style="margin-top:16px">
-            <h3>IX. Signed Form</h3>
+            <h3>X. Signed Form</h3>
             <div class="muted small" style="margin:-4px 0 12px">Upload the scan of the signed paper form. PDF or photo, up to 10 MB.</div>
             <div class="fld"><label>{{ $hasForm ? 'Replace Signed Form (Optional)' : 'Scan Of The Signed Form' }}</label>
                 <input type="file" wire:model="form" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">

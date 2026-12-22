@@ -36,7 +36,7 @@
 
         <div class="card efc" style="margin-top:16px">
             <h3>III. Education</h3>
-            <div class="fld" style="max-width:320px"><label>Highest Qualification<span class="req">*</span></label><select wire:model="highest_qualification">@foreach (\App\Models\EmployeeDetail::QUALIFICATIONS as $q)<option>{{ $q }}</option>@endforeach</select></div>
+            <div class="fgrid fg3"><div class="fld"><label>Highest Qualification<span class="req">*</span></label><select wire:model="highest_qualification">@foreach (\App\Models\EmployeeDetail::QUALIFICATIONS as $q)<option>{{ $q }}</option>@endforeach</select></div></div>
             <div class="rowstack">
                 @foreach ($edu as $i => $x)
                     <div class="fcol" wire:key="edu-{{ $i }}">
@@ -73,8 +73,8 @@
                             <div class="fld"><label>Ending Pay (RM)</label><input wire:model.blur="jobs.{{ $i }}.end_pay" inputmode="decimal" class="{{ $err("jobs.$i.end_pay") }}">@error("jobs.$i.end_pay")<div class="ferr">{{ $message }}</div>@enderror</div>
                         </div>
                         <div class="row2 dc"><div class="fld"><label>From</label><input type="month" wire:model.blur="jobs.{{ $i }}.from"></div><div class="fld"><label>To</label><input type="month" wire:model.blur="jobs.{{ $i }}.to"></div></div>
+                        <div class="fld" style="grid-column:span 2"><label>Reason For Leaving</label><input wire:model.blur="jobs.{{ $i }}.reason_left"></div>
                         <div class="fld" style="grid-column:1/-1"><label>Responsibilities</label><textarea wire:model.blur="jobs.{{ $i }}.duties" rows="3"></textarea></div>
-                        <div class="fld" style="grid-column:1/-1"><label>Reason For Leaving</label><input wire:model.blur="jobs.{{ $i }}.reason_left"></div>
                         </div>
                     </div>
                 @endforeach
@@ -136,16 +136,22 @@
         </div>
 
         <div class="card efc" style="margin-top:16px">
-            <h3>VIII. Statutory Numbers And Bank</h3>
+            <h3>VIII. Statutory Numbers</h3>
             <div class="muted small" style="margin:-4px 0 12px">The SOCSO number is the IC number. EPF and tax numbers can be marked "not yet registered" and added later.</div>
-            <div class="fgrid fg2">
+            <div class="fgrid fg3">
                 <div class="fld"><label>EPF No.</label><input wire:model.blur="epf_no" @disabled($epf_pending) class="{{ $err('epf_no') }}">@error('epf_no')<div class="ferr">{{ $message }}</div>@enderror
                     <label class="chk" style="margin-top:6px"><input type="checkbox" wire:model.live="epf_pending"> <span class="small">Not yet registered — HR to apply</span></label></div>
                 <div class="fld"><label>Income Tax No.</label><input wire:model.blur="tax_no" @disabled($tax_pending) class="{{ $err('tax_no') }}">@error('tax_no')<div class="ferr">{{ $message }}</div>@enderror
                     <label class="chk" style="margin-top:6px"><input type="checkbox" wire:model.live="tax_pending"> <span class="small">Not yet registered — HR to apply</span></label></div>
+            </div>
+        </div>
+
+        <div class="card efc" style="margin-top:16px">
+            <h3>IX. Bank Account</h3>
+            <div class="muted small" style="margin:-4px 0 12px">Salary is paid into this account. The account holder name must match the bank record.</div>
+            <div class="fgrid fg3">
                 <div class="fld"><label>Bank<span class="req">*</span></label><select wire:model="bank">@foreach ($banks as $b)<option>{{ $b }}</option>@endforeach</select>@error('bank')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Account Holder Full Name</label><input wire:model.blur="bank_account_name" placeholder="As printed on the bank account" class="{{ $err('bank_account_name') }}">@error('bank_account_name')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Account No.<span class="req">*</span></label><input wire:model.blur="bank_account" inputmode="numeric" class="{{ $err('bank_account') }}">@error('bank_account')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
         </div>
-
