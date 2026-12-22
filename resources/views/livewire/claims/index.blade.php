@@ -65,7 +65,7 @@
             </div>
         @endif
         <div class="tw">
-            <table>
+            <table class="cmp">
                 <thead><tr><th>ID</th>@if ($showWho)<th>Employee</th>@endif<th>Type</th><th>Expense Date</th><th>Details</th><th>Amount</th><th>Status</th><th></th></tr></thead>
                 <tbody>
                 @forelse ($list as $c)

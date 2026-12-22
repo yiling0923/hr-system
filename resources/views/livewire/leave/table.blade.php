@@ -3,7 +3,7 @@
     $selectable = collect($rows)->filter(fn ($r) => ($r->status === 'Pending' && $me->canDecideLeave($r)) || ($me->isHr() && $r->mc_status === 'Pending check' && ! in_array($r->status, ['Rejected', 'Cancelled'], true)) || ($r->status === 'Pending' && $r->employee_id === $me->id))->pluck('id')->map(fn ($i) => (string) $i)->values()->all();
 @endphp
 <div class="tw">
-    <table>
+    <table class="cmp lv">
         <thead><tr>
             <th style="width:34px">@if ($selectable)<input type="checkbox" wire:click="toggleAll(@js($selectable))" @checked(count($selectable) && ! array_diff($selectable, $selected)) aria-label="Select all">@endif</th>
             <th>ID</th>@if ($withEmp)<th>Employee</th>@endif<th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Approvals</th><th></th>
