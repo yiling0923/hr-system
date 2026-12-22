@@ -17,6 +17,7 @@
         @foreach ($tiles as $label => $n)<x-tile><x-slot name="label">{{ $label }}</x-slot> {{ $n }}</x-tile>@endforeach
     </div>
 
+    <div class="orgpanel">
     <div class="org-top">
         @foreach (array_filter([$ceo, ...$gms->all()]) as $e)
             @php $p = $person($e); @endphp
@@ -39,11 +40,12 @@
                     <div class="tm">{{ $team }}</div>
                     @foreach ($members as $e)
                         @php $p = $person($e); @endphp
-                        <{{ $p['tag'] }}{!! $p['href'] !!} class="pr"><x-avatar :employee="$e" class="sm" /><span>{{ $e->name }}</span>@if ($e->status->value !== 'Active')<span class="badge {{ $e->status->badge() }}">{{ $e->status->value === 'Promotion probation' ? 'Promo prob.' : $e->status->value }}</span>@endif<span class="lv">{{ $e->level->value }}</span>@if ($edit && in_array($e->id, $movableIds, true))<button type="button" class="ibtn mvb" data-tip="Move Or Change Reports To" onclick="event.stopPropagation()" wire:click="openMove({{ $e->id }})"><x-ic name="redo" :size="13" /></button>@endif</{{ $p['tag'] }}>
+                        <{{ $p['tag'] }}{!! $p['href'] !!} class="pr{{ $loop->even ? ' alt' : '' }}"><x-avatar :employee="$e" class="sm" /><span>{{ $e->name }}</span>@if ($e->status->value !== 'Active')<span class="badge {{ $e->status->badge() }}">{{ $e->status->value === 'Promotion probation' ? 'Promo prob.' : $e->status->value }}</span>@endif<span class="lv">{{ $e->level->value }}</span>@if ($edit && in_array($e->id, $movableIds, true))<button type="button" class="ibtn mvb" data-tip="Move Or Change Reports To" onclick="event.stopPropagation()" wire:click="openMove({{ $e->id }})"><x-ic name="redo" :size="13" /></button>@endif</{{ $p['tag'] }}>
                     @endforeach
                 @endforeach
             </div>
         @endforeach
+    </div>
     </div>
     </div></div>
 

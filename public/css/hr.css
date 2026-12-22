@@ -1032,3 +1032,11 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .org-exporting .orgzoom{padding:18px}
 .bar{height:54px}.mainwrap .main{padding-top:14px}
 .bk-n small{white-space:normal!important;overflow:visible!important}
+
+/* org chart: cards inside one soft blue panel */
+.orgpanel{background:#dfe8fb;border:1px solid #b9c9ec;border-radius:16px;padding:16px}
+.orgpanel .org-top{margin-top:0}
+.orgpanel .node,.orgpanel .nd{border:1.5px solid #8ba6e6;box-shadow:0 2px 8px rgba(40,70,150,.12)}
+.orgpanel .vline{background:#8ba6e6}
+.orgpanel .dept{border:1px solid #b9c9ec;box-shadow:0 2px 8px rgba(40,70,150,.12)}
+.orgpanel .dept .pr.alt{background:#f3f6ff}.orgpanel .dept .pr:hover{background:#e3ebff}
