@@ -204,6 +204,89 @@ class HiringFlowTest extends TestCase
         $page->assertSeeHtml('<option selected>Senior 1</option>');
     }
 
+    // ---- the offer stage ----
+
+    private function makeOffer(string $who = 'Farah Aziz', array $over = [])
+    {
+        return $this->show($who)->call('openOfferNow')->assertSet('hOffer', true)
+            ->set('hMonths', $over['months'] ?? '3')->set('hStart', $over['start'] ?? today()->addDays(20)->format('Y-m-d'))->set('hSalary', $over['salary'] ?? '4800')
+            ->set('hValid', $over['valid'] ?? today()->addDays(7)->format('Y-m-d'))->call('saveHire');
+    }
+
+    public function test_an_offer_is_sent_and_the_candidate_waits_for_the_reply(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $this->signInAs('Ellie');
+        $this->makeOffer()->assertHasNoErrors();
+        $c = $this->cand('Farah Aziz');
+        $this->assertSame(CandidateStage::Offer, $c->stage);
+        $o = $c->offer;
+        $this->assertSame('Sent', $o->status);
+        $this->assertSame(480000, $o->salary_sen);
+        $this->assertNull($c->employee_id);                                       // not hired yet
+        \Illuminate\Support\Facades\Notification::assertSentOnDemand(\App\Notifications\OfferLetter::class);
+        $this->assertTrue(AuditLog::where('action', 'Offer Sent')->exists());
+
+        $pdf = $this->get(route('candidates.offer', $c))->assertOk()->getContent();
+        $this->assertStringStartsWith('%PDF', $pdf);
+        $this->assertStringContainsString('OFFER OF EMPLOYMENT', $pdf);
+        $this->assertStringContainsString('4,800.00', $pdf);
+    }
+
+    public function test_accepting_the_offer_hires_with_what_the_offer_said(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $this->signInAs('Ellie');
+        $this->makeOffer('Farah Aziz', ['months' => '2', 'salary' => '5000']);
+        $this->show('Farah Aziz')->call('acceptOffer')->assertRedirect();
+        $e = $this->emp('Farah Aziz');
+        $this->assertSame(500000, $e->salary_sen);
+        $this->assertSame(2, $e->probation_months);
+        $c = $this->cand('Farah Aziz');
+        $this->assertSame(CandidateStage::Hired, $c->stage);
+        $this->assertSame('Accepted', $c->offer->status);
+        $this->assertSame($e->id, $c->offer->employee_id);
+        $this->assertTrue(AuditLog::where('action', 'Offer Accepted')->exists());
+    }
+
+    public function test_declining_closes_the_candidate_and_withdrawing_goes_back(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $this->signInAs('Ellie');
+        $this->makeOffer();
+        $p = $this->show('Farah Aziz')->call('withdrawOffer');
+        $this->assertSame(CandidateStage::HireDecision, $this->cand('Farah Aziz')->stage);
+        $this->assertSame('Withdrawn', $this->cand('Farah Aziz')->offer->status);
+
+        $this->makeOffer();
+        $this->show('Farah Aziz')->call('askDecline')->set('dReason', ' ')->call('declineOffer')->assertHasErrors('dReason');
+        $this->show('Farah Aziz')->call('askDecline')->set('dReason', 'Took another job')->call('declineOffer')->assertHasNoErrors();
+        $c = $this->cand('Farah Aziz');
+        $this->assertSame(CandidateStage::Rejected, $c->stage);
+        $this->assertSame('Offer declined: Took another job', $c->reject_reason);
+        $this->assertSame('Declined', $c->offer->status);
+    }
+
+    public function test_the_offer_end_date_cannot_pass_the_start_date_and_hiring_without_an_offer_still_works(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $this->signInAs('Ellie');
+        $this->makeOffer('Farah Aziz', ['start' => today()->addDays(5)->format('Y-m-d'), 'valid' => today()->addDays(9)->format('Y-m-d')])->assertHasErrors('hValid');
+        $this->assertSame(CandidateStage::HireDecision, $this->cand('Farah Aziz')->stage);
+        $this->hire('Farah Aziz')->assertHasNoErrors();                          // the old direct route is still there
+        $this->assertSame(CandidateStage::Hired, $this->cand('Farah Aziz')->stage);
+    }
+
+    public function test_an_offer_that_ran_out_is_raised_for_follow_up(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $this->signInAs('Ellie');
+        $this->makeOffer();
+        $this->cand('Farah Aziz')->offer->update(['valid_until' => today()->subDay()]);
+        $items = \App\Support\Approvals::for($this->emp('Ellie'))->where('kind', 'Offer')->filter(fn ($i) => str_starts_with($i['key'], 'offerlate'));
+        $this->assertCount(1, $items);
+    }
+
     public function test_hiring_on_probation_creates_the_employee_the_checklist_and_closes_the_candidate(): void
     {
         $this->signInAs('Ellie');

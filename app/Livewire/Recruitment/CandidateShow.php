@@ -83,6 +83,15 @@ class CandidateShow extends Component
 
     public string $hLevel = 'Junior 1';
 
+    /** The same form makes an offer (true) or hires straight away (false). */
+    public bool $hOffer = false;
+
+    public string $hValid = '';
+
+    public string $hNote = '';
+
+    public string $dReason = '';
+
     // result: the scorecard is filled in the same step
     /** @var array<string, string|int> */
     public array $rScores = [];
@@ -439,6 +448,7 @@ class CandidateShow extends Component
     {
         abort_unless($this->manage() && $this->fresh()->stage === CandidateStage::HireDecision, 403);
         // the type of hire follows the opening: an Intern opening hires an intern, any other opening hires on probation
+        $this->hOffer = false;
         $this->hKind = $this->candidate->opening->level === 'Intern' ? 'Intern' : 'Probation';
         $this->hMonths = '3';
         $this->hLevel = in_array($this->candidate->opening->level, self::HIRE_LEVELS, true) ? $this->candidate->opening->level : 'Junior 1';
@@ -457,9 +467,9 @@ class CandidateShow extends Component
         $this->hMonths = '3';
     }
 
-    public function saveHire()
+    /** Check the hire / offer form and return what it holds. */
+    private function checkedHireData(): array
     {
-        abort_unless($this->manage() && $this->fresh()->stage === CandidateStage::HireDecision, 403);
         $this->hKind = $this->candidate->opening->level === 'Intern' ? 'Intern' : 'Probation';
         $this->validate([
             'hKind' => ['required', 'in:Probation,Intern'],
@@ -469,13 +479,30 @@ class CandidateShow extends Component
             'hSalary' => ['required', new Money, fn ($a, $v, $fail) => (float) $v > 0 ?: $fail('Enter the monthly salary.')],
             'hTeam' => ['nullable', 'string', 'max:60'],
             'hTeamNew' => [$this->hTeam === '__new' ? 'required' : 'nullable', 'string', 'max:60'],
-        ], ['hStart.after_or_equal' => 'The start date cannot be in the past.'], ['hKind' => 'type', 'hMonths' => 'period', 'hLevel' => 'level', 'hStart' => 'start date', 'hSalary' => 'salary', 'hTeamNew' => 'team name']);
+            'hValid' => [$this->hOffer ? 'required' : 'nullable', 'date_format:Y-m-d', 'after_or_equal:today', fn ($a, $v, $fail) => ! $this->hOffer || ! $v || $v <= $this->hStart ?: $fail('The offer must end on or before the start date.')],
+            'hNote' => ['nullable', 'string', 'max:500'],
+        ], ['hStart.after_or_equal' => 'The start date cannot be in the past.', 'hValid.after_or_equal' => 'The offer cannot end in the past.'], ['hKind' => 'type', 'hMonths' => 'period', 'hLevel' => 'level', 'hStart' => 'start date', 'hSalary' => 'salary', 'hTeamNew' => 'team name', 'hValid' => 'offer end date']);
 
-        $emp = Hiring::hire($this->candidate, [
+        return [
             'kind' => $this->hKind, 'months' => (int) $this->hMonths, 'level' => $this->hKind === 'Intern' ? null : $this->hLevel,
             'start_on' => $this->hStart, 'salary_sen' => (int) round(((float) $this->hSalary) * 100), 'team' => (trim($this->hTeam === '__new' ? $this->hTeamNew : $this->hTeam)) ?: null,
-        ], $this->me());
+        ];
+    }
 
+    public function saveHire()
+    {
+        abort_unless($this->manage() && $this->fresh()->stage === CandidateStage::HireDecision, 403);
+        if ($this->hOffer) {
+            return $this->saveOffer();
+        }
+        $emp = Hiring::hire($this->candidate, $this->checkedHireData(), $this->me());
+
+        return $this->afterHire($emp);
+    }
+
+    /** Employee created: e-mail the information form link and go to Onboarding. */
+    private function afterHire(Employee $emp)
+    {
         $sent = '';
         try {
             \App\Support\FormLinks::send($this->me(), $emp, null, true);
@@ -516,6 +543,113 @@ class CandidateShow extends Component
             return;
         }
         $this->dispatch('toast', message: 'Link sent to '.$this->candidate->employee->personal_email);
+    }
+
+    // ---- the offer ----
+
+    /** Open the form to make a written offer (the same fields as hiring, plus how long the offer stands). */
+    public function openOffer(): void
+    {
+        $this->openHire();
+        $this->hOffer = true;
+        $this->hValid = today()->addDays(7)->format('Y-m-d');
+        $this->hNote = '';
+    }
+
+    /** The Make Offer button: go to the hire decision (if not there yet) and open the offer form. */
+    public function openOfferNow(): void
+    {
+        $this->openHireNow();
+        $this->hOffer = true;
+        $this->hValid = today()->addDays(7)->format('Y-m-d');
+        $this->hNote = '';
+    }
+
+    private function saveOffer()
+    {
+        $d = $this->checkedHireData();
+        $c = $this->candidate;
+        $offer = \App\Models\JobOffer::create([
+            'candidate_id' => $c->id, 'kind' => $d['kind'], 'months' => $d['months'], 'level' => $d['level'], 'start_on' => $d['start_on'], 'salary_sen' => $d['salary_sen'],
+            'team' => $d['team'], 'valid_until' => $this->hValid, 'note' => trim($this->hNote) ?: null, 'status' => 'Sent', 'sent_by' => $this->me()->id, 'sent_at' => now(),
+        ]);
+        $c->update(['stage' => CandidateStage::Offer]);
+        Audit::record('Offer Sent', $c->code, "{$c->name}: {$d['kind']}".($d['level'] ? ", {$d['level']}" : '').", RM{$offer->rm()}, starts ".$offer->start_on->format('j M y').', valid until '.$offer->valid_until->format('j M y'));
+        $mailed = $this->mailOffer($offer);
+        $this->close();
+        $this->fresh();
+        $this->dispatch('toast', message: $mailed ? "Offer sent to {$c->email}" : 'Offer saved. The e-mail could not be sent: download the letter and send it yourself.', error: ! $mailed);
+    }
+
+    private function mailOffer(\App\Models\JobOffer $offer): bool
+    {
+        try {
+            \Illuminate\Support\Facades\Notification::route('mail', $this->candidate->email)->notify(new \App\Notifications\OfferLetter($offer));
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+    }
+
+    private function activeOffer(): \App\Models\JobOffer
+    {
+        abort_unless($this->manage() && $this->fresh()->stage === CandidateStage::Offer, 403);
+
+        return \App\Models\JobOffer::where('candidate_id', $this->candidate->id)->where('status', 'Sent')->latest('id')->firstOrFail();
+    }
+
+    public function resendOffer(): void
+    {
+        $offer = $this->activeOffer();
+        $ok = $this->mailOffer($offer);
+        $this->dispatch('toast', message: $ok ? 'Offer e-mailed again' : 'The e-mail could not be sent', error: ! $ok);
+    }
+
+    /** The candidate said yes: hire them with what the offer said. */
+    public function acceptOffer()
+    {
+        $offer = $this->activeOffer();
+        $start = $offer->start_on->lt(today()) ? today()->format('Y-m-d') : $offer->start_on->format('Y-m-d');
+        $emp = Hiring::hire($this->candidate, ['kind' => $offer->kind, 'months' => $offer->months, 'level' => $offer->level, 'start_on' => $start, 'salary_sen' => $offer->salary_sen, 'team' => $offer->team], $this->me());
+        Audit::record('Offer Accepted', $this->candidate->code, $this->candidate->name, $emp);
+
+        return $this->afterHire($emp);
+    }
+
+    public function askDecline(): void
+    {
+        $this->activeOffer();
+        $this->dReason = '';
+        $this->modal = 'decline';
+        $this->resetValidation();
+    }
+
+    public function declineOffer(): void
+    {
+        $offer = $this->activeOffer();
+        $this->validate(['dReason' => ['required', 'string', 'min:3', 'max:200']], [], ['dReason' => 'reason']);
+        $reason = trim($this->dReason);
+        $offer->update(['status' => 'Declined', 'responded_at' => now(), 'response_note' => $reason]);
+        $this->candidate->update(['stage' => CandidateStage::Rejected, 'reject_reason' => 'Offer declined: '.$reason]);
+        Audit::record('Offer Declined', $this->candidate->code, "{$this->candidate->name}. Reason: {$reason}");
+        $this->close();
+        $this->fresh();
+        $this->dispatch('toast', message: 'Offer marked as declined');
+    }
+
+    /** Take the offer back: the candidate returns to the hire decision. */
+    public function withdrawOffer(): void
+    {
+        $offer = $this->activeOffer();
+        $offer->update(['status' => 'Withdrawn', 'responded_at' => now()]);
+        $this->candidate->update(['stage' => CandidateStage::HireDecision]);
+        Audit::record('Offer Withdrawn', $this->candidate->code, $this->candidate->name);
+        $this->close();
+        $this->fresh();
+        $this->dispatch('toast', message: 'Offer withdrawn');
     }
 
     /** The Hire button: go to the hire decision (if not there yet) and open the hire form straight away. */
@@ -654,9 +788,17 @@ class CandidateShow extends Component
         if ($iv2) {
             $list[] = ['i2', 'Interview 2', $ivTxt($iv2)];
         }
-        $reviewDone = in_array($c->stage, [CandidateStage::HireDecision, CandidateStage::Hired], true);
+        $reviewDone = in_array($c->stage, [CandidateStage::HireDecision, CandidateStage::Offer, CandidateStage::Hired], true);
         $list[] = ['review', 'Reviewing', $reviewDone ? 'Reviewed' : ($c->stage === CandidateStage::Reviewing ? 'Review the result' : 'After the interview')];
-        $list[] = ['hire', 'Hire Decision', $c->stage === CandidateStage::Hired ? 'Decided' : ($c->stage === CandidateStage::HireDecision ? 'Decide next step' : 'Pending')];
+        $list[] = ['hire', 'Hire Decision', in_array($c->stage, [CandidateStage::Hired, CandidateStage::Offer], true) ? 'Decided' : ($c->stage === CandidateStage::HireDecision ? 'Decide next step' : 'Pending')];
+        $offerRow = $c->offer;
+        $list[] = ['offer', 'Offer', match (true) {
+            $c->stage === CandidateStage::Offer => 'Waiting for the reply',
+            $offerRow?->status === 'Accepted' => 'Accepted',
+            $offerRow?->status === 'Declined' => 'Declined',
+            $c->stage === CandidateStage::Hired => 'No offer letter',
+            default => 'Not yet',
+        }];
         $list[] = ['hired', 'Hired', $c->employee ? $c->employee->code : 'Not yet'];
         $keys = array_column($list, 0);
         $curKey = match (true) {
@@ -665,6 +807,7 @@ class CandidateShow extends Component
             $c->stage === CandidateStage::Interview2 => 'i2',
             $c->stage === CandidateStage::Reviewing => 'review',
             $c->stage === CandidateStage::HireDecision => 'hire',
+            $c->stage === CandidateStage::Offer => 'offer',
             $c->stage === CandidateStage::Hired => 'hired',
             $ivs->isEmpty() => 'applied',
             $ivs->last()->result === 'Rejected' => 'i'.min(2, $ivs->last()->round),
@@ -675,7 +818,7 @@ class CandidateShow extends Component
         $steps = array_map(fn ($row, $i) => ['label' => $row[1], 'sub' => $rej && $i === $cur ? 'Rejected' : $row[2], 'cls' => $rej ? ($i < $cur ? 'd' : ($i === $cur ? 'x' : '')) : ($c->stage === CandidateStage::Hired || $i < $cur ? 'd' : ($i === $cur ? 'c' : ''))], $list, array_keys($list));
 
         return view('livewire.recruitment.candidate-show', [
-            'me' => $me, 'c' => $c, 'manage' => $manage, 'ivs' => $ivs, 'steps' => $steps, 'cur' => $cur, 'hireLevels' => self::HIRE_LEVELS,
+            'me' => $me, 'c' => $c, 'manage' => $manage, 'ivs' => $ivs, 'offer' => $c->offer, 'steps' => $steps, 'cur' => $cur, 'hireLevels' => self::HIRE_LEVELS,
             'nextRound' => $manage ? $this->nextRound() : null,
             'canToHire' => $manage && in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::Reviewing, CandidateStage::HireDecision], true) && $ivs->contains('result', 'Passed'),
             'people' => $this->modal === 'invite' ? Employee::active()->where('department_id', $c->opening->department_id)->orderByRaw('id = '.(int) ($c->opening->department->head_employee_id ?: 0).' desc')->orderBy('name')->get() : ($this->modal === 'book' ? $this->bookChoices() : collect()),

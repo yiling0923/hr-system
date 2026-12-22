@@ -23,7 +23,7 @@
             @php $w = $i['who']; $peek = $w ? "\$dispatch('peek', { code: '".$w->code."' })" : null; @endphp
             <tr wire:key="{{ $i['key'] }}" class="{{ in_array($i['key'], $selected, true) ? 'sel' : '' }}">
                 <td>@if ($i['bulk'])<input type="checkbox" value="{{ $i['key'] }}" wire:model.live="selected">@endif</td>
-                <td class="idc">{{ strtr($i['id'], ['LEAVE-' => 'LV-', 'NOTICE-' => 'NT-', 'CLAIM-' => 'CL-', 'OFFER-' => 'OF-', 'PROBATION-' => 'PB-', 'INTERVIEW-' => 'IV-', 'OPENING-' => 'OP-', 'PAYRUN-' => 'PR-', 'EXIT-' => 'EX-', 'MC-' => 'MC-']) }}</td>
+                <td class="idc">{{ strtr($i['id'], ['LEAVE-' => 'LV-', 'NOTICE-' => 'NT-', 'CLAIM-' => 'CL-', 'OFFER-' => 'OF-', 'OFFERLATE-' => 'OL-', 'PROBATION-' => 'PB-', 'INTERVIEW-' => 'IV-', 'OPENING-' => 'OP-', 'PAYRUN-' => 'PR-', 'EXIT-' => 'EX-', 'EXPIRY-' => 'XP-', 'MC-' => 'MC-']) }}</td>
                 <td>@if ($w)<span class="who" style="cursor:pointer" wire:click="{{ $peek }}"><x-avatar :employee="$w" /><b>{{ $w->name }}</b></span>@else<a class="who" href="{{ $i['url'] }}"><span class="av" style="background:var(--pri-l);color:var(--pri)">{{ strtoupper(mb_substr(preg_replace('/^[^A-Za-z]*/', '', $i['title']), 0, 2)) }}</span><div><b>{{ $i['title'] }}</b></div></a>@endif</td>
                 <td><span class="badge b-blue">{{ $i['kind'] }}</span></td>
                 <td>@if ($w)<div style="font-weight:600">{{ $i['title'] }}</div><div class="small muted">{{ $i['detail'] }}</div>@else<div style="font-weight:600">{{ $i['detail'] }}</div>@endif</td>

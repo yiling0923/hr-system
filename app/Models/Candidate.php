@@ -43,6 +43,17 @@ class Candidate extends Model
         return $this->hasMany(Interview::class)->orderBy('round');
     }
 
+    public function offers(): HasMany
+    {
+        return $this->hasMany(JobOffer::class)->orderByDesc('id');
+    }
+
+    /** The latest offer made to this candidate. */
+    public function offer(): HasOne
+    {
+        return $this->hasOne(JobOffer::class)->latestOfMany();
+    }
+
     public function decision(): HasOne
     {
         return $this->hasOne(HireDecision::class);

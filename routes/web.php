@@ -71,6 +71,7 @@ Route::get('/people/{employee:code}/photo', \App\Http\Controllers\EmployeePhotoC
     Route::get('/recruitment/candidates/{candidate:code}', Recruitment\CandidateShow::class)->name('candidates.show');
     Route::get('/recruitment/candidates/{candidate:code}/edit', Recruitment\CandidateForm::class)->name('candidates.edit');
     Route::get('/recruitment/candidates/{candidate:code}/resume', ResumeController::class)->name('candidates.resume');
+    Route::get('/recruitment/candidates/{candidate:code}/offer', \App\Http\Controllers\OfferLetterController::class)->name('candidates.offer');
     Route::get('/probation', Lifecycle\Index::class)->name('probation');
     Route::get('/onboarding', Onboarding\Index::class)->name('onboarding');
     Route::get('/permissions', \App\Livewire\Admin\Permissions::class)->name('permissions');

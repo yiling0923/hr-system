@@ -35,6 +35,8 @@ trait InformationFormFields
 
     public string $permit_expires_on = '';
 
+    public string $passport_expires_on = '';
+
     public string $worked_before = 'no';
 
     public string $worked_before_from = '';
@@ -98,7 +100,7 @@ trait InformationFormFields
     /** A profile picture the employee uploaded from the private link, waiting for HR to accept the form. */
     public string $photo_pending = '';
 
-    public const FIELDS = ['address', 'nationality', 'date_of_birth', 'marital_status', 'spouse_works', 'children', 'available_on', 'employment_desired', 'work_status', 'permit_no', 'permit_expires_on', 'worked_before', 'worked_before_from', 'worked_before_to', 'convicted', 'conviction_explanation', 'highest_qualification', 'edu', 'jobs', 'references', 'served', 'service_branch', 'service_rank', 'service_from', 'service_to', 'service_discharge', 'service_explanation', 'emergency_name', 'emergency_relation', 'emergency_phone', 'emergency_more', 'epf_no', 'epf_pending', 'tax_no', 'tax_pending', 'bank', 'bank_account', 'bank_account_name', 'photo_pending'];
+    public const FIELDS = ['address', 'nationality', 'date_of_birth', 'marital_status', 'spouse_works', 'children', 'available_on', 'employment_desired', 'work_status', 'permit_no', 'permit_expires_on', 'passport_expires_on', 'worked_before', 'worked_before_from', 'worked_before_to', 'convicted', 'conviction_explanation', 'highest_qualification', 'edu', 'jobs', 'references', 'served', 'service_branch', 'service_rank', 'service_from', 'service_to', 'service_discharge', 'service_explanation', 'emergency_name', 'emergency_relation', 'emergency_phone', 'emergency_more', 'epf_no', 'epf_pending', 'tax_no', 'tax_pending', 'bank', 'bank_account', 'bank_account_name', 'photo_pending'];
 
     public const BANKS = ['Maybank', 'CIMB Bank', 'Public Bank', 'RHB Bank', 'Hong Leong Bank', 'AmBank', 'Bank Islam', 'Bank Rakyat', 'BSN', 'Affin Bank', 'Alliance Bank', 'OCBC', 'UOB', 'HSBC', 'Standard Chartered'];
 
@@ -227,6 +229,7 @@ trait InformationFormFields
             'employment_desired' => ['required', 'in:Full-time,Part-time,Contract'],
             'work_status' => ['required', 'in:Citizen,Permanent resident,Work permit'],
             'permit_no' => [$this->work_status === 'Work permit' ? 'required' : 'nullable', 'string', 'max:40'],
+            'passport_expires_on' => ['nullable', 'date', 'after:today'],
             'permit_expires_on' => [$this->work_status === 'Work permit' ? 'required' : 'nullable', 'date', 'after:today'],
             'worked_before' => ['required', 'in:yes,no'],
             'worked_before_from' => ['nullable', 'date'],
@@ -271,7 +274,7 @@ trait InformationFormFields
 
     protected function formAttributes(): array
     {
-        return ['epf_no' => 'EPF number', 'tax_no' => 'income tax number', 'bank_account' => 'account number', 'emergency_name' => 'emergency contact name', 'emergency_phone' => 'emergency contact phone', 'permit_expires_on' => 'work permit expiry'];
+        return ['epf_no' => 'EPF number', 'tax_no' => 'income tax number', 'bank_account' => 'account number', 'emergency_name' => 'emergency contact name', 'emergency_phone' => 'emergency contact phone', 'permit_expires_on' => 'work permit expiry', 'passport_expires_on' => 'passport expiry'];
     }
 
     /** The answers as plain data (for a draft). */

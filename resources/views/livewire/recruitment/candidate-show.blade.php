@@ -14,13 +14,17 @@
         @if ($manage)
             <div class="hact">
                 @if ($nextRound === 1)<button type="button" class="btn pri" wire:click="openBook"><x-ic name="calendar" :size="15" />{{ $nextRound === 2 ? 'Book 2nd Interview' : 'Book Interview' }}</button>@endif
-                @if ($canToHire)<button type="button" class="btn pri" wire:click="openHireNow"><x-ic name="check" :size="15" />Hire</button>@endif
+                @if ($canToHire)<button type="button" class="btn pri" wire:click="openOfferNow"><x-ic name="mail" :size="15" />Make Offer</button>@endif
+                @if ($c->stage === \App\Enums\CandidateStage::Offer)<button type="button" class="btn pri" wire:click="acceptOffer" wire:confirm="Hire {{ $c->name }} now? This creates the employee record and starts onboarding."><x-ic name="check" :size="15" />Offer Accepted</button><button type="button" class="btn" wire:click="askDecline"><x-ic name="x" :size="15" />Offer Declined</button>@endif
                 @if ($c->stage->isActive())<button type="button" class="btn rej" wire:click="openReject"><x-ic name="x" :size="15" />Reject</button>@endif
                 <a class="btn" href="{{ route('candidates.edit', $c) }}"><x-ic name="edit" :size="15" />Edit</a>
                 <button type="button" class="btn more" wire:click="toggleMenu" data-tip="More"><x-ic name="more" :size="18" /></button>
                 @if ($menu)
                     <div class="dmenu" wire:click.outside="$set('menu', false)">
                         @if ($nextRound === 2)<a wire:click="openBook"><x-ic name="calendar" :size="15" />Book 2nd Interview</a>@endif
+                        @if ($canToHire)<a wire:click="openHireNow"><x-ic name="check" :size="15" />Hire Without An Offer</a>@endif
+                        @if ($c->stage === \App\Enums\CandidateStage::Offer)<a wire:click="resendOffer"><x-ic name="mail" :size="15" />E-mail The Offer Again</a><a wire:click="withdrawOffer" wire:confirm="Take the offer back? {{ $c->name }} returns to the hire decision."><x-ic name="back" :size="15" />Withdraw The Offer</a>@endif
+                        @if ($offer)<a href="{{ route('candidates.offer', $c) }}" target="_blank"><x-ic name="file" :size="15" />Open The Offer Letter</a>@endif
                         <a wire:click="openResume"><x-ic name="upload" :size="15" />Replace Resume</a>
                     </div>
                 @endif
@@ -57,6 +61,23 @@
             @endif
             @if ($fs && $fs->status === 'Submitted' && $me->canFillInformationForm())<a class="btn sm pri" href="{{ route('people.information', $c->employee) }}">Check And Accept</a>@endif
             @if ($fd && $me->seesAll())<a class="btn sm" href="{{ route('people.form', $c->employee) }}"><x-ic name="download" :size="14" />Download PDF</a>@endif
+        </div>
+    @endif
+
+    @if ($offer && $manage)
+        <div class="card" style="margin-bottom:14px">
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Offer</h3><span class="badge {{ $offer->badge() }}">{{ $offer->label() }}</span>
+                <span class="muted small">Sent {{ $offer->sent_at?->format('j M y') }}@if ($offer->sender) by {{ $offer->sender->name }}@endif · valid until {{ $offer->valid_until->format('j M y') }}</span>
+                <a class="btn sm" style="margin-left:auto" href="{{ route('candidates.offer', $c) }}" target="_blank"><x-ic name="file" :size="13" />Offer Letter</a></div>
+            <dl class="kv" style="margin-top:10px">
+                <dt>Join As</dt><dd>{{ $offer->kind === 'Intern' ? 'Intern' : 'Probation (Permanent)' }}, {{ $offer->months }} months{{ $offer->level ? ' · '.$offer->level : '' }}</dd>
+                <dt>Start Date</dt><dd>{{ $offer->start_on->format('j M Y') }}</dd>
+                <dt>Monthly Salary</dt><dd>RM {{ $offer->rm() }}</dd>
+                @if ($offer->team)<dt>Team</dt><dd>{{ $offer->team }}</dd>@endif
+                @if ($offer->note)<dt>Note</dt><dd>{{ $offer->note }}</dd>@endif
+                @if ($offer->response_note)<dt>Reply</dt><dd>{{ $offer->response_note }}</dd>@endif
+            </dl>
+            @if ($offer->isExpired())<div class="note" style="margin:10px 0 0">This offer has passed its end date. Follow up with {{ $c->name }}, or withdraw the offer from the ⋯ menu.</div>@endif
         </div>
     @endif
 
@@ -276,12 +297,21 @@
                 <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Replace</button></div>
             </form>
         </div>
+    @elseif ($modal === 'decline')
+        <div class="ov" wire:key="m-decline">
+            <form class="mdl" wire:submit="declineOffer">
+                <div class="mh"><div class="mt"><h3>Offer Declined</h3><div class="ms">{{ $c->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
+                <div class="mb"><div class="fld"><label>What They Said<span class="req">*</span></label><textarea wire:model="dReason" rows="3" maxlength="200" placeholder="For example: accepted another offer, salary too low"></textarea>@error('dReason')<div class="ferr">{{ $message }}</div>@enderror</div>
+                    <p class="small muted" style="margin:0">The candidate is closed as rejected, with this reason, and the offer is kept in the history.</p></div>
+                <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri danger">Mark As Declined</button></div>
+            </form>
+        </div>
     @elseif ($modal === 'hire')
         <div class="ov" wire:key="m-hire">
             <form class="mdl wide" wire:submit="saveHire">
-                <div class="mh"><div class="mt"><h3>Hire Decision</h3><div class="ms">{{ $c->name }} · {{ $c->opening->title }} · {{ $c->opening->department->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
+                <div class="mh"><div class="mt"><h3>{{ $hOffer ? 'Make An Offer' : 'Hire Decision' }}</h3><div class="ms">{{ $c->name }} · {{ $c->opening->title }} · {{ $c->opening->department->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb hire-f">
-                    <div class="note blue" style="margin-bottom:12px">After you press Hire, {{ $c->name }} gets an e-mail with a private link to fill in and sign the employee information form online.</div>
+                    <div class="note blue" style="margin-bottom:12px">{{ $hOffer ? 'After you press Send Offer, '.$c->name.' gets an e-mail with the offer letter attached. When they say yes, press Offer Accepted and they are hired.' : 'After you press Hire, '.$c->name.' gets an e-mail with a private link to fill in and sign the employee information form online.' }}</div>
                     <div class="row2">
                         <div class="fld"><label>Join As</label><input value="{{ $hKind === 'Intern' ? 'Intern' : 'Probation (Permanent)' }}" disabled></div>
                         <div class="fld"><label>{{ $hKind === 'Intern' ? 'Internship Period' : 'Probation Period' }}<span class="req">*</span></label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}" @selected((string) $n === (string) $hMonths)>{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
@@ -302,12 +332,18 @@
                             <div class="fld"><label>Team (Optional)</label><input wire:model="hTeam" maxlength="60" placeholder="This department has no teams yet">@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
                         @endif
                     </div>
+                    @if ($hOffer)
+                        <div class="row2">
+                            <div class="fld"><label>Offer Valid Until<span class="req">*</span></label><input type="date" wire:model="hValid" min="{{ today()->format('Y-m-d') }}">@error('hValid')<div class="ferr">{{ $message }}</div>@enderror</div>
+                            <div class="fld"><label>Note In The Letter (Optional)</label><input wire:model="hNote" maxlength="500" placeholder="For example: working hours, benefits">@error('hNote')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        </div>
+                    @endif
                     @if ($hTeam === '__new')
                         <div class="row2"><div class="fld"><label>New Team Name<span class="req">*</span></label><input wire:model="hTeamNew" maxlength="60">@error('hTeamNew')<div class="ferr">{{ $message }}</div>@enderror</div><div></div></div>
                     @endif
-                    <p class="small muted" style="margin:0">{{ $hKind === 'Intern' ? 'Interns can be 3 or 6 months; afterwards they can be moved to probation and stay in the company.' : 'Probation can be 1 to 6 months; the Head of Department decides at the end.' }} Saving creates the employee record and the onboarding checklist straight away. There is no extra approval step.</p>
+                    <p class="small muted" style="margin:0">{{ $hOffer ? 'The offer letter (PDF) goes by e-mail. Nothing is created yet: the person is hired only when you press Offer Accepted.' : ($hKind === 'Intern' ? 'Interns can be 3 or 6 months; afterwards they can be moved to probation and stay in the company.' : 'Probation can be 1 to 6 months; the Head of Department decides at the end.').' Saving creates the employee record and the onboarding checklist straight away. There is no extra approval step.' }}</p>
                 </div>
-                <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">Hire And Start Onboarding</button></div>
+                <div class="mf"><button type="button" class="btn" wire:click="close">Cancel</button><button class="btn pri">{{ $hOffer ? 'Send Offer' : 'Hire And Start Onboarding' }}</button></div>
             </form>
         </div>
     @endif

@@ -22,6 +22,9 @@
                     <div class="fld"><label>Work Permit No.</label><input wire:model.blur="permit_no" class="{{ $err('permit_no') }}">@error('permit_no')<div class="ferr">{{ $message }}</div>@enderror</div>
                     <div class="fld"><label>Work Permit Expiry</label><input type="date" wire:model.blur="permit_expires_on" class="{{ $err('permit_expires_on') }}">@error('permit_expires_on')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endif
+                @if ($work_status === 'Work permit')
+                    <div class="fld"><label>Passport Expiry</label><input type="date" wire:model.blur="passport_expires_on" class="{{ $err('passport_expires_on') }}">@error('passport_expires_on')<div class="ferr">{{ $message }}</div>@enderror</div>
+                @endif
                 <div class="fld"><label>Worked For This Company Before?<span class="req">*</span></label><select wire:model.live="worked_before"><option value="no">No</option><option value="yes">Yes</option></select></div>
                 @if ($worked_before === 'yes')
                     <div class="fld"><label>From</label><input type="date" wire:model.blur="worked_before_from"></div>

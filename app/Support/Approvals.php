@@ -60,6 +60,11 @@ class Approvals
                 $items->push(self::item("offer:{$c->id}", 'Offer', null, "{$c->name} · {$c->opening->title}", 'Ready for the hire decision', $c->updated_at, route('candidates.show', $c->code), false, 'Decide'));
             }
         }
+        foreach (Candidate::with(['opening', 'offer'])->where('stage', CandidateStage::Offer)->get() as $c) {
+            if ($c->offer && $c->offer->isExpired() && $me->canManageCandidate($c)) {
+                $items->push(self::item("offerlate:{$c->id}", 'Offer', null, "{$c->name} · {$c->opening->title}", 'Offer ended '.$c->offer->valid_until->format('j M y').': follow up', $c->offer->valid_until, route('candidates.show', $c->code), false, 'Follow up', $c->offer->valid_until));
+            }
+        }
         $soon = today()->addDays(30);
         foreach (Employee::visibleTo($me)->with('department')->whereIn('status', [EmploymentStatus::Probation->value, EmploymentStatus::Intern->value, EmploymentStatus::PromotionProbation->value])->whereDate('period_end', '<=', $soon->format('Y-m-d'))->get() as $e) {
             if ($me->canDecideLifecycle($e)) {
@@ -78,6 +83,16 @@ class Approvals
         }
 
         if ($me->isHr()) {
+            // work permits and passports that end within 90 days (or already have)
+            $limit = today()->addDays(self::EXPIRY_DAYS);
+            foreach (Employee::active()->with('details')->whereHas('details', fn ($q) => $q->whereDate('permit_expires_on', '<=', $limit)->orWhereDate('passport_expires_on', '<=', $limit))->get() as $e) {
+                foreach ([['permit_expires_on', 'Work permit', 'P'], ['passport_expires_on', 'Passport', 'S']] as [$f, $label, $k]) {
+                    $d = $e->details->{$f};
+                    if ($d && $d->lte($limit)) {
+                        $items->push(self::item("expiry:{$e->id}{$k}", 'Expiry', $e, $label.' expires '.$d->format('j M y'), $d->isPast() ? 'Expired: renew it now' : 'Renew it before it expires', $d, route('people.show', $e), false, 'Renew', $d));
+                    }
+                }
+            }
             foreach (Employee::where('status', EmploymentStatus::Exited->value)->whereHas('exit', fn ($q) => $q->where('status', 'Open'))->get() as $e) {
                 $items->push(self::item("exit:{$e->id}", 'Exit', $e, $e->name, 'Exit checklist still open', $e->last_working_day, route('onboarding', ['tab' => 'exit', 'focus' => $e->code]), false, 'Open', $e->last_working_day));
             }
@@ -87,7 +102,10 @@ class Approvals
     }
 
     /** The inbox chip each kind belongs to. */
-    public const GROUPS = ['Leave' => 'Leave', 'Medical Certificate' => 'Leave', 'Opening' => 'Hiring', 'Offer' => 'Hiring', 'Probation' => 'Probation & Interns', 'Interview' => 'Interviews', 'Claim' => 'Claims', 'Pay Run' => 'Payroll', 'Leave Notice' => 'Notices', 'Exit' => 'Notices'];
+    public const GROUPS = ['Leave' => 'Leave', 'Medical Certificate' => 'Leave', 'Opening' => 'Hiring', 'Offer' => 'Hiring', 'Probation' => 'Probation & Interns', 'Interview' => 'Interviews', 'Claim' => 'Claims', 'Pay Run' => 'Payroll', 'Leave Notice' => 'Notices', 'Exit' => 'Notices', 'Expiry' => 'Expiry'];
+
+    /** How many days ahead a work permit or passport expiry is raised. */
+    public const EXPIRY_DAYS = 90;
 
     private static function item(string $key, string $kind, ?Employee $who, string $title, string $detail, $at, string $url, bool $bulk, ?string $step, $due = null): array
     {
@@ -98,6 +116,7 @@ class Approvals
             'Leave Notice' => ['For Information', 'b-grey'],
             'Probation' => ['Decision', 'b-orange'],
             'Exit' => ['Reminder', 'b-red'],
+            'Expiry' => ['Renew', 'b-red'],
             'Interview' => ['Scorecard', 'b-teal'],
             'Claim' => match ($step) { 'Check' => ['HR Check', 'b-orange'], 'Pay' => ['To Pay', 'b-blue'], default => ['Approval', 'b-amber'] },
             default => ['Approval', 'b-amber'],
@@ -105,8 +124,8 @@ class Approvals
         $when = null;
         if ($due) {
             $d = (int) today()->diffInDays($due->copy()->startOfDay(), false);
-            $verb = in_array($kind, ['Probation'], true) ? 'Ends' : 'Starts';
-            $when = $d < 0 ? ['Overdue '.(-$d).'d', 'b-red'] : ($d === 0 ? [$verb.' Today', 'b-red'] : [$verb.' In '.$d.' '.($d === 1 ? 'Day' : 'Days'), $d <= 14 ? 'b-amber' : 'b-blue']);
+            $verb = match ($kind) { 'Probation' => 'Ends', 'Expiry' => 'Expires', default => 'Starts' };
+            $when = $d < 0 ? [($kind === 'Expiry' ? 'Expired '.(-$d).'d ago' : 'Overdue '.(-$d).'d'), 'b-red'] : ($d === 0 ? [$verb.' Today', 'b-red'] : [$verb.' In '.$d.' '.($d === 1 ? 'Day' : 'Days'), $kind === 'Expiry' ? ($d <= 30 ? 'b-red' : ($d <= 60 ? 'b-orange' : 'b-amber')) : ($d <= 14 ? 'b-amber' : 'b-blue')]);
         }
 
         if ($kind === 'Exit' && $due) {

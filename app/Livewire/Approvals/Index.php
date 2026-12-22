@@ -155,7 +155,7 @@ class Index extends Component
     {
         $all = Approvals::for($this->me());
         $rows = $this->kind === '' ? $all : $all->where('group', $this->kind)->values();
-        $groups = collect(['Leave', 'Hiring', 'Probation & Interns', 'Interviews', 'Claims', 'Payroll', 'Notices'])->mapWithKeys(fn ($g) => [$g => $all->where('group', $g)->count()]);
+        $groups = collect(['Leave', 'Hiring', 'Probation & Interns', 'Interviews', 'Claims', 'Payroll', 'Notices', 'Expiry'])->mapWithKeys(fn ($g) => [$g => $all->where('group', $g)->count()]);
 
         return view('livewire.approvals.index', ['all' => $all, 'rows' => $rows, 'kinds' => $groups, 'ticked' => $this->chosen()->count(), 'e' => $this->lcModal && $this->lcId ? \App\Models\Employee::find($this->lcId) : null, 'canDecideFor' => fn ($emp) => $emp && $this->me()->canDecideLifecycle($emp)]);
     }

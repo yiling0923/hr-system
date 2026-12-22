@@ -34,7 +34,7 @@ class Hiring
     {
         return DB::transaction(function () use ($c, $d, $actor) {
             $c = Candidate::whereKey($c->id)->lockForUpdate()->with('opening.department')->firstOrFail();
-            if ($c->stage !== CandidateStage::HireDecision) {
+            if (! in_array($c->stage, [CandidateStage::HireDecision, CandidateStage::Offer], true)) {
                 throw ValidationException::withMessages(['kind' => 'This candidate is not at the hire decision stage.']);
             }
             if ($c->id_number && Employee::where('id_number_hash', $c->id_number_hash)->exists()) {
@@ -81,6 +81,7 @@ class Hiring
                 'salary_sen' => $d['salary_sen'], 'team' => $d['team'] ?: null, 'decided_by' => $actor->id, 'employee_id' => $emp->id,
             ]);
             $c->update(['stage' => CandidateStage::Hired, 'employee_id' => $emp->id]);
+            \App\Models\JobOffer::where('candidate_id', $c->id)->where('status', 'Sent')->update(['status' => 'Accepted', 'responded_at' => now(), 'employee_id' => $emp->id]);
             if ($opening->status === JobOpening::OPEN && $opening->hiredCount() >= $opening->headcount) {
                 $opening->update(['status' => JobOpening::FILLED]);
             }

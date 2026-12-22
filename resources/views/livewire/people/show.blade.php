@@ -166,6 +166,7 @@
                         <dt>Employment Desired</dt><dd>{{ $detail->employment_desired }}</dd>
                         <dt>Date Available</dt><dd>{{ $detail->available_on?->format('j M Y') ?? '—' }}</dd>
                         <dt>Work Status</dt><dd>{{ $detail->work_status }}@if ($detail->permit_no) · permit {{ $detail->permit_no }}, expires {{ $detail->permit_expires_on?->format('j M Y') }}@endif</dd>
+                        @if ($detail->passport_expires_on)<dt>Passport Expiry</dt><dd>{{ $detail->passport_expires_on->format('j M Y') }}@if ($detail->passport_expires_on->lte(today()->addDays(90))) <span class="badge b-red">{{ $detail->passport_expires_on->isPast() ? 'Expired' : 'Expires soon' }}</span>@endif</dd>@endif
                         <dt>Worked Here Before</dt><dd>{{ $detail->worked_before ? 'Yes' : 'No' }}</dd>
                         <dt>Criminal Conviction</dt><dd>{{ $detail->convicted ? 'Yes — '.$detail->conviction_explanation : 'No' }}</dd>
                         <dt>Highest Qualification</dt><dd>{{ $detail->highest_qualification }}</dd>

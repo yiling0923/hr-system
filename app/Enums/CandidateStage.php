@@ -9,6 +9,7 @@ enum CandidateStage: string
     case Interview2 = 'Interview 2';
     case Reviewing = 'Reviewing';
     case HireDecision = 'Hire decision';
+    case Offer = 'Offer';
     case Hired = 'Hired';
     case Rejected = 'Rejected';
 
@@ -19,6 +20,7 @@ enum CandidateStage: string
             self::Interview1, self::Interview2 => 'b-blue',
             self::Reviewing => 'b-teal',
             self::HireDecision => 'b-amber',
+            self::Offer => 'b-orange',
             self::Hired => 'b-green',
             self::Rejected => 'b-red',
         };

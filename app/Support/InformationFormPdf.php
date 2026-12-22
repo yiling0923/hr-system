@@ -152,7 +152,7 @@ class InformationFormPdf
             ['Children', (string) ($d?->children ?? 0)], ['Date Available', $this->d($d?->available_on)], ['Employment', $d?->employment_desired]]);
 
         $this->section('II. Employment Eligibility');
-        $this->pairs([['Work Status', $d?->work_status], ['Permit No.', $d?->permit_no], ['Permit Expiry', $this->d($d?->permit_expires_on)],
+        $this->pairs([['Work Status', $d?->work_status], ['Permit No.', $d?->permit_no], ['Permit Expiry', $this->d($d?->permit_expires_on)], ['Passport Expiry', $this->d($d?->passport_expires_on)],
             ['Worked Here Before', $this->yn($d?->worked_before)], ['Convicted', $this->yn($d?->convicted)]]);
         if ($d?->convicted) {
             $this->full('Explanation', $d->conviction_explanation);

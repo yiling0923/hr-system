@@ -65,6 +65,7 @@ class InformationForm extends Component
             $this->spouse_works = $d->spouse_works ? 'yes' : 'no';
             $this->children = (string) $d->children;
             $this->permit_expires_on = $d->permit_expires_on?->format('Y-m-d') ?? '';
+            $this->passport_expires_on = $d->passport_expires_on?->format('Y-m-d') ?? '';
             $this->worked_before = $d->worked_before ? 'yes' : 'no';
             $this->worked_before_from = $d->worked_before_from?->format('Y-m-d') ?? '';
             $this->worked_before_to = $d->worked_before_to?->format('Y-m-d') ?? '';
@@ -157,7 +158,7 @@ class InformationForm extends Component
             EmployeeDetail::updateOrCreate(['employee_id' => $e->id], [
                 'address' => $this->address, 'marital_status' => $this->marital_status, 'spouse_works' => $this->spouse_works === 'yes', 'children' => (int) $this->children,
                 'available_on' => $this->available_on ?: null, 'employment_desired' => $this->employment_desired,
-                'work_status' => $this->work_status, 'permit_no' => $this->work_status === 'Work permit' ? $this->permit_no : null, 'permit_expires_on' => $this->work_status === 'Work permit' ? $this->permit_expires_on : null,
+                'work_status' => $this->work_status, 'permit_no' => $this->work_status === 'Work permit' ? $this->permit_no : null, 'permit_expires_on' => $this->work_status === 'Work permit' ? $this->permit_expires_on : null, 'passport_expires_on' => $this->passport_expires_on ?: null,
                 'worked_before' => $this->worked_before === 'yes', 'worked_before_from' => $this->worked_before === 'yes' ? ($this->worked_before_from ?: null) : null, 'worked_before_to' => $this->worked_before === 'yes' ? ($this->worked_before_to ?: null) : null,
                 'convicted' => $this->convicted === 'yes', 'conviction_explanation' => $this->convicted === 'yes' ? $this->conviction_explanation : null,
                 'highest_qualification' => $this->highest_qualification,

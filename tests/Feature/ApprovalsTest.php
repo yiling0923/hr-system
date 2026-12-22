@@ -138,6 +138,23 @@ class ApprovalsTest extends TestCase
         Livewire::test(Bell::class)->call('toggle')->assertSee('Notifications')->assertSee('Claim Approved By Manager')->assertDontSee('Rex: ');
     }
 
+    public function test_hr_is_warned_about_work_permits_and_passports_that_are_about_to_expire(): void
+    {
+        $rex = $this->emp('Rex');
+        \App\Models\EmployeeDetail::create(['employee_id' => $rex->id, 'work_status' => 'Work permit', 'permit_expires_on' => '2026-04-10', 'passport_expires_on' => '2026-03-10']);
+        $far = $this->emp('Wilson Chia');
+        \App\Models\EmployeeDetail::create(['employee_id' => $far->id, 'work_status' => 'Work permit', 'permit_expires_on' => '2027-03-01']);
+
+        $this->signInAs('Ellie');
+        $items = Approvals::for($this->emp('Ellie'))->where('kind', 'Expiry');
+        $this->assertCount(2, $items);                                     // Rex's permit (23 days) and passport (expired); Wilson's is a year away
+        $this->assertSame('Expired 8d ago', $items->firstWhere('title', 'Passport expires 10 Mar 26')['when'][0]);
+        $this->assertSame('b-red', $items->firstWhere('title', 'Work permit expires 10 Apr 26')['when'][1]);
+
+        $this->signInAs('Rex');
+        $this->assertCount(0, Approvals::for($this->emp('Rex'))->where('kind', 'Expiry'));   // staff do not get HR's reminders
+    }
+
     public function test_dashboard_and_the_bell(): void
     {
         $this->leave('Rex', '2026-03-24');

@@ -183,7 +183,7 @@
     @if ($peekCand)
         @php
             $pc = $peekCand; $pm = $me->canManageCandidate($pc); $pn = $pc->interviews->filter(fn ($i) => ! $i->result)->sortBy('starts_at')->first();
-            $flow = [\App\Enums\CandidateStage::Applied, \App\Enums\CandidateStage::Interview1, \App\Enums\CandidateStage::Reviewing, \App\Enums\CandidateStage::HireDecision, \App\Enums\CandidateStage::Hired];
+            $flow = [\App\Enums\CandidateStage::Applied, \App\Enums\CandidateStage::Interview1, \App\Enums\CandidateStage::Reviewing, \App\Enums\CandidateStage::HireDecision, \App\Enums\CandidateStage::Offer, \App\Enums\CandidateStage::Hired];
             $pi = collect($flow)->search($pc->stage === \App\Enums\CandidateStage::Interview2 ? \App\Enums\CandidateStage::Interview1 : $pc->stage);
             $prej = $pc->stage === \App\Enums\CandidateStage::Rejected;
             $pi = $pi === false ? 0 : $pi;
@@ -205,7 +205,9 @@
                     @elseif ($pc->stage === \App\Enums\CandidateStage::Reviewing && $pm)
                         <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Reviewing:</b> read the scorecards, then book a 2nd interview (optional) or go to the hire decision.</div></div>
                     @elseif ($pc->stage === \App\Enums\CandidateStage::HireDecision && $pm)
-                        <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Decision needed:</b> hire, or reject.</div></div>
+                        <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Decision needed:</b> make an offer, or reject.</div></div>
+                    @elseif ($pc->stage === \App\Enums\CandidateStage::Offer && $pm)
+                        <div class="dnx"><x-ic name="alert" :size="16" /><div><b>Offer sent:</b> waiting for the reply. Open the candidate to mark it accepted or declined.</div></div>
                     @endif
                     @if ($prej)<div class="dnx" style="background:rgba(220,38,38,.1);color:var(--red)"><x-ic name="x" :size="16" /><div><b>Rejected:</b> {{ $pc->reject_reason ?: '—' }}</div></div>@endif
                     <div class="dfg">
