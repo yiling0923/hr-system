@@ -15,6 +15,49 @@ class Bell extends Component
     /** What was already seen when the list was opened (to highlight what is new). */
     public ?string $since = null;
 
+    /** Keys of everything already shown or announced since this page was opened. */
+    public array $known = [];
+
+    private const ABOUT = ['Leave First Approval', 'Leave Approved', 'Leave Rejected', 'MC Verified', 'MC Not Acceptable', 'Claim Approved By Manager', 'Claim Checked', 'Claim Rejected', 'Claim Paid', 'Panel Visit Recorded', 'Promoted (On Probation)', 'Promotion Not Passed', 'Probation Extended', 'Intern Converted', 'Short Day Decided', 'Attendance Corrected', 'Birthday Gift Given'];
+
+    /** What needs attention right now, as key => short message: items waiting for me, and decisions others made about me. */
+    private function items(): array
+    {
+        $me = Auth::user()->employee;
+        $out = [];
+        foreach (Approvals::for($me) as $i) {
+            $out['w:'.$i['key']] = 'New to action: '.\Illuminate\Support\Str::limit(trim($i['title'].($i['who'] ? ' · '.$i['who']->name : '')), 80);
+        }
+        $about = AuditLog::where('employee_id', $me->id)->where(fn ($q) => $q->whereNull('actor_id')->orWhere('actor_id', '!=', $me->id))
+            ->whereIn('action', self::ABOUT)->where('created_at', '>=', now()->subDay())->orderByDesc('id')->limit(15)->get();
+        foreach ($about as $a) {
+            $out['a:'.$a->id] = $a->action.': '.\Illuminate\Support\Str::limit($a->detail ?: (string) $a->target, 70);
+        }
+
+        return $out;
+    }
+
+    public function mount(): void
+    {
+        $this->known = array_keys($this->items());
+    }
+
+    /** Called by the poll: announce only what is new since the last check, as small pop-ups. */
+    public function check(): void
+    {
+        $cur = $this->items();
+        $new = array_diff_key($cur, array_flip($this->known));
+        $this->known = array_keys($cur);
+        $n = 0;
+        foreach ($new as $msg) {
+            if (++$n > 3) {
+                $this->dispatch('toast', message: '+'.(count($new) - 3).' more. Open the bell to see them.');
+                break;
+            }
+            $this->dispatch('toast', message: $msg);
+        }
+    }
+
     public function toggle(): void
     {
         $user = Auth::user();
@@ -36,7 +79,7 @@ class Bell extends Component
         $me = $user->employee;
         $seen = $user->notifications_seen_at;
         $about = AuditLog::where('employee_id', $me->id)->where(fn ($q) => $q->whereNull('actor_id')->orWhere('actor_id', '!=', $me->id))
-            ->whereIn('action', ['Leave First Approval', 'Leave Approved', 'Leave Rejected', 'MC Verified', 'MC Not Acceptable', 'Claim Approved By Manager', 'Claim Checked', 'Claim Rejected', 'Claim Paid', 'Panel Visit Recorded', 'Promoted (On Probation)', 'Promotion Not Passed', 'Probation Extended', 'Intern Converted', 'Short Day Decided', 'Attendance Corrected', 'Birthday Gift Given'])
+            ->whereIn('action', self::ABOUT)
             ->where('created_at', '>=', now()->subDays(30))->orderByDesc('id')->limit(8)->get();
         $waiting = Approvals::for($me);
         $unseen = $about->filter(fn ($a) => ! $seen || $a->created_at->gt($seen))->count();

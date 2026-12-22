@@ -118,6 +118,18 @@ class ApprovalsTest extends TestCase
         $this->assertFalse($item['bulk']);
     }
 
+    public function test_the_bell_announces_only_new_actions_without_being_opened(): void
+    {
+        $this->leave('Rex', '2026-03-24');         // already waiting when the page opens: no pop-up
+        $this->signInAs('Gan Siong Yi');
+        $page = Livewire::test(Bell::class);
+        $page->call('check')->assertNotDispatched('toast');
+
+        $this->claim('Rex');                       // arrives after the page was opened
+        $page->call('check')->assertDispatched('toast', fn ($name, $params) => str_contains($params['message'], 'New to action'));
+        $page->call('check')->assertNotDispatched('toast');   // announced once only
+    }
+
     public function test_dashboard_and_the_bell(): void
     {
         $this->leave('Rex', '2026-03-24');
