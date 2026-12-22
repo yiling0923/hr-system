@@ -31,7 +31,7 @@ class FormSubmission extends Model
     public function badge(): string
     {
         return match ($this->status) {
-            'Submitted' => 'b-blue', 'Accepted' => 'b-green', 'Returned' => 'b-amber', 'Draft' => 'b-amber', 'Cancelled' => 'b-grey', default => 'b-grey',
+            'Submitted' => 'b-blue', 'Sent' => 'b-blue', 'Accepted' => 'b-green', 'Returned' => 'b-amber', 'Draft' => 'b-amber', 'Cancelled' => 'b-grey', default => 'b-grey',
         };
     }
 
