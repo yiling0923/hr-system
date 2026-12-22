@@ -30,8 +30,8 @@
                         @endif
                     </div>
                     <div class="dpt-bacts">
-                        <button type="button" class="btn" wire:click="editDept({{ $sel->id }})">Edit Department</button>
-                        @if ($sel->code !== 'EXEC')<button type="button" class="btn" wire:click="removeDept({{ $sel->id }})" wire:confirm="Remove the {{ $sel->name }} department?">Remove</button>@endif
+                        <button type="button" class="ibtn" data-tip="Edit Department" wire:click="editDept({{ $sel->id }})"><x-ic name="edit" :size="16" /></button>
+                        @if ($sel->code !== 'EXEC')<button type="button" class="ibtn" data-tip="Remove Department" wire:click="removeDept({{ $sel->id }})" wire:confirm="Remove the {{ $sel->name }} department?"><x-ic name="trash" :size="16" /></button>@endif
                     </div>
                 </div>
                 <div class="dpt-b">
