@@ -167,7 +167,7 @@
                 <div class="fld"><label>Receipt<span class="req">*</span> <span class="muted small">· PDF Or Photo, Up To 10 MB</span></label><input type="file" wire:model="nReceipt" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
                     <div wire:loading wire:target="nReceipt" class="muted small">Uploading…</div>@error('nReceipt')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>
-            <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri">Submit Claim</button></div>
+            <div class="mf"><button type="button" class="btn" wire:click="closeModals">Cancel</button><button class="btn pri">Submit</button></div>
         </form></div>
     @endif
 
