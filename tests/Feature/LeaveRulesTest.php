@@ -25,6 +25,7 @@ class LeaveRulesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['hr.leave.enforce_notice' => false]);
         CarbonImmutable::setTestNow('2026-03-16 09:00:00');
         \Illuminate\Support\Carbon::setTestNow('2026-03-16 09:00:00');
         Storage::fake('local');
@@ -123,10 +124,10 @@ class LeaveRulesTest extends TestCase
     {
         $rex = $this->emp('Rex');
         $this->req($rex, ['from' => '2026-03-23', 'to' => '2026-04-03']);                       // 10 working days of 14
-        $this->assertSame(4.0, Leave::left($rex, 'Annual'));
+        $this->assertSame(12.0, Leave::left($rex, 'Annual'));                                    // Senior with 3-4 years: 16 a year + 6 carried from last year, minus 10
 
-        $this->refuses(fn () => $this->req($rex, ['from' => '2026-04-06', 'to' => '2026-04-10']), 'from');   // 5 > 4 left
-        $this->req($rex, ['from' => '2026-04-06', 'to' => '2026-04-09']);                       // exactly 4
+        $this->refuses(fn () => $this->req($rex, ['from' => '2026-04-06', 'to' => '2026-04-22']), 'from');   // 13 > 12 left
+        $this->req($rex, ['from' => '2026-04-06', 'to' => '2026-04-21']);                       // exactly 12
         $this->assertSame(0.0, Leave::left($rex, 'Annual'));
         $this->req($rex, ['type' => 'Unpaid', 'from' => '2026-05-04', 'to' => '2026-05-29']);   // unpaid: no limit
         $this->assertNull(Leave::left($rex, 'Unpaid'));
@@ -378,5 +379,70 @@ class LeaveRulesTest extends TestCase
         $this->assertSame('Birthday cake', $g->reward);
         $other = Leave::giveGift($this->emp('Chris'), $hr, null, 2026, '2026-03-16', 'Something not on the list');
         $this->assertSame('RM 100', $other->reward, 'an unknown reward falls back to the default');
+    }
+
+    // ---- annual leave policy ----
+
+    private function person(string $level, string $joined, string $status = 'Active'): Employee
+    {
+        $e = $this->emp('Rex');
+        $e->forceFill(['level' => $level, 'joined_on' => $joined, 'status' => $status])->save();
+
+        return $e->fresh();
+    }
+
+    public function test_entitlement_follows_level_and_years_of_service(): void
+    {
+        $this->assertSame(16.0, Leave::entitlement($this->person('Head of Dept', '2025-01-01'), 'Annual', 2026));   // year 2
+        $this->assertSame(18.0, Leave::entitlement($this->person('Head of Dept', '2023-01-01'), 'Annual', 2026));   // year 4
+        $this->assertSame(20.0, Leave::entitlement($this->person('GM', '2020-01-01'), 'Annual', 2026));
+        $this->assertSame(14.0, Leave::entitlement($this->person('Senior 1', '2025-01-01'), 'Annual', 2026));
+        $this->assertSame(16.0, Leave::entitlement($this->person('Senior 2', '2023-01-01'), 'Annual', 2026));
+        $this->assertSame(18.0, Leave::entitlement($this->person('Senior 2', '2020-01-01'), 'Annual', 2026));
+        $this->assertSame(14.0, Leave::entitlement($this->person('Junior 1', '2018-01-01'), 'Annual', 2026));
+    }
+
+    public function test_joining_year_is_pro_rated_and_the_15th_rule_applies(): void
+    {
+        $this->assertSame(7.0, Leave::entitlement($this->person('Junior 1', '2026-07-14'), 'Annual', 2026));   // July counts: 6 of 12 months
+        $this->assertSame(6.0, Leave::entitlement($this->person('Junior 1', '2026-07-15'), 'Annual', 2026));   // July does not: 5 of 12, rounded to a half day
+        $this->assertSame(14.0, Leave::entitlement($this->person('Junior 1', '2026-01-01'), 'Annual', 2026));
+    }
+
+    public function test_october_to_december_joiners_have_two_calendar_years_as_year_one(): void
+    {
+        $e = $this->person('Head of Dept', '2024-11-03');
+        $this->assertSame(1, Leave::serviceYear($e, 2024));
+        $this->assertSame(1, Leave::serviceYear($e, 2025));
+        $this->assertSame(2, Leave::serviceYear($e, 2026));
+        $this->assertSame(1, Leave::serviceYear($this->person('Head of Dept', '2024-09-03'), 2024));
+        $this->assertSame(2, Leave::serviceYear($this->person('Head of Dept', '2024-09-03'), 2025));
+    }
+
+    public function test_at_most_six_days_carry_over_and_they_expire_after_31_march(): void
+    {
+        $e = $this->person('Junior 1', '2024-01-01');          // 14 a year, nothing used in 2025 => 6 carried (capped)
+        $this->assertSame(6.0, Leave::carried($e, 2026));
+        $this->assertSame(20.0, Leave::left($e, 'Annual', 2026, \Carbon\CarbonImmutable::parse('2026-03-20')));
+        $this->assertSame(14.0, Leave::left($e, 'Annual', 2026, \Carbon\CarbonImmutable::parse('2026-04-02')));   // carried days are gone
+    }
+
+    public function test_annual_leave_waits_for_confirmation(): void
+    {
+        $e = $this->person('Junior 1', '2026-01-05', 'Probation');
+        $this->refuses(fn () => $this->req($e, ['from' => '2026-04-20']), 'type');
+        $this->req($e, ['from' => '2026-04-20', 'type' => 'Unpaid']);
+    }
+
+    public function test_annual_leave_needs_notice(): void
+    {
+        config(['hr.leave.enforce_notice' => true]);
+        $e = $this->emp('Rex');
+        $this->refuses(fn () => $this->req($e, ['from' => '2026-03-18']), 'from');                                  // 2 days ahead, 1 day long
+        $this->refuses(fn () => $this->req($e, ['from' => '2026-03-17', 'to' => '2026-03-23']), 'from');            // more than 3 days, only 1 day ahead
+        $this->req($e, ['from' => '2026-03-19']);                                                                    // 3 days ahead is fine
+        $this->refuses(fn () => $this->req($e, ['from' => '2026-03-19', 'to' => '2026-03-26']), 'from');            // clashes (and is more than 3 days)
+        $this->req($e, ['from' => '2026-03-27', 'to' => '2026-03-31'], null);                                        // 11 days ahead
+        $this->req($e, ['from' => '2026-03-17', 'type' => 'Other']);                                                 // other leave types are not held to it
     }
 }

@@ -708,7 +708,7 @@ class Index extends Component
                 'Annual' => Leave::left($me, 'Annual'), 'Sick' => Leave::left($me, 'Sick'), 'Other' => Leave::left($me, 'Other'),
                 'Unpaid' => Leave::used($me, 'Unpaid'),
             ],
-            'ent' => config('hr.leave.entitlement'),
+            'ent' => collect(['Annual', 'Sick', 'Other'])->mapWithKeys(fn ($t) => [$t => \App\Support\Leave::entitlement($me, $t)])->all(),
             'birthdayLeft' => $birthdayLeft,
             'birthdayDate' => Leave::birthdayLeaveDate($me),
             'summary' => $this->requestOpen ? $this->summary() : null,

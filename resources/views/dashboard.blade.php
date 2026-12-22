@@ -38,7 +38,7 @@
                 <h3>My Leave Balance</h3>
                 <div class="grid g3">
                     @foreach (['Annual' => 'annual', 'Sick' => 'sick', 'Other' => 'other'] as $t => $k)
-                        <div class="card" style="padding:14px;box-shadow:none"><span class="small muted">{{ $t }}</span><b style="display:block;font-size:22px">{{ $fmt($mine[$k]) }}<span class="muted small"> / {{ config("hr.leave.entitlement.$t") }}</span></b></div>
+                        <div class="card" style="padding:14px;box-shadow:none"><span class="small muted">{{ $t }}</span><b style="display:block;font-size:22px">{{ $fmt($mine[$k]) }}<span class="muted small"> / {{ $fmt(\App\Support\Leave::entitlement($me, $t)) }}</span></b></div>
                     @endforeach
                 </div>
                 @if ($mine['period'])

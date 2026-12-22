@@ -43,7 +43,7 @@ class PermissionsSettingsTest extends TestCase
     {
         \Carbon\Carbon::setTestNow('2026-03-16 09:00:00');
         $rex = $this->emp('Rex');
-        $r = \App\Support\Leave::request($rex, ['type' => 'Annual', 'from' => '2026-03-17', 'reason' => 'Trip']);
+        $r = \App\Support\Leave::request($rex, ['type' => 'Annual', 'from' => '2026-03-23', 'reason' => 'Trip']);
         \App\Support\Leave::approve($r, $this->emp('Gan Siong Yi'));
         $r = $r->fresh();
         $this->assertTrue($this->emp('Ellie')->canDecideLeave($r));

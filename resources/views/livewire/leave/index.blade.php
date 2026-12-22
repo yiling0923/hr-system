@@ -10,7 +10,7 @@
 
     <div class="grid g5" style="margin-bottom:16px">
         @foreach (['Annual', 'Sick', 'Other'] as $t)
-            <x-tile><x-slot name="label">{{ $t }} Days Left (Of {{ $ent[$t] }}, Demo)</x-slot> {{ rtrim(rtrim(number_format($balances[$t], 1), '0'), '.') }}</x-tile>
+            <x-tile><x-slot name="label">{{ $t }} Days Left (Of {{ rtrim(rtrim(number_format($ent[$t], 1), '0'), '.') }})</x-slot> {{ rtrim(rtrim(number_format($balances[$t], 1), '0'), '.') }}</x-tile>
         @endforeach
         <x-tile><x-slot name="label">Unpaid Days Taken</x-slot> {{ rtrim(rtrim(number_format($balances['Unpaid'], 1), '0'), '.') }}</x-tile>
         <x-tile><x-slot name="label">Birthday Leave{{ $me->date_of_birth ? ' · '.$me->date_of_birth->format('M').($birthdayLeft === null ? ($me->date_of_birth->month < today()->month ? ' (Ended)' : ' Only') : ' Only') : '' }}</x-slot> <span style="{{ $birthdayLeft === null ? 'color:var(--muted)' : '' }}">{{ $birthdayLeft === null ? '—' : rtrim(rtrim(number_format($birthdayLeft, 1), '0'), '.') }}</span></x-tile>

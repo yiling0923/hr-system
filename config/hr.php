@@ -11,6 +11,7 @@ return [
     // Yearly leave days for everyone (demo values; the policy may differ by level or length of service).
     'leave' => [
         'entitlement' => ['Annual' => 14, 'Sick' => 14, 'Other' => 3],
+        'enforce_notice' => true,       // annual leave: 3 days' notice for up to 3 days, 1 week for more
         'backdate_sick_days' => 7,      // sick leave may start up to this many days ago
     ],
 

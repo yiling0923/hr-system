@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\EmploymentStatus;
+use App\Enums\Level;
 use App\Models\BirthdayGift;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
@@ -29,12 +31,108 @@ class Leave
             ->whereYear('from_on', $year)->sum('days');
     }
 
-    /** Days left this year for Annual, Sick, Other; null for types without a yearly allowance. */
-    public static function left(Employee $e, string $type, ?int $year = null): ?float
-    {
-        $ent = config("hr.leave.entitlement.{$type}");
+    /** Annual leave days a year, by level and years of service (company policy). Columns: 2 years & below, 3-4 years, 5 years & above. */
+    public const ANNUAL = ['Managerial' => [16, 18, 20], 'Senior' => [14, 16, 18], 'Junior' => [14, 14, 14]];
 
-        return $ent === null ? null : max(0.0, $ent - self::used($e, $type, $year));
+    /** Most unused annual days that may roll into the next year, and the last day they can be used. */
+    public const CARRY_MAX = 6;
+
+    public static function band(Employee $e): string
+    {
+        return match ($e->level) {
+            Level::Ceo, Level::Gm, Level::Head => 'Managerial',
+            Level::Senior1, Level::Senior2 => 'Senior',
+            default => 'Junior',
+        };
+    }
+
+    /** Which year of service a calendar year is: the joining year is year 1; people joining in October to December have year 1 stretch over the next year too. */
+    public static function serviceYear(Employee $e, int $year): int
+    {
+        if (! $e->joined_on) {
+            return 1;
+        }
+        $n = $year - $e->joined_on->year + 1;
+        if ($e->joined_on->month >= 10) {
+            $n--;
+        }
+
+        return max(1, $n);
+    }
+
+    /** Yearly entitlement for a leave type. Annual follows the policy table, pro-rated in the joining year; others are fixed. */
+    public static function entitlement(Employee $e, string $type, ?int $year = null): ?float
+    {
+        if ($type !== 'Annual') {
+            $v = config("hr.leave.entitlement.{$type}");
+
+            return $v === null ? null : (float) $v;
+        }
+        $year ??= (int) today()->format('Y');
+        $n = self::serviceYear($e, $year);
+        $full = self::ANNUAL[self::band($e)][$n <= 2 ? 0 : ($n <= 4 ? 1 : 2)];
+        if ($e->joined_on && $e->joined_on->year === $year && $e->joined_on->format('md') > '0101') {
+            // before the 15th the joining month counts; from the 15th it does not
+            $months = 12 - $e->joined_on->month + ($e->joined_on->day < 15 ? 1 : 0);
+
+            return round($full * $months / 12 * 2) / 2;
+        }
+
+        return (float) $full;
+    }
+
+    /** Annual days brought in from last year's unused balance (at most 6). Nothing for someone who had no leave year before. */
+    public static function carried(Employee $e, int $year): float
+    {
+        if (! $e->joined_on || $e->joined_on->year >= $year) {
+            return 0.0;
+        }
+        $prev = $year - 1;
+        $left = self::entitlement($e, 'Annual', $prev) + self::carried($e, $prev) - self::used($e, 'Annual', $prev);
+
+        return min((float) self::CARRY_MAX, max(0.0, $left));
+    }
+
+    /** Annual days used from 1 January to 31 March of a year (the days that still use carried-forward leave). */
+    private static function usedByMarch(Employee $e, int $year): float
+    {
+        return (float) LeaveRequest::where('employee_id', $e->id)->where('type', 'Annual')->whereIn('status', ['Pending', 'Approved'])
+            ->whereBetween('from_on', ["{$year}-01-01", "{$year}-03-31"])->sum('days');
+    }
+
+    /** Days left this year for Annual, Sick, Other; null for types without a yearly allowance. $on: the leave date being checked (carried days are gone after 31 March). */
+    public static function left(Employee $e, string $type, ?int $year = null, ?CarbonImmutable $on = null): ?float
+    {
+        $year ??= (int) today()->format('Y');
+        $ent = self::entitlement($e, $type, $year);
+        if ($ent === null) {
+            return null;
+        }
+        if ($type === 'Annual') {
+            $carry = self::carried($e, $year);
+            $on ??= today()->year === $year ? CarbonImmutable::today() : CarbonImmutable::create($year, 1, 1);
+            $ent += $on->format('md') <= '0331' ? $carry : min($carry, self::usedByMarch($e, $year));
+        }
+
+        return max(0.0, $ent - self::used($e, $type, $year));
+    }
+
+    /** Annual leave rules for a new or changed request: confirmed staff only, and enough notice. */
+    private static function annualRules(Employee $e, CarbonImmutable $from, float $days): void
+    {
+        if (in_array($e->status, [EmploymentStatus::Probation, EmploymentStatus::Intern], true)) {
+            self::fail('type', 'Annual leave can be used after you are confirmed from probation. Use Unpaid or Other leave, or ask HR.');
+        }
+        if (! config('hr.leave.enforce_notice')) {
+            return;
+        }
+        $ahead = (int) today()->diffInDays($from, false);
+        if ($days > 3 && $ahead < 7) {
+            self::fail('from', 'For more than 3 days, apply at least 1 week in advance.');
+        }
+        if ($days <= 3 && $ahead < 3) {
+            self::fail('from', 'For 3 days or less, apply at least 3 days in advance.');
+        }
     }
 
     // ---- birthday leave ----
@@ -155,11 +253,14 @@ class Leave
         }
 
         $year = $from->year;
+        if ($type === 'Annual') {
+            self::annualRules($e, $from, $days);
+        }
         if ($type === 'Birthday') {
             if ($days > self::birthdayLeft($e, $year)) {
                 self::fail('type', 'You have already used your birthday leave this year.');
             }
-        } elseif (($left = self::left($e, $type, $year)) !== null && $days > $left) {
+        } elseif (($left = self::left($e, $type, $year, $from)) !== null && $days > $left) {
             self::fail('from', "This is {$days} day".($days == 1 ? '' : 's')." but you only have {$left} {$type} day".($left == 1 ? '' : 's').' left this year.');
         }
         if ($type === 'Sick' && ! $mc) {
@@ -253,8 +354,11 @@ class Leave
         if (self::clashes($e, $from, $to, $half, $r->id)) {
             self::fail('from', 'There is already leave on some of these dates.');
         }
+        if ($type === 'Annual' && ($changedDates || $r->type !== 'Annual')) {
+            self::annualRules($e, $from, $days);
+        }
         if ($type !== 'Birthday') {
-            $left = self::left($e, $type, $from->year);
+            $left = self::left($e, $type, $from->year, $from);
             if ($left !== null && $r->type === $type && (int) $r->from_on->format('Y') === $from->year) {
                 $left += (float) $r->days;   // this request's own days are given back before checking
             }

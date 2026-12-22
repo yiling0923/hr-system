@@ -90,7 +90,7 @@ class AttendanceRulesTest extends TestCase
 
     public function test_a_half_day_leave_needs_4_hours_and_two_half_days_are_a_full_day_off(): void
     {
-        $mk = fn ($half) => LeaveRequest::create(['code' => 'LV-'.rand(100, 999), 'employee_id' => $this->rex->id, 'type' => 'Annual', 'from_on' => '2026-03-18', 'to_on' => '2026-03-18', 'days' => 0.5, 'half' => $half, 'status' => 'Approved']);
+        $mk = fn ($half) => LeaveRequest::create(['code' => 'LV-'.uniqid(), 'employee_id' => $this->rex->id, 'type' => 'Annual', 'from_on' => '2026-03-18', 'to_on' => '2026-03-18', 'days' => 0.5, 'half' => $half, 'status' => 'Approved']);
         $mk('AM');
 
         $this->assertSame(240, Attendance::requiredMinutes($this->rex, '2026-03-18'));

@@ -27,6 +27,7 @@ class LeaveScreensTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['hr.leave.enforce_notice' => false]);
         Carbon::setTestNow('2026-03-16 09:00:00');
         CarbonImmutable::setTestNow('2026-03-16 09:00:00');
         Storage::fake('local');
@@ -149,7 +150,7 @@ class LeaveScreensTest extends TestCase
     {
         $this->signInAs('Rex');
 
-        Livewire::test(Index::class)->call('openRequest')->set('rFrom', '2026-03-17')->set('rTo', '2026-03-18')->set('rReason', 'Family trip')->call('sendRequest')->assertHasNoErrors();
+        Livewire::test(Index::class)->call('openRequest')->set('rFrom', '2026-03-23')->set('rTo', '2026-03-24')->set('rReason', 'Family trip')->call('sendRequest')->assertHasNoErrors();
 
         $r = LeaveRequest::first();
         $this->assertSame('Pending', $r->status);
@@ -173,9 +174,9 @@ class LeaveScreensTest extends TestCase
         $this->signInAs('Rex');
         $p = Livewire::test(Index::class)->call('openRequest')->set('rFrom', '2026-03-16')->set('rTo', '2026-03-22');
 
-        $p->assertDontSee('@if', false)->assertDontSee('@endif', false)->assertSee('5 working days')->assertSee('you have 14 Annual days left');
+        $p->assertDontSee('@if', false)->assertDontSee('@endif', false)->assertSee('5 working days')->assertSee('you have 22 Annual days left');
         $this->assertSame(5.0, $p->viewData('summary')['days']);
-        $this->assertSame(14.0, $p->viewData('summary')['left']);
+        $this->assertSame(22.0, $p->viewData('summary')['left']);
         $p->set('rHalf', 'AM');
         $this->assertSame(0.5, $p->viewData('summary')['days']);
     }
