@@ -53,7 +53,7 @@
         </div>
 
         <div class="tw">
-            <table>
+            <table class="ppl">
                 <thead>
                 <tr>
                     <th style="width:34px"><input type="checkbox" aria-label="Select all shown" @checked($rows->count() && count($selected) === $rows->count()) wire:click="{{ count($selected) === $rows->count() ? 'clearSelection' : 'selectAll' }}"></th>
