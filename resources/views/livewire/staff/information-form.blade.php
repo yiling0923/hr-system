@@ -11,13 +11,9 @@
     <form wire:submit="submit" class="ef" novalidate>
         <div class="card efc" style="margin-bottom:16px">
             <h3>Profile Picture (Optional)</h3>
-            <div class="muted small" style="margin:-4px 0 12px">A clear photo of your face. JPG, PNG or WebP, up to 3 MB. It is used as your picture in the system.</div>
-            <div style="display:flex;align-items:center;gap:12px">
-                @if ($photo && ! $errors->has('photo'))<img src="{{ $photo->temporaryUrl() }}" class="av lg" style="object-fit:cover" alt="">@endif
-                <div class="fld" style="max-width:420px;margin:0"><input type="file" wire:model="photo" accept=".jpg,.jpeg,.png,.webp" style="height:auto;padding:6px">
-                    <div wire:loading wire:target="photo" class="muted small">Uploading…</div>
-                    @if ($photo_pending && ! $photo)<div class="muted small">A picture is already uploaded. Choose another file to replace it.</div>@endif
-                    @error('photo')<div class="ferr">{{ $message }}</div>@enderror</div>
+            <div class="phwrap" style="align-items:center">
+                @include('livewire.people._photo', ['hr' => false, 'removePhoto' => false])
+                <div class="muted small">A clear photo of your face. JPG, PNG or WebP, up to 3 MB. It is used as your picture in the system.</div>
             </div>
         </div>
         @include('livewire.people._form-sections')

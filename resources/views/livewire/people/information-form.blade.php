@@ -12,7 +12,9 @@
         <div class="card efc">
             <h3>Employment And Contact</h3>
             <div class="muted small" style="margin:-4px 0 12px">Work e-mail (the company address, set up with the laptop and accounts), personal e-mail, phone, team, ID number and monthly salary.</div>
-            <div class="fgrid fg3">
+            <div class="phwrap">
+            @include('livewire.people._photo', ['hr' => true])
+            <div class="fgrid fg3" style="flex:1;min-width:0">
                 <div class="fld"><label>Full Name<span class="req">*</span></label><input wire:model.blur="name" class="{{ $err('name') }}">@error('name')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Work E-mail</label><input wire:model.blur="work_email" type="email" placeholder="name@company" class="{{ $err('work_email') }}">@error('work_email')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Personal E-mail</label><input wire:model.blur="personal_email" type="email" class="{{ $err('personal_email') }}">@error('personal_email')<div class="ferr">{{ $message }}</div>@enderror</div>
@@ -21,14 +23,7 @@
                 <div class="fld"><label>ID Type<span class="req">*</span></label><select wire:model.live="id_type"><option value="ic">Malaysian IC</option><option value="passport">Passport</option></select></div>
                 <div class="fld"><label>{{ $id_type === 'passport' ? 'Passport Number' : 'IC Number' }}</label><input wire:model.blur="id_number" placeholder="{{ $id_type === 'passport' ? 'e.g. A12345678' : 'e.g. 900101-14-5566' }}" class="{{ $err('id_number') }}">@error('id_number')<div class="ferr">{{ $message }}</div>@enderror</div>
                 <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model.blur="salary" inputmode="decimal" class="{{ $err('salary') }}">@error('salary')<div class="ferr">{{ $message }}</div>@enderror</div>
-                <div class="fld"><label>Profile Picture</label>
-                    <div style="display:flex;align-items:center;gap:10px">
-                        @if ($photo)<img src="{{ $photo->temporaryUrl() }}" class="av lg" style="object-fit:cover" alt="">@else<x-avatar :employee="$e" class="lg" />@endif
-                        <div style="flex:1;min-width:0"><input type="file" wire:model="photo" accept=".jpg,.jpeg,.png,.webp" style="height:auto;padding:6px">
-                            @if ($e->photo_path && ! $photo)<label class="chk" style="margin-top:4px"><input type="checkbox" wire:model="removePhoto"> <span class="small">Remove current picture</span></label>@endif</div>
-                    </div>
-                    @if ($photo_pending && ! $photo)<div class="muted small">The employee uploaded a picture. It is used when you save.</div>@endif
-                    <div wire:loading wire:target="photo" class="muted small">Uploading…</div>@error('photo')<div class="ferr">{{ $message }}</div>@enderror</div>
+            </div>
             </div>
         </div>
         </div>
