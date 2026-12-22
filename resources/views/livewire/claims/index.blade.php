@@ -39,7 +39,7 @@
     @if ($tab === 'rules' && $seesAll)
         <div class="card">
             <div class="calbar" style="margin:0 12px 6px"><div><h3 style="margin:0">Claim Rules</h3><div class="muted small">Applies to everyone</div></div>@if ($isHr)<button type="button" class="btn pri" wire:click="openRules"><x-ic name="edit" :size="15" />Edit Rules</button>@endif</div>
-            <div class="tw"><table>
+            <div class="tw"><table class="rules-t">
                 <thead><tr><th>Rule</th><th>Setting</th><th>Notes</th></tr></thead>
                 <tbody>
                     <tr><td><b>Claim Types</b></td><td>{{ implode(' · ', $types) }}</td><td class="muted"></td></tr>
