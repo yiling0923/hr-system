@@ -38,6 +38,8 @@ class LoginController extends Controller
 
         if (! Auth::attempt($cred, $request->boolean('remember')) || $this->hasLeft()) {
             Auth::logout();
+            Audit::failure('Sign In Failed', $cred['email'], 'Wrong e-mail or password, or the person has left the company', actor: null);
+
             return back()->withErrors(['email' => 'Wrong e-mail or password. Please try again.'])->onlyInput('email');
         }
 

@@ -14,10 +14,10 @@
             <div><h2 style="margin:0">{{ $mon }} Pay Run <span class="idc" style="font-size:13px">{{ $run->code() }}</span></h2>
                 <div class="muted small">Prepared by {{ $run->preparer?->name ?? '—' }}@if ($run->approved_by) · approved by {{ $run->approver->name }}@endif @if ($paid) · paid {{ $run->paid_at->format('j M y') }}@endif</div></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">
-                @if ($isHr && $draft)<button type="button" class="btn sm" wire:click="refreshRun"><x-ic name="redo" :size="15" />Recalculate</button><button type="button" class="btn pri" wire:click="ask('submit')"><x-ic name="check" :size="15" />Submit For Approval</button>@endif
-                @if ($canApprove)<button type="button" class="btn sm" wire:click="openBack"><x-ic name="x" :size="15" />Send Back</button><button type="button" class="btn pri" wire:click="ask('approve')"><x-ic name="check" :size="15" />Approve</button>@endif
+                @if ($isHr && $draft)<button type="button" class="btn" wire:click="refreshRun"><x-ic name="redo" :size="15" />Recalculate</button><button type="button" class="btn pri" wire:click="ask('submit')"><x-ic name="check" :size="15" />Submit For Approval</button>@endif
+                @if ($canApprove)<button type="button" class="btn" wire:click="openBack"><x-ic name="x" :size="15" />Send Back</button><button type="button" class="btn pri" wire:click="ask('approve')"><x-ic name="check" :size="15" />Approve</button>@endif
                 @if ($isHr && $run->status === 'Approved')<button type="button" class="btn pri" wire:click="openPaid"><x-ic name="check" :size="15" />Mark As Paid</button>@endif
-                @if ($isHr && in_array($run->status, ['Approved', 'Paid']))<button type="button" class="btn sm" wire:click="bank"><x-ic name="download" :size="15" />Bank File</button><button type="button" class="btn sm" wire:click="statutory"><x-ic name="download" :size="15" />Statutory Summary</button>@endif
+                @if ($isHr && in_array($run->status, ['Approved', 'Paid']))<button type="button" class="btn" wire:click="bank"><x-ic name="download" :size="15" />Bank File</button><button type="button" class="btn" wire:click="statutory"><x-ic name="download" :size="15" />Statutory Summary</button>@endif
             </div>
         </div>
         <div class="lc">

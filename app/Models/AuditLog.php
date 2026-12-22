@@ -11,7 +11,7 @@ use LogicException;
  * The audit history. Append-only: rows can be inserted, never changed or removed.
  * (On MySQL the app's database user should also have no UPDATE or DELETE permission on this table.)
  */
-#[Fillable(['actor_id', 'actor_name', 'actor_role', 'action', 'target', 'employee_id', 'detail', 'old_values', 'new_values'])]
+#[Fillable(['actor_id', 'actor_name', 'actor_role', 'action', 'target', 'employee_id', 'detail', 'old_values', 'new_values', 'outcome', 'error', 'url', 'ip'])]
 class AuditLog extends Model
 {
     public $timestamps = false;
@@ -25,6 +25,11 @@ class AuditLog extends Model
     {
         static::updating(fn () => throw new LogicException('The audit history cannot be edited.'));
         static::deleting(fn () => throw new LogicException('The audit history cannot be deleted.'));
+    }
+
+    public function failed(): bool
+    {
+        return $this->outcome === 'Failed';
     }
 
     public function actor(): BelongsTo
