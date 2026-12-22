@@ -67,7 +67,17 @@
             <x-tile :href="route('probation')"><x-slot name="label">Probation Ending ≤ 14 Days</x-slot> <x-slot name="sub">Intern / Probation</x-slot> {{ $stats['endingSoon'] }}</x-tile>
             <x-tile><x-slot name="label">On Leave Today</x-slot> <x-slot name="sub">{{ $stats['away']->take(2)->map(fn ($r) => explode(' ', $r->employee->name)[0])->join(', ') ?: 'Everyone Is In' }}</x-slot> {{ $stats['away']->count() }}</x-tile>
         </div>
-        <div class="grid" style="grid-template-columns:1.5fr 1fr;margin-bottom:16px">
+        <div class="card" style="margin-bottom:var(--gap,14px)">
+                <h3>Today</h3>
+                @php $st = (string) $mine['status']; $tone = str_contains($st, 'Late') || str_contains($st, 'Short') ? 'am' : (str_contains($st, 'Not') || str_contains($st, 'Absent') ? 'gr' : (str_contains($st, 'Leave') ? 'bl' : 'ok')); @endphp
+                <div class="today-c {{ $tone }}">
+                    <span class="today-b">{{ $st }}</span>
+                    <span class="today-x"><small>In</small> <b>{{ $mine['record']?->check_in ? substr($mine['record']->check_in, 0, 5) : '—' }}</b></span>
+                    <span class="today-x"><small>Out</small> <b>{{ $mine['record']?->check_out ? substr($mine['record']->check_out, 0, 5) : '—' }}</b></span>
+                    <a class="btn sm {{ $tone === 'gr' ? 'pri' : '' }}" href="{{ route('attendance') }}" style="margin-left:auto"><x-ic name="clock" :size="14" />Attendance</a>
+                </div>
+        </div>
+        <div style="display:grid;gap:var(--gap,14px);grid-template-columns:1fr;margin-bottom:var(--gap,14px)">
             <div class="card">
                 <h3>Approvals Inbox <a class="btn sm" href="{{ route('approvals') }}">View All {{ $waiting->count() }}</a></h3>
                 @if ($waiting->isNotEmpty())@include('partials.inbox-rows', ['rows' => $waiting->take(5)])@else<div class="empty"><x-ic name="check" :size="28" /><br>All caught up.</div>@endif
@@ -81,7 +91,7 @@
                         <div class="bar2 {{ $d <= 14 ? 'rd' : ($d <= 30 ? 'am' : '') }}"><i style="width:{{ $pc }}%"></i></div>
                     </div>
                 @empty
-                    <div class="empty">Nobody ending soon.</div>
+                    <div class="small muted">Nobody ending soon.</div>
                 @endforelse
             </div>
         </div>
