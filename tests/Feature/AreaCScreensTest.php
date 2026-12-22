@@ -64,7 +64,8 @@ class AreaCScreensTest extends TestCase
         $segs = collect($p->viewData('bars'))->flatMap(fn ($w) => $w['segs']);
         $this->assertSame([1, 3], [$segs->first()['c0'], $segs->first()['c1']]);   // Tue to Thu
         $p->assertSee('Public Holiday')->assertSee('1 Person Away');
-        $p->set('type', 'Sick');
+        $this->as('Gan Siong Yi');   // the type filter is for managers; staff see names only
+        $p = Livewire::test(LeaveIndex::class)->set('tab', 'calendar')->set('type', 'Sick');
         $this->assertSame(0, $p->viewData('calPeople'));
     }
 
