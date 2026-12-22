@@ -401,3 +401,31 @@ document.addEventListener('click', function (e) {
   document.addEventListener('DOMContentLoaded', paint); if (document.readyState !== 'loading') paint();
   window.__ding = ding;
 })();
+
+/* ---- phone: every table turns into a list of cards. Each cell gets its column heading as a small label (CSS shows it on phones only). ---- */
+(function () {
+  var PHONE_HIDE = ['IC / Passport', 'IC Number', 'Team', 'Manager', 'Joined', 'Source', 'Hiring Manager', 'Requested By', 'Working Days', 'Hours Worked', 'Headcount'];
+  function label(root) {
+    (root || document).querySelectorAll('main table').forEach(function (t) {
+      if (t.classList.contains('nocards')) return;
+      var heads = t.querySelectorAll('thead th'); if (!heads.length) return;
+      t.classList.add('cards');
+      var names = Array.prototype.map.call(heads, function (h) { return (h.textContent || '').replace(/\s+/g, ' ').trim(); });
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        var i = 0;
+        Array.prototype.forEach.call(tr.children, function (td) {
+          if (td.tagName !== 'TD') return;
+          if (!td.hasAttribute('data-l')) td.setAttribute('data-l', td.colSpan > 1 ? '' : (names[i] || ''));
+          if (PHONE_HIDE.indexOf(names[i]) > -1 || (names[i] === '' && td.querySelector('input[type=checkbox]') && td.children.length === 1)) td.classList.add('ph-hide');
+          i += td.colSpan || 1;
+        });
+      });
+    });
+  }
+  var timer;
+  function soon() { clearTimeout(timer); timer = setTimeout(function () { label(); }, 30); }
+  document.addEventListener('DOMContentLoaded', function () {
+    label();
+    new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
+  });
+})();
