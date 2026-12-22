@@ -133,6 +133,7 @@ class AreaDPayrollDocsTest extends TestCase
         for ($i = 0; $i < 160; $i++) {
             Audit::record($i % 2 ? 'Leave Rejected' : 'Leave Approved', 'X'.$i);
         }
-        Livewire::test(AuditHistory::class)->assertSee('b-red', false)->assertSee('b-green', false)->assertSee('Showing the newest 150');
+        Audit::failure('System Error', 'x', 'boom');   // a failed line is red, a successful one is green (result) and blue (action)
+        Livewire::test(AuditHistory::class)->assertSee('b-red', false)->assertSee('b-green', false)->assertSee('b-blue', false)->assertSee('Showing the newest 150');
     }
 }
