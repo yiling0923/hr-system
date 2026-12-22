@@ -44,5 +44,17 @@
             <div class="sg-r"><div class="sg-l"><b>Reward Choices<span class="req">*</span></b><span>One per line, for example "RM 100" or "Birthday cake". HR picks one when marking a reward as given. The first line is the default.</span></div>
                 <div class="sg-f"><textarea wire:model="rewards" rows="4" maxlength="600" placeholder="RM 100"></textarea>@error('rewards')<div class="ferr">{{ $message }}</div>@enderror</div></div>
         </div>
+
+        <div class="sg-sec">
+            <div class="sg-h">Backups</div>
+            <div class="sg-r"><div class="sg-l"><b>Daily Safety Copy</b><span>Every night at 2:00 the system saves the database and all uploaded files into one zip. The newest {{ config('hr.backup.keep') }} are kept. Copy them to another drive or cloud folder too, so a broken computer does not take the backups with it.</span></div>
+                <div class="sg-f"><button type="button" class="btn" wire:click="backupNow" wire:loading.attr="disabled" wire:target="backupNow"><x-ic name="download" :size="14" /><span wire:loading.remove wire:target="backupNow">Back Up Now</span><span wire:loading wire:target="backupNow">Saving…</span></button>
+                    @forelse ($backups as $b)
+                        <div class="li" style="padding:6px 0"><div class="t"><b>{{ \Carbon\Carbon::createFromTimestamp($b['at'])->format('j M y H:i') }}</b><small>{{ number_format($b['size'] / 1048576, 1) }} MB</small></div><a class="btn sm" href="{{ route('backups.download', $b['name']) }}"><x-ic name="download" :size="13" />Download</a></div>
+                    @empty
+                        <div class="muted small" style="margin-top:8px">No backup yet.</div>
+                    @endforelse
+                </div></div>
+        </div>
     </div>
 </div>

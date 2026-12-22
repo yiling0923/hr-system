@@ -15,6 +15,13 @@ return [
         'backdate_sick_days' => 7,      // sick leave may start up to this many days ago
     ],
 
+    // Daily backup (php artisan hr:backup): where the zip files go (a folder on another drive or a synced folder is safest) and how many to keep.
+    'backup' => [
+        'path' => env('HR_BACKUP_PATH'),
+        'keep' => (int) env('HR_BACKUP_KEEP', 14),
+        'mysqldump' => env('HR_MYSQLDUMP'),
+    ],
+
     // Attendance: arrive any time from "earliest" to "latest", then work "required" minutes.
     'attendance' => [
         'earliest' => '08:00',

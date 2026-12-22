@@ -111,10 +111,25 @@ class Settings extends Component
         $this->dispatch('toast', message: $changed ? 'Settings saved' : 'Nothing changed');
     }
 
+    public function backupNow(): void
+    {
+        abort_unless(Auth::user()->employee->canOpenAdmin(), 403);
+        try {
+            $name = \App\Support\Backup::run();
+        } catch (\Throwable $e) {
+            Audit::failure('Backup Failed', 'BACKUP', $e->getMessage());
+            $this->dispatch('toast', message: 'Backup failed: '.$e->getMessage(), error: true);
+
+            return;
+        }
+        Audit::record('Backup Created', $name, 'Made by '.Auth::user()->employee->name);
+        $this->dispatch('toast', message: 'Backup saved');
+    }
+
     public function render()
     {
         $zones = collect(\DateTimeZone::listIdentifiers())->groupBy(fn ($z) => explode('/', $z)[0]);
 
-        return view('livewire.admin.settings', ['zones' => $zones, 'days' => self::DAYS]);
+        return view('livewire.admin.settings', ['zones' => $zones, 'days' => self::DAYS, 'backups' => array_slice(\App\Support\Backup::list(), 0, 10)]);
     }
 }
