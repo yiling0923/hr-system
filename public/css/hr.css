@@ -955,3 +955,5 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .rowstack{display:grid;gap:10px}.rowstack>.fcol{border:1px solid #c3d0ea;border-radius:10px;padding:10px 14px 4px;background:#fbfcff}
 .rowstack .fsub{margin-top:0}.dc{display:contents}
 @media(max-width:700px){.rowstack .fld{grid-column:auto!important}}
+.fld .cs-b{height:33px;font-size:12.5px;border-radius:8px;padding:0 10px}
+.hire-f .fld .cs-b{height:38px;border-radius:10px;font-size:13.5px;padding:0 10px 0 12px}
