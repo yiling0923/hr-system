@@ -195,6 +195,15 @@ class HiringFlowTest extends TestCase
         $this->assertNotNull($e->onboarding->tasks()->where('key', 'form_sent')->value('done_at'));
     }
 
+    public function test_the_hire_form_starts_with_the_openings_level(): void
+    {
+        $this->signInAs('Ellie');
+        $c = $this->cand('Farah Aziz');
+        $c->opening->update(['level' => 'Senior 1']);
+        $page = $this->show('Farah Aziz')->call('openHire')->assertSet('hLevel', 'Senior 1');
+        $page->assertSeeHtml('<option selected>Senior 1</option>');
+    }
+
     public function test_hiring_on_probation_creates_the_employee_the_checklist_and_closes_the_candidate(): void
     {
         $this->signInAs('Ellie');

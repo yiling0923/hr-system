@@ -284,11 +284,11 @@
                     <div class="note blue" style="margin-bottom:12px">After you press Hire, {{ $c->name }} gets an e-mail with a private link to fill in and sign the employee information form online.</div>
                     <div class="row2">
                         <div class="fld"><label>Join As</label><input value="{{ $hKind === 'Intern' ? 'Intern' : 'Probation (Permanent)' }}" disabled></div>
-                        <div class="fld"><label>{{ $hKind === 'Intern' ? 'Internship Period' : 'Probation Period' }}<span class="req">*</span></label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}">{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>{{ $hKind === 'Intern' ? 'Internship Period' : 'Probation Period' }}<span class="req">*</span></label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}" @selected((string) $n === (string) $hMonths)>{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
                     <div class="row2">
                         @if ($hKind !== 'Intern')
-                            <div class="fld"><label>Level<span class="req">*</span></label><select wire:model="hLevel">@foreach ($hireLevels as $l)<option>{{ $l }}</option>@endforeach</select>@error('hLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
+                            <div class="fld"><label>Level<span class="req">*</span></label><select wire:model="hLevel">@foreach ($hireLevels as $l)<option @selected($l === $hLevel)>{{ $l }}</option>@endforeach</select>@error('hLevel')<div class="ferr">{{ $message }}</div>@enderror</div>
                         @else
                             <div class="fld"><label>Level</label><input value="Intern" disabled></div>
                         @endif
@@ -297,7 +297,7 @@
                     <div class="row2">
                         <div class="fld"><label>Monthly Salary (RM)<span class="req">*</span></label><input wire:model="hSalary" inputmode="decimal">@error('hSalary')<div class="ferr">{{ $message }}</div>@enderror</div>
                         @if ($deptTeams->isNotEmpty())
-                            <div class="fld"><label>Team (Optional)</label><select wire:model.live="hTeam"><option value="">No Team</option>@foreach ($deptTeams as $t)<option value="{{ $t }}">{{ $t }}</option>@endforeach<option value="__new">New Team…</option></select>@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
+                            <div class="fld"><label>Team (Optional)</label><select wire:model.live="hTeam"><option value="">No Team</option>@foreach ($deptTeams as $t)<option value="{{ $t }}" @selected($t === $hTeam)>{{ $t }}</option>@endforeach<option value="__new">New Team…</option></select>@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
                         @else
                             <div class="fld"><label>Team (Optional)</label><input wire:model="hTeam" maxlength="60" placeholder="This department has no teams yet">@error('hTeam')<div class="ferr">{{ $message }}</div>@enderror</div>
                         @endif
