@@ -27,17 +27,25 @@ class Index extends Component
     #[Url(except: '')]
     public string $new = '';
 
-    /** The onboarding whose full checklist is open in the pop-up. */
-    public ?int $checkId = null;
+    /** Cards whose checklist is opened inside the card. */
+    public array $openIds = [];
 
-    public function openChecklist(int $id): void
+    /** The card whose ⋯ menu is open. */
+    public ?int $menuId = null;
+
+    public function toggleOpen(int $id): void
     {
-        $this->checkId = $id;
+        $this->openIds = in_array($id, $this->openIds, true) ? array_values(array_diff($this->openIds, [$id])) : [...$this->openIds, $id];
     }
 
-    public function closeChecklist(): void
+    public function toggleMenu(int $id): void
     {
-        $this->checkId = null;
+        $this->menuId = $this->menuId === $id ? null : $id;
+    }
+
+    public function closeMenu(): void
+    {
+        $this->menuId = null;
     }
 
     public function dismissBanner(): void
@@ -162,7 +170,7 @@ class Index extends Component
 
         return view('livewire.onboarding.index', [
             'me' => $me,
-            'check' => $this->checkId ? $all->first(fn ($o) => $o->id === $this->checkId) : null,
+            'openIds' => $this->openIds, 'menuId' => $this->menuId,
             'banner' => $this->new ? $all->first(fn ($o) => $o->employee->code === $this->new) : null,
             'open' => $all->where('status', 'Open')->values(),
             'done' => $all->where('status', 'Completed')->filter(fn ($o) => $o->completed_at && $o->completed_at->gte(now()->subDays(self::SHOW_COMPLETED_DAYS)))->values(),

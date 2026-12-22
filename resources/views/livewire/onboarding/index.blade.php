@@ -91,14 +91,33 @@
                             $next = $o->tasks->first(fn ($x) => ! $x->done_at && ! in_array($x->key, ['form_sent', 'form_signed'], true));
                             $stt = $fs?->status;
                         @endphp
+                        @php $isOpen = in_array($o->id, $openIds, true); $isMenu = $menuId === $o->id; @endphp
                         <div class="bk" style="{{ $focus === $e->code ? 'outline:2px solid var(--pri)' : '' }}" wire:key="ob{{ $o->id }}">
-                            <div class="who"><x-avatar :employee="$e" /><span><b>{{ $e->name }}</b><small class="muted">{{ $e->level->value }} · {{ $e->department->name }}</small></span><span class="idc" style="margin-left:auto">{{ $e->code }}</span></div>
-                            <div class="bar2"><i style="width:{{ $t ? max(3, $n / $t * 100) : 0 }}%;{{ $fin ? 'background:#16a34a' : '' }}"></i></div>
-                            <div class="bk-r"><span class="muted small">{{ $n }}/{{ $t }} done · starts {{ $e->joined_on?->format('j M y') }}</span>
-                                @if ($fin)<span class="badge b-green">Completed</span>
-                                @elseif ($key === 'setup')<span class="badge b-green">Form Accepted</span>
-                                @elseif ($fs)<span class="badge {{ $fs->badge() }}">{{ $fs->label() }}</span>
-                                @else<span class="badge b-amber">Form Needed</span>@endif</div>
+                            <div class="bk-h">
+                                <x-avatar :employee="$e" />
+                                <span class="bk-n"><b>{{ $e->name }}</b><small class="muted">{{ $e->level->value }} · {{ $e->department->name }}</small></span>
+                                <span class="bk-i">
+                                    @if ($canTick && ! $fin && $key === 'wait')
+                                        @if (! $fs)<button type="button" class="ibtn pri" data-tip="Send Form Link" wire:click="sendFormLink({{ $o->id }})" wire:confirm="E-mail {{ $e->name }} a private link to fill in and sign the form online?"><x-ic name="mail" :size="15" /></button>
+                                        @else<button type="button" class="ibtn pri" data-tip="Copy Link" wire:click="copyFormLink({{ $e->id }})" wire:confirm="Make a new link and copy it? The old link stops working."><x-ic name="copy" :size="15" /></button>
+                                            <button type="button" class="ibtn" data-tip="Send New Link By E-mail" wire:click="sendFormLink({{ $o->id }})" wire:confirm="E-mail {{ $e->name }} a private link to fill in and sign the form online?"><x-ic name="mail" :size="15" /></button>@endif
+                                    @elseif ($canTick && $key === 'review')<a class="ibtn pri" data-tip="Review And Accept" href="{{ route('people.information', $e) }}"><x-ic name="eye" :size="15" /></a>
+                                    @elseif ($key === 'setup' && $me->seesAll() && $e->details?->form_path)<a class="ibtn" data-tip="Download Signed PDF" href="{{ route('people.form', $e) }}"><x-ic name="download" :size="15" /></a>@endif
+                                    <span class="bk-m">
+                                        <button type="button" class="ibtn" data-tip="More" wire:click="toggleMenu({{ $o->id }})"><x-ic name="more" :size="15" /></button>
+                                        @if ($isMenu)
+                                            <div class="bk-menu" wire:click.outside="closeMenu">
+                                                @if ($canTick && ! $fin && $key !== 'review')<a href="{{ route('people.information', $e) }}"><x-ic name="edit" :size="13" />Fill In For Them</a>@endif
+                                                @if (! $fin && \App\Models\DocumentTemplate::where('slug', 'employee-information-form')->exists())<a href="{{ route('templates.download', 'employee-information-form') }}"><x-ic name="download" :size="13" />Blank Form</a>@endif
+                                                @if ($me->canView($e))<a href="{{ route('people.show', $e) }}"><x-ic name="users" :size="13" />Open Profile</a>@endif
+                                                @if ($fin && $me->seesAll() && $e->details?->form_path)<a href="{{ route('people.form', $e) }}"><x-ic name="download" :size="13" />Download Signed PDF</a>@endif
+                                            </div>
+                                        @endif
+                                    </span>
+                                </span>
+                            </div>
+                            <div class="bk-p"><div class="bar2"><i style="width:{{ $t ? max(3, $n / $t * 100) : 0 }}%;{{ $fin ? 'background:#16a34a' : '' }}"></i></div>
+                                <button type="button" class="bk-t" wire:click="toggleOpen({{ $o->id }})" data-tip="{{ $isOpen ? 'Hide The Checklist' : 'Show The Checklist' }}">{{ $n }}/{{ $t }} {{ $isOpen ? '▴' : '▾' }}</button></div>
                             @unless ($fin)
                                 <div class="bk-s">
                                     @if ($key === 'wait')@if ($fs && $fs->sent_at)Link sent {{ $fs->sent_at->diffForHumans() }}@if ($fs->expires_at) · valid until {{ $fs->expires_at->format('j M y') }}@endif @else The form link has not been sent yet @endif
@@ -106,17 +125,7 @@
                                     @else Next: {{ $next?->title ?? 'Finish the checklist' }}@endif
                                 </div>
                             @endunless
-                            <div class="bk-a">
-                                @if ($canTick && ! $fin && $key === 'wait')
-                                    @if (! $fs)<button type="button" class="btn sm pri" wire:click="sendFormLink({{ $o->id }})" wire:confirm="E-mail {{ $e->name }} a private link to fill in and sign the form online?"><x-ic name="mail" :size="13" />Send Form Link</button>
-                                    @else<button type="button" class="btn sm pri" wire:click="copyFormLink({{ $e->id }})" wire:confirm="Make a new link and copy it? The old link stops working."><x-ic name="copy" :size="13" />Copy Link</button>
-                                        <button type="button" class="btn sm" wire:click="sendFormLink({{ $o->id }})" wire:confirm="E-mail {{ $e->name }} a private link to fill in and sign the form online?"><x-ic name="mail" :size="13" />Send New Link</button>@endif
-                                @elseif ($canTick && $key === 'review')<a class="btn sm pri" href="{{ route('people.information', $e) }}"><x-ic name="eye" :size="13" />Review And Accept</a>
-                                @elseif ($key === 'setup' && $me->seesAll() && $e->details?->form_path)<a class="btn sm" href="{{ route('people.form', $e) }}"><x-ic name="download" :size="13" />Download PDF</a>
-                                @elseif ($fin && $me->canView($e))<a class="btn sm" href="{{ route('people.show', $e) }}">Open Profile</a>@endif
-                                @unless ($fin)<button type="button" class="btn sm" wire:click="openChecklist({{ $o->id }})"><x-ic name="check" :size="13" />Checklist</button>@endunless
-                                @if (! $fin && $me->canView($e))<a class="btn sm" href="{{ route('people.show', $e) }}">Profile</a>@endif
-                            </div>
+                            @if ($isOpen)<div class="bk-ck">@include('livewire.onboarding._checklist')</div>@endif
                         </div>
                     @empty
                         <div class="muted small" style="padding:14px 6px;text-align:center">{{ $key === 'review' ? 'No forms to review' : 'Nobody here' }}</div>
@@ -124,16 +133,6 @@
                 </div>
             @endforeach
         </div>
-        @if ($check)
-            @php $o = $check; $e = $o->employee; $fin = $o->status === 'Completed'; $n = $o->tasks->whereNotNull('done_at')->count(); $t = $o->tasks->count(); @endphp
-            <div class="ov" wire:key="ck{{ $o->id }}"><div class="mdl wide">
-                <div class="mh"><div class="mt"><h3>Checklist — {{ $e->name }}</h3><div class="ms">{{ $e->code }} · {{ $e->level->value }} · {{ $e->department->name }} · {{ $n }}/{{ $t }} done</div></div><button type="button" class="ibtn" wire:click="closeChecklist"><x-ic name="x" /></button></div>
-                <div class="mb">
-@include('livewire.onboarding._checklist')
-                </div>
-                <div class="mf"><button type="button" class="btn" wire:click="closeChecklist">Close</button></div>
-            </div></div>
-        @endif
         @else
             <div class="card empty">No onboarding checklists yet. They are created automatically when a candidate is hired.</div>
         @endif
