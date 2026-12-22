@@ -77,7 +77,7 @@
                     <a class="btn sm {{ $tone === 'gr' ? 'pri' : '' }}" href="{{ route('attendance') }}" style="margin-left:auto"><x-ic name="clock" :size="14" />Attendance</a>
                 </div>
         </div>
-        <div style="display:grid;gap:var(--gap,14px);grid-template-columns:1fr;margin-bottom:var(--gap,14px)">
+        <div style="display:grid;gap:var(--gap,14px);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start;margin-bottom:var(--gap,14px)">
             <div class="card">
                 <h3>Approvals Inbox <a class="btn sm" href="{{ route('approvals') }}">View All {{ $waiting->count() }}</a></h3>
                 @if ($waiting->isNotEmpty())@include('partials.inbox-rows', ['rows' => $waiting->take(5)])@else<div class="empty"><x-ic name="check" :size="28" /><br>All caught up.</div>@endif
