@@ -1091,3 +1091,7 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 /* sidebar: a little tighter again */
 .nav a{padding:6px 12px;margin:1px 0}
 .nav .ng,.ng{margin-top:10px}
+
+/* announcements: keep the line breaks that HR typed */
+.ann-b{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.ann-body{white-space:pre-line}
