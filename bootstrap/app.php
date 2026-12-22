@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // a tunnel (ngrok) or a local web server forwards from this computer; trust it so links stay https
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->web(append: [\App\Http\Middleware\ApplyCompanySettings::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
