@@ -41,6 +41,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])-
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/org-chart', OrgChart::class)->name('org');
     Route::get('/departments', \App\Livewire\Departments::class)->name('departments');
+    Route::get('/announcements/{announcement}/file', [\App\Http\Controllers\AnnouncementFileController::class, 'show'])->name('announcements.file');
     Route::get('/announcements', \App\Livewire\Announcements\Index::class)->name('announcements');
     Route::get('/people', People\Index::class)->name('people');
     Route::get('/people/{employee:code}', People\Show::class)->name('people.show');

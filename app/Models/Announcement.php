@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** A short notice from HR (office closed, new policy) for everyone, or for one department, with a read tick per person. */
-#[Fillable(['title', 'body', 'department_id', 'important', 'show_until', 'created_by', 'removed_at'])]
+#[Fillable(['title', 'body', 'department_id', 'important', 'show_until', 'created_by', 'removed_at', 'file_path', 'file_name'])]
 class Announcement extends Model
 {
     protected function casts(): array

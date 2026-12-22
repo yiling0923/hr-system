@@ -8,6 +8,7 @@
                 <div class="ann-i">
                     <div class="ann-t">{{ $a->title }} @if ($a->important)<span class="badge b-amber">Important</span>@endif</div>
                     <div class="ann-b">{{ $a->body }}</div>
+                    @if ($a->file_path)<a class="ann-file" style="margin:4px 0" href="{{ route('announcements.file', $a) }}" target="_blank"><x-ic name="file" :size="13" />{{ $a->file_name }}</a>@endif
                     <small class="muted">{{ $a->author?->name ?? 'HR' }} · {{ $a->created_at->format('j M y') }}@if ($a->department_id) · {{ $a->department?->name }} only @endif</small>
                 </div>
             </div>

@@ -16,6 +16,7 @@
                         <span class="badge b-blue">{{ $a->department?->name ?? 'Everyone' }}</span></div>
                     <div class="small muted" style="margin:3px 0 8px">{{ $a->author?->name ?? 'HR' }} · {{ $a->created_at->format('j M y') }}@if ($a->show_until) · shown until {{ $a->show_until->format('j M y') }}@endif</div>
                     <div class="ann-body">{{ $a->body }}</div>
+                    @if ($a->file_path)<a class="ann-file" href="{{ route('announcements.file', $a) }}" target="_blank"><x-ic name="file" :size="13" />{{ $a->file_name }}</a>@endif
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none">
                     @if ($manage)
@@ -39,6 +40,10 @@
                     <div class="fld"><label>For</label><select wire:model="dept"><option value="">Everyone</option>@foreach ($departments as $d)<option value="{{ $d->id }}">{{ $d->name }} only</option>@endforeach</select></div>
                     <div class="fld"><label>Show Until (Optional)</label><input type="date" wire:model="until" min="{{ today()->format('Y-m-d') }}">@error('until')<div class="ferr">{{ $message }}</div>@enderror</div>
                 </div>
+                <div class="fld"><label>Attach A File (Optional) <span class="muted small">· PDF Or Photo, Up To 10 MB</span></label><input type="file" wire:model="file" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
+                    <div wire:loading wire:target="file" class="muted small">Uploading…</div>@error('file')<div class="ferr">{{ $message }}</div>@enderror
+                    @if ($editId && ! $file && ! $dropFile && ($cur = \App\Models\Announcement::find($editId)) && $cur->file_path)<div class="small" style="margin-top:4px">Now: {{ $cur->file_name }} · <a class="lnk" wire:click.prevent="$set('dropFile', true)" href="#">Remove it</a></div>@endif
+                    @if ($dropFile)<div class="small muted" style="margin-top:4px">The file will be removed when you save.</div>@endif</div>
                 <label class="chk"><input type="checkbox" wire:model="important"> <span class="small">Important: show it first, in amber</span></label>
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('formOpen', false)">Cancel</button><button class="btn pri">{{ $editId ? 'Save' : 'Post' }}</button></div>
