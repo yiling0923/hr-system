@@ -547,8 +547,8 @@ td{padding:6px 10px}th{padding:6px 10px}
 /* approvals buttons: four fixed slots (eye, then the actions) so every row lines up */
 .acts.acts4{display:inline-grid;grid-template-columns:repeat(4,30px);gap:6px;justify-content:start}
 .acts.acts4{grid-template-columns:repeat(4,26px);gap:4px}.acts4 .ibtn{width:26px;height:26px;border-radius:8px}
-.appr-t td,.appr-t th{padding:6px 7px}.appr-t td:nth-child(5){min-width:230px}.appr-t td:nth-child(2){white-space:nowrap}
-.appr-t{font-size:13px}.appr-t td:nth-child(3) .who b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}.appr-t td:nth-child(5){min-width:210px}
+.appr-t td,.appr-t th{padding:6px 7px}.appr-t td:nth-child(4){min-width:230px}.appr-t td:nth-child(1){white-space:nowrap}
+.appr-t{font-size:13px}.appr-t td:nth-child(2) .who b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}.appr-t td:nth-child(4){min-width:210px}
 /* table action buttons start at the same place on every row */
 td .acts{justify-content:flex-start}
 
@@ -1119,3 +1119,4 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .today-c,.today-c.am,.today-c.ok,.today-c.gr,.today-c.bl{background:none;border:0;padding:2px 0;gap:12px}
 .today-b{display:inline-block;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:700;border:0}
 .am .today-b{background:#fef3c7;color:#b45309}.ok .today-b{background:#dcfce7;color:#15803d}.gr .today-b{background:#eceff4;color:#5b6475}.bl .today-b{background:#dbeafe;color:#1d4ed8}
+.card:has(> .tw > .appr-t){padding-top:0}
