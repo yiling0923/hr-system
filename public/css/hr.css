@@ -978,3 +978,5 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .ackbox input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:#b45309}
 .ackbox b{display:block;font-size:13.5px}.ackbox small{display:block;font-size:12px;margin-top:2px;color:#7a5a1c}
 .ackbox:has(input:checked){background:#dcf5e5;border-color:#6cc58d;color:#14532d}.ackbox:has(input:checked) small{color:#2f6b45}
+.tl2{display:flex}.tl2 span{flex:1;width:100%}
+.tiles{align-items:stretch}
