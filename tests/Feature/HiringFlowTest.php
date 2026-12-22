@@ -177,6 +177,17 @@ class HiringFlowTest extends TestCase
             ->set('hSalary', $over['salary'] ?? '4500')->set('hTeam', $over['team'] ?? '')->call('saveHire');
     }
 
+    public function test_pressing_hire_e_mails_the_information_form_link(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $this->signInAs('Ellie');
+        $this->hire('Farah Aziz')->assertHasNoErrors();
+        $e = $this->emp('Farah Aziz');
+        \Illuminate\Support\Facades\Notification::assertSentOnDemand(\App\Notifications\InformationFormLink::class);
+        $this->assertSame('Sent', \App\Support\FormLinks::current($e)->status);
+        $this->assertNotNull($e->onboarding->tasks()->where('key', 'form_sent')->value('done_at'));
+    }
+
     public function test_hiring_on_probation_creates_the_employee_the_checklist_and_closes_the_candidate(): void
     {
         $this->signInAs('Ellie');
@@ -301,6 +312,11 @@ class HiringFlowTest extends TestCase
                 $page->call('toggle', $t->id);   // ticks itself when the form is saved, not by hand
                 $this->assertNull($t->fresh()->done_at);
                 $t->update(['done_at' => now(), 'done_by' => $this->emp('Ellie')->id]);
+
+                continue;
+            }
+            if ($t->key === 'form_sent') {
+                $this->assertNotNull($t->fresh()->done_at, 'the link was sent when the candidate was hired');
 
                 continue;
             }

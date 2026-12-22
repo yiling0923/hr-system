@@ -460,9 +460,30 @@ class CandidateShow extends Component
             'start_on' => $this->hStart, 'salary_sen' => (int) round(((float) $this->hSalary) * 100), 'team' => (trim($this->hTeam === '__new' ? $this->hTeamNew : $this->hTeam)) ?: null,
         ], $this->me());
 
-        session()->flash('status', "{$emp->name} hired as {$emp->code}. Onboarding started.");
+        $sent = '';
+        try {
+            \App\Support\FormLinks::send($this->me(), $emp, null, true);
+            $sent = " The information form link was e-mailed to {$emp->personal_email}.";
+        } catch (\Throwable $e) {
+            report($e);
+            $sent = ' The information form link could not be sent: send it from Onboarding.';
+        }
+        session()->flash('status', "{$emp->name} hired as {$emp->code}. Onboarding started.".$sent);
 
         return $this->redirectRoute('onboarding', ['focus' => $emp->code, 'new' => 1]);
+    }
+
+    public function resendForm(): void
+    {
+        abort_unless($this->me()->canFillInformationForm() && $this->candidate->employee, 403);
+        try {
+            \App\Support\FormLinks::send($this->me(), $this->candidate->employee);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('toast', message: $e->errors()['form'][0], error: true);
+
+            return;
+        }
+        $this->dispatch('toast', message: 'Link sent to '.$this->candidate->employee->personal_email);
     }
 
     /** The Hire button: go to the hire decision (if not there yet) and open the hire form straight away. */

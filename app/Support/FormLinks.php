@@ -38,9 +38,9 @@ class FormLinks
     }
 
     /** Make a fresh private link (older unfinished ones stop working) and e-mail it to the person's personal e-mail. */
-    public static function send(Employee $hr, Employee $e, ?string $note = null): FormSubmission
+    public static function send(Employee $hr, Employee $e, ?string $note = null, bool $onHire = false): FormSubmission
     {
-        if (! $hr->canFillInformationForm()) {
+        if (! $onHire && ! $hr->canFillInformationForm()) {
             self::fail('form', 'Only HR can send the form.');
         }
         if (! $e->personal_email) {

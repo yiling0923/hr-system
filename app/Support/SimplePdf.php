@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-/** A tiny one-page A4 PDF writer (Helvetica, text, lines and shaded boxes) so payslips need no extra library. Coordinates are in points from the top-left. */
+/** A tiny A4 PDF writer (Helvetica, text, lines and shaded boxes) so payslips need no extra library. Coordinates are in points from the top-left. */
 class SimplePdf
 {
     public const W = 595.0;
@@ -10,6 +10,17 @@ class SimplePdf
     public const H = 842.0;
 
     private string $ops = '';
+
+    /** @var list<string> pages already finished */
+    private array $done = [];
+
+    public function newPage(): self
+    {
+        $this->done[] = $this->ops;
+        $this->ops = '';
+
+        return $this;
+    }
 
     private static function esc(string $s): string
     {
@@ -60,10 +71,17 @@ class SimplePdf
 
     public function output(): string
     {
-        $objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>',
-            '<< /Length '.strlen($this->ops)." >>\nstream\n{$this->ops}endstream",
-            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+        $pages = array_merge($this->done, [$this->ops]);
+        $n = count($pages);
+        $f1 = 3 + 2 * $n;
+        $kids = implode(' ', array_map(fn ($i) => (3 + 2 * $i).' 0 R', range(0, $n - 1)));
+        $objs = ['<< /Type /Catalog /Pages 2 0 R >>', "<< /Type /Pages /Kids [{$kids}] /Count {$n} >>"];
+        foreach ($pages as $i => $ops) {
+            $objs[] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents '.(4 + 2 * $i)." 0 R /Resources << /Font << /F1 {$f1} 0 R /F2 ".($f1 + 1).' 0 R >> >> >>';
+            $objs[] = '<< /Length '.strlen($ops)." >>\nstream\n{$ops}endstream";
+        }
+        $objs[] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+        $objs[] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
         $pdf = "%PDF-1.4\n";
         $off = [];
         foreach ($objs as $i => $o) {

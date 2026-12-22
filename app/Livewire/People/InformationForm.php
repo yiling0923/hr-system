@@ -198,6 +198,14 @@ class InformationForm extends Component
             }
 
             if ($sub) {
+                $fresh = $e->fresh(['details', 'education', 'previousJobs', 'references', 'department']);
+                $pdfPath = 'employee-forms/'.$e->code.'-'.bin2hex(random_bytes(8)).'.pdf';
+                Storage::disk('local')->put($pdfPath, \App\Support\InformationFormPdf::make($fresh, $sub));
+                $old = $e->details?->form_path;
+                $e->details()->update(['form_path' => $pdfPath]);
+                if ($old && $old !== $pdfPath) {
+                    Storage::disk('local')->delete($old);
+                }
                 \App\Support\FormLinks::accept($sub, $me);
             }
             Audit::record($hasForm ? 'Information Form Updated' : 'Information Form Saved', $e->name, $hasForm ? 'Details updated' : 'Details keyed in and the signed form attached', $e);

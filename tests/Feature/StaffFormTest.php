@@ -133,6 +133,11 @@ class StaffFormTest extends TestCase
         $this->assertNull($s->fresh()->payload, 'the copy of the answers is dropped');
         $this->assertSame('14 Jalan Ampang, Kuala Lumpur', $e->fresh()->details->address);
         $this->assertStringContainsString('Signed online', $e->fresh()->details->form_name);
+        $pdf = Storage::disk('local')->get($e->fresh()->details->form_path);
+        $this->assertStringStartsWith('%PDF', $pdf);
+        $this->assertStringContainsString('EMPLOYEE INFORMATION FORM', $pdf);
+        $this->assertStringContainsString('14 Jalan Ampang', $pdf);
+        $this->get(route('people.form', $e))->assertOk()->assertHeader('content-disposition');
         $this->assertDatabaseHas('audit_logs', ['action' => 'Information Form Accepted']);
         $this->assertNotNull($e->onboarding->tasks()->where('key', 'form_signed')->value('done_at'));
         $this->get('/form/'.$token)->assertSee('This Link Is Not Valid');

@@ -19,6 +19,8 @@ class InformationFormController extends Controller
         abort_unless($d?->form_path && Storage::disk('local')->exists($d->form_path), 404);
         Audit::record('Signed Form Downloaded', $employee->name, null, $employee);
 
-        return Storage::disk('local')->download($d->form_path, $d->form_name ?: 'signed-form.pdf');
+        $name = str_starts_with((string) $d->form_name, 'Signed online') ? $employee->code.'-information-form.pdf' : ($d->form_name ?: 'signed-form.pdf');
+
+        return Storage::disk('local')->download($d->form_path, $name);
     }
 }

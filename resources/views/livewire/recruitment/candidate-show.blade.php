@@ -43,6 +43,20 @@
     @if ($c->stage === \App\Enums\CandidateStage::Hired && $c->employee)
         <div class="note blue" style="margin-bottom:14px">Hired as <b>{{ $c->employee->code }}</b>.
             @if ($me->canView($c->employee))<a class="lnk" href="{{ route('people.show', $c->employee) }}">Open the employee record</a>@endif</div>
+        @php $fs = \App\Support\FormLinks::current($c->employee); $fd = $c->employee->details?->form_path; @endphp
+        <div class="note" style="margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span><b>Information Form:</b>
+                @if ($fd)<span class="badge b-green">Accepted</span> The signed PDF is on the employee record.
+                @elseif ($fs && $fs->status === 'Submitted')<span class="badge b-amber">Submitted</span> Waiting for HR to check it.
+                @elseif ($fs && $fs->status === 'Draft')<span class="badge b-blue">Draft</span> {{ $c->name }} started filling it in.
+                @elseif ($fs && in_array($fs->status, ['Sent', 'Returned'], true))<span class="badge b-blue">{{ $fs->status }}</span> Link sent {{ $fs->sent_at?->diffForHumans() }}, valid until {{ $fs->expires_at?->format('j M y') }}.
+                @else<span class="badge b-grey">Not Sent</span>@endif</span>
+            @if ($me->canFillInformationForm() && ! $fd && (! $fs || $fs->status !== 'Submitted'))
+                <button type="button" class="btn sm" wire:click="resendForm">{{ $fs ? 'Resend Link' : 'Send Link' }}</button>
+            @endif
+            @if ($fs && $fs->status === 'Submitted' && $me->canFillInformationForm())<a class="btn sm pri" href="{{ route('people.information', $c->employee) }}">Check And Accept</a>@endif
+            @if ($fd && $me->seesAll())<a class="btn sm" href="{{ route('people.form', $c->employee) }}"><x-ic name="download" :size="14" />Download PDF</a>@endif
+        </div>
     @endif
 
     <div class="grid g2">
@@ -266,6 +280,7 @@
             <form class="mdl wide" wire:submit="saveHire">
                 <div class="mh"><div class="mt"><h3>Hire Decision</h3><div class="ms">{{ $c->name }} · {{ $c->opening->title }} · {{ $c->opening->department->name }}</div></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
                 <div class="mb hire-f">
+                    <div class="note blue" style="margin-bottom:12px">After you press Hire, {{ $c->name }} gets an e-mail with a private link to fill in and sign the employee information form online.</div>
                     <div class="row2">
                         <div class="fld"><label>Join As</label><input value="{{ $hKind === 'Intern' ? 'Intern' : 'Probation (Permanent)' }}" disabled></div>
                         <div class="fld"><label>Period<span class="req">*</span></label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}">{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
