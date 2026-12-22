@@ -65,12 +65,11 @@
     @if ($modal === 'howto')
         <div class="ov"><div class="mdl">
             <div class="mh"><div class="mt"><h3>How Interns And Probation Work</h3></div><button type="button" class="ibtn" wire:click="close"><x-ic name="x" /></button></div>
-            <div class="mb"><ul style="margin:0;padding-left:18px;line-height:1.8">
+            <div class="mb" style="padding-bottom:18px"><ul style="margin:0;padding-left:18px;line-height:1.8">
                 <li><b>Interns</b> are 3 or 6 months. They can be converted to probation and stay in the company, or the internship ends.</li>
                 <li><b>Probation</b> can be confirmed, extended or marked not passed. Not passed starts the exit.</li>
                 <li><b>Promotion</b> carries 2, 3 or 6 months of probation. If not passed, the person stays at the previous level.</li>
             </ul></div>
-            <div class="mf"><button type="button" class="btn pri" wire:click="close">Close</button></div>
         </div></div>
     @elseif (in_array($modal, ['bulk-confirm', 'bulk-extend', 'bulk-convert'], true))
         @php $kind = substr($modal, 5); $el = $picked->filter(fn ($e) => $kind === 'convert' ? $e->status === \App\Enums\EmploymentStatus::Intern : $e->status !== \App\Enums\EmploymentStatus::Intern); @endphp

@@ -33,7 +33,8 @@ class Index extends Component
     /** The card whose ⋯ menu is open. */
     public ?int $menuId = null;
 
-    public function toggleOpen(int $id): void
+    /** @param int|string $id an onboarding id, or 'x12' for an exit checklist */
+    public function toggleOpen(int|string $id): void
     {
         $this->openIds = in_array($id, $this->openIds, true) ? array_values(array_diff($this->openIds, [$id])) : [...$this->openIds, $id];
     }

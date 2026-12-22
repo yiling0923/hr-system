@@ -1030,3 +1030,5 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .mvb{margin-left:6px;width:24px;height:24px;flex:none}
 .org-exporting .mvb,.org-exporting .orgtools{display:none!important}
 .org-exporting .orgzoom{padding:18px}
+.bar{height:54px}.mainwrap .main{padding-top:14px}
+.bk-n small{white-space:normal!important;overflow:visible!important}

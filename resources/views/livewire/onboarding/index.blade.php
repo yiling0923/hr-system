@@ -6,26 +6,64 @@
     </div>
 
     @if ($tab === 'exit')
-        @php $xs = $exitsOpen->concat($exitsDone); @endphp
+        @php
+            $xs = $exitsOpen->concat($exitsDone);
+            $xcols = ['serving' => ['Serving Notice', collect()], 'closing' => ['Closing Out', collect()], 'ready' => ['Ready To Complete', collect()], 'done' => ['Completed', collect()]];
+            foreach ($xs as $x) {
+                $left = $x->tasks->whereNull('done_at')->count();
+                $k = $x->status === 'Completed' ? 'done' : ($left === 0 ? 'ready' : ($x->last_working_day->isFuture() ? 'serving' : 'closing'));
+                $xcols[$k][1]->push($x);
+            }
+        @endphp
         @if ($xs->isNotEmpty())
-        <div class="grid g2">
-            @foreach ($xs as $x)
-                @php $e = $x->employee; $n = $x->tasks->whereNotNull('done_at')->count(); $t = $x->tasks->count(); $fin = $x->status === 'Completed'; @endphp
-                <div class="card" style="{{ $focus === $e->code ? 'outline:2px solid var(--pri)' : '' }}" wire:key="ex{{ $x->id }}">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                        <span class="who"><x-avatar :employee="$e" /><span><b>{{ $e->name }}</b><div class="small muted">{{ $x->reason }} · last day {{ $x->last_working_day->format('j M y') }}</div></span></span>
-                        <span class="idc">{{ $e->code }}</span>
-                    </div>
-                    <div class="bar2"><i style="width:{{ $t ? max(3, $n / $t * 100) : 0 }}%"></i></div>
-                    <div class="small muted" style="margin:4px 0 10px">{{ $n }}/{{ $t }} done</div>
-                    @foreach ($x->tasks as $task)
-                        <label class="chk"><input type="checkbox" @checked($task->done_at) @disabled($fin || ! $canTick) @if ($canTick && ! $fin) wire:click="toggleExit({{ $task->id }})" @endif> <span style="{{ $task->done_at ? 'text-decoration:line-through;color:var(--muted)' : '' }}">{{ $task->title }}</span></label>
-                    @endforeach
-                    <div style="margin-top:12px">
-                        @if ($fin)<span class="badge b-green">Exit Completed</span>
-                        @elseif ($canTick)<button type="button" class="btn pri" wire:click="finishExit({{ $x->id }})"><x-ic name="check" :size="15" />Complete Exit</button>@endif
-                        @if ($me->canView($e))<a class="btn sm" style="margin-left:6px" href="{{ route('people.show', $e) }}">Open Profile</a>@endif
-                    </div>
+        <div class="board">
+            @foreach ($xcols as $key => [$label, $items])
+                <div class="bcol" wire:key="xc{{ $key }}">
+                    <h3>{{ $label }} <span>{{ $items->count() }}</span></h3>
+                    @forelse ($items as $x)
+                        @php
+                            $e = $x->employee; $n = $x->tasks->whereNotNull('done_at')->count(); $t = $x->tasks->count(); $fin = $x->status === 'Completed';
+                            $isOpen = in_array('x'.$x->id, $openIds, true); $isMenu = $menuId === -$x->id;
+                            $nextT = $x->tasks->first(fn ($tk) => ! $tk->done_at);
+                            $days = today()->diffInDays($x->last_working_day, false);
+                        @endphp
+                        <div class="bk" style="{{ $focus === $e->code ? 'outline:2px solid var(--pri)' : '' }}" wire:key="ex{{ $x->id }}">
+                            <div class="bk-h">
+                                <x-avatar :employee="$e" />
+                                <span class="bk-n"><b>{{ $e->name }}</b><small class="muted">{{ $x->reason }} · last day {{ $x->last_working_day->format('j M y') }}</small></span>
+                                <span class="bk-i">
+                                    @if ($canTick && $key === 'ready')<button type="button" class="ibtn pri" data-tip="Complete Exit" wire:click="finishExit({{ $x->id }})" wire:confirm="Close the exit checklist for {{ $e->name }}?"><x-ic name="check" :size="15" /></button>@endif
+                                    <span class="bk-m">
+                                        <button type="button" class="ibtn" data-tip="More" wire:click="toggleMenu({{ -$x->id }})"><x-ic name="more" :size="15" /></button>
+                                        @if ($isMenu)
+                                            <div class="bk-menu" wire:click.outside="closeMenu">
+                                                @if ($me->canView($e))<a href="{{ route('people.show', $e) }}"><x-ic name="users" :size="13" />Open Profile</a>@endif
+                                                <a wire:click="toggleOpen('x{{ $x->id }}')" style="cursor:pointer"><x-ic name="check" :size="13" />{{ $isOpen ? 'Hide' : 'Show' }} The Checklist</a>
+                                            </div>
+                                        @endif
+                                    </span>
+                                </span>
+                            </div>
+                            <div class="bk-p"><div class="bar2"><i style="width:{{ $t ? max(3, $n / $t * 100) : 0 }}%;{{ $fin ? 'background:#16a34a' : '' }}"></i></div>
+                                <button type="button" class="bk-t" wire:click="toggleOpen('x{{ $x->id }}')" data-tip="{{ $isOpen ? 'Hide The Checklist' : 'Show The Checklist' }}">{{ $n }}/{{ $t }} {{ $isOpen ? '▴' : '▾' }}</button></div>
+                            @unless ($fin)
+                                <div class="bk-s">
+                                    @if ($key === 'serving'){{ $days <= 0 ? 'Last day is today' : $days.' '.($days == 1 ? 'day' : 'days').' left' }} · next: {{ $nextT?->title }}
+                                    @elseif ($key === 'closing')The last day has passed · next: {{ $nextT?->title }}
+                                    @else All tasks are done. Complete the exit to close it.@endif
+                                </div>
+                            @endunless
+                            @if ($isOpen)
+                                <div class="bk-ck">
+                                    @foreach ($x->tasks as $task)
+                                        <label class="chk"><input type="checkbox" @checked($task->done_at) @disabled($fin || ! $canTick) @if ($canTick && ! $fin) wire:click="toggleExit({{ $task->id }})" @endif> <span style="{{ $task->done_at ? 'text-decoration:line-through;color:var(--muted)' : '' }}">{{ $task->title }}</span></label>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @empty
+                        <div class="muted small" style="padding:14px 6px;text-align:center">Nobody here</div>
+                    @endforelse
                 </div>
             @endforeach
         </div>

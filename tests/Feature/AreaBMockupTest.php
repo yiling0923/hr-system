@@ -90,6 +90,6 @@ class AreaBMockupTest extends TestCase
         $c = $this->cand('Daniel Tan');
         Livewire::test(Index::class)->call('peekCandidate', $c->id)->assertSee('Next interview')->set('peekTab', 'iv')->assertSee('Round 1')->set('peekTab', 'doc')->assertSee('Resume / CV');
         $code = Employee::whereHas('onboarding', fn ($q) => $q->where('status', 'Open'))->value('code');
-        Livewire::test(\App\Livewire\Onboarding\Index::class)->set('new', $code)->assertSee('step')->set('tab', 'exit')->assertSee('Complete Exit');
+        Livewire::test(\App\Livewire\Onboarding\Index::class)->set('new', $code)->assertSee('step')->set('tab', 'exit')->assertSee('Serving Notice')->assertSee('Ready To Complete');
     }
 }
