@@ -32,7 +32,7 @@
             @foreach (['2 Years & Below', '3 – 4 Years', '5 Years & Above'] as $i => $lab)
                 <tr><td><b>{{ $lab }}</b></td>
                     @foreach (['Managerial', 'Senior', 'Junior'] as $b)
-                        <td @if ($b === $band && $i === $row) style="background:#dbeafe;font-weight:700" @endif>{{ \App\Support\Leave::ANNUAL[$b][$i] }} days</td>
+                        <td>{{ \App\Support\Leave::ANNUAL[$b][$i] }} days</td>
                     @endforeach</tr>
             @endforeach
             </tbody>
