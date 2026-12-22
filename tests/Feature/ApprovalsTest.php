@@ -126,8 +126,8 @@ class ApprovalsTest extends TestCase
         $page->call('check')->assertNotDispatched('toast');
 
         $this->claim('Rex');                       // arrives after the page was opened
-        $page->call('check')->assertDispatched('toast', fn ($name, $params) => str_contains($params['message'], 'New to action'));
-        $page->call('check')->assertNotDispatched('toast');   // announced once only
+        $page->call('check')->assertDispatched('toast', fn ($name, $params) => str_contains($params['message'], 'New to action'))->assertDispatched('notify-sound');
+        $page->call('check')->assertNotDispatched('toast')->assertNotDispatched('notify-sound');   // announced once only
     }
 
     public function test_the_bell_opens_with_decisions_about_me_in_one_line_each(): void

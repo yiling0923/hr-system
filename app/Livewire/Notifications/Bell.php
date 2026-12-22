@@ -54,6 +54,9 @@ class Bell extends Component
         $cur = $this->items();
         $new = array_diff_key($cur, array_flip($this->known));
         $this->known = array_keys($cur);
+        if ($new) {
+            $this->dispatch('notify-sound');
+        }
         $n = 0;
         foreach ($new as $msg) {
             if (++$n > 3) {

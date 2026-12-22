@@ -1040,3 +1040,7 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .orgpanel .vline{background:#8ba6e6}
 .orgpanel .dept{border:1px solid #b9c9ec;box-shadow:0 2px 8px rgba(40,70,150,.12)}
 .orgpanel .dept .pr.alt{background:#f3f6ff}.orgpanel .dept .pr:hover{background:#e3ebff}
+
+/* sound toggle next to the bell */
+.sndbtn{margin-right:2px}.snd-off{display:none}body.snd-muted .snd-on{display:none}body.snd-muted .snd-off{display:inline-flex}
+.bar .sndbtn{border-color:transparent;background:transparent}.bar .sndbtn:hover{background:var(--pri-l)}

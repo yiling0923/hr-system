@@ -371,3 +371,31 @@ document.addEventListener('click', function (e) {
   document.addEventListener('DOMContentLoaded', watch); document.addEventListener('livewire:initialized', watch);
   if (document.readyState !== 'loading') watch();
 })();
+
+/* ---- a soft sound when a new alert arrives (the speaker button next to the bell turns it on or off) ---- */
+(function () {
+  var KEY = 'alertSound', ctx = null;
+  function on() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
+  function paint() { document.body.classList.toggle('snd-muted', !on()); }
+  function unlock() { try { if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); } if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) {} }
+  ['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, unlock, { once: false, passive: true }); });
+  function ding() {
+    if (!on() || !ctx || ctx.state !== 'running') return;   // browsers keep sound off until the page has been clicked once
+    var t = ctx.currentTime;
+    [[880, 0], [1318.5, 0.12]].forEach(function (n) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = n[0];
+      g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(0.18, t + n[1] + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + 0.45);
+      o.connect(g); g.connect(ctx.destination); o.start(t + n[1]); o.stop(t + n[1] + 0.5);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-snd="toggle"]'); if (!b) return;
+    var next = !on(); try { localStorage.setItem(KEY, next ? 'on' : 'off'); } catch (x) {}
+    paint(); if (next) { unlock(); setTimeout(ding, 60); }
+    var t = document.getElementById('toasts'); if (t) { var m = document.createElement('div'); m.className = 'toast'; m.textContent = next ? 'Alert sound is on' : 'Alert sound is off'; t.appendChild(m); setTimeout(function () { m.remove(); }, 2500); }
+  });
+  document.addEventListener('livewire:init', function () { Livewire.on('notify-sound', ding); });
+  document.addEventListener('DOMContentLoaded', paint); if (document.readyState !== 'loading') paint();
+  window.__ding = ding;
+})();

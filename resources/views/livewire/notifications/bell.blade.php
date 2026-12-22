@@ -1,4 +1,5 @@
 <div style="position:relative" wire:poll.10s="check">
+    <button type="button" class="ibtn sndbtn" data-snd="toggle" data-tip="Sound For New Alerts" wire:ignore><span class="snd-on"><x-ic name="volume" /></span><span class="snd-off"><x-ic name="mute" /></span></button>
     <button type="button" class="ibtn" wire:click="toggle" data-tip="Approvals" style="position:relative"><x-ic name="bell" />@if ($badge)<span class="nbadge">{{ $badge > 9 ? '9+' : $badge }}</span>@endif</button>
     @if ($open)
         <div class="pop npop" style="width:340px;top:46px;right:-10px" wire:click.outside="close">
