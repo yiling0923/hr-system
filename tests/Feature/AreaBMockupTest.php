@@ -39,7 +39,7 @@ class AreaBMockupTest extends TestCase
         $this->assertSame(5, $iv->scorecards()->where('employee_id', Employee::where('name', 'Ellie')->value('id'))->value('score'));
 
         $p = Livewire::test(CandidateShow::class, ['candidate' => $this->cand('Daniel Tan')])->call('openBook')->assertHasNoErrors();
-        $p->set('bDate', today()->addDays(3)->format('Y-m-d'))->set('bLink', 'https://meet.example.com/x')->set('bWho', [(string) Employee::where('name', 'Angie')->value('id')])->call('saveBook')->assertHasNoErrors();
+        $p->set('bDate', today()->addDays(3)->format('Y-m-d'))->set('bLink', 'https://meet.example.com/x')->set('bWho', [(string) Employee::where('name', 'Gan Siong Yi')->value('id')])->call('saveBook')->assertHasNoErrors();
         $this->assertSame(CandidateStage::Interview2, $this->cand('Daniel Tan')->stage);
     }
 
@@ -47,7 +47,7 @@ class AreaBMockupTest extends TestCase
     {
         $this->signInAs('Ellie');
         $p = Livewire::test(CandidateShow::class, ['candidate' => $this->cand('Sarah Lim')])->call('openBook')
-            ->set('bDate', today()->addDays(3)->format('Y-m-d'))->set('bWho', [(string) Employee::where('name', 'Angie')->value('id')])->call('saveBook')->assertHasErrors('bLink');
+            ->set('bDate', today()->addDays(3)->format('Y-m-d'))->set('bWho', [(string) $this->cand('Sarah Lim')->opening->manager_id])->call('saveBook')->assertHasErrors('bLink');
         $p->set('bMode', 'In person')->call('saveBook')->assertHasNoErrors();
 
         $iv = $this->cand('Sarah Lim')->interviews->first();

@@ -69,9 +69,9 @@ class HiringFlowTest extends TestCase
         $this->signInAs('Ellie');
         $page = $this->show('Sarah Lim')->call('openBook');
 
-        $page->set('bDate', today()->subDay()->format('Y-m-d'))->set('bWho', [(string) $this->emp('Angie')->id])->call('saveBook')->assertHasErrors('bDate');
+        $page->set('bDate', today()->subDay()->format('Y-m-d'))->set('bWho', [(string) $this->cand('Sarah Lim')->opening->manager_id])->call('saveBook')->assertHasErrors('bDate');
         $page->set('bDate', today()->addDay()->format('Y-m-d'))->set('bWho', [])->call('saveBook')->assertHasErrors('bWho');
-        $page->set('bLink', 'not a link')->set('bWho', [(string) $this->emp('Angie')->id])->call('saveBook')->assertHasErrors('bLink');
+        $page->set('bLink', 'not a link')->set('bWho', [(string) $this->cand('Sarah Lim')->opening->manager_id])->call('saveBook')->assertHasErrors('bLink');
         $this->assertSame(0, Interview::where('candidate_id', $this->cand('Sarah Lim')->id)->count());
     }
 
@@ -162,6 +162,13 @@ class HiringFlowTest extends TestCase
         $this->show('Sarah Lim')->call('openReject')->set('xReason', 'Not a fit')->call('saveReject')->assertHasNoErrors();
         $this->assertSame(CandidateStage::Rejected, $this->cand('Sarah Lim')->stage);
         $this->show('Sarah Lim')->call('openReject')->assertForbidden();   // already closed
+    }
+
+    public function test_only_the_openings_department_can_interview(): void
+    {
+        $this->signInAs('Ellie');
+        $page = $this->show('Farah Aziz')->call('openBook');
+        $page->set('bDate', today()->addDays(3)->format('Y-m-d'))->set('bLink', 'https://meet.example.com/x')->set('bWho', [(string) $this->emp('Angie')->id])->call('saveBook')->assertHasErrors('bWho');
     }
 
     // ---- the hire decision ----

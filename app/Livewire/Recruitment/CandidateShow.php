@@ -175,6 +175,15 @@ class CandidateShow extends Component
         $this->bWho = array_values(array_filter($this->bWho, fn ($x) => (string) $x !== $id));
     }
 
+    /** Who can interview: the opening's department (Senior 1 and above), plus whoever the opening reports to. */
+    private function bookChoices()
+    {
+        $o = $this->candidate->opening;
+
+        return Employee::active()->orderBy('name')->get()
+            ->filter(fn ($e) => $e->id === (int) $o->manager_id || ($e->department_id === $o->department_id && $e->level->rank() <= Level::Senior1->rank()))->values();
+    }
+
     public function saveBook(): void
     {
         abort_unless($this->manage(), 403);
@@ -189,6 +198,13 @@ class CandidateShow extends Component
             'bWho' => ['required', 'array', 'min:1', 'max:6'],
             'bWho.*' => ['exists:employees,id'],
         ], ['bWho.required' => 'Choose at least one interviewer.', 'bWho.min' => 'Choose at least one interviewer.', 'bLink.url' => 'Enter a full link, starting with https://'], ['bDate' => 'date', 'bTime' => 'time']);
+
+        $allowed = $this->bookChoices()->pluck('id')->map(fn ($i) => (string) $i)->all();
+        if (array_diff(array_map('strval', $this->bWho), $allowed)) {
+            $this->addError('bWho', 'Choose interviewers from the '.$this->candidate->opening->department->name.' department.');
+
+            return;
+        }
 
         $at = \Carbon\CarbonImmutable::createFromFormat('Y-m-d H:i', $this->bDate.' '.$this->bTime);
         if ($at->isPast()) {
@@ -646,7 +662,7 @@ class CandidateShow extends Component
             'me' => $me, 'c' => $c, 'manage' => $manage, 'ivs' => $ivs, 'steps' => $steps, 'cur' => $cur, 'hireLevels' => self::HIRE_LEVELS,
             'nextRound' => $manage ? $this->nextRound() : null,
             'canToHire' => $manage && in_array($c->stage, [CandidateStage::Interview1, CandidateStage::Interview2, CandidateStage::Reviewing, CandidateStage::HireDecision], true) && $ivs->contains('result', 'Passed'),
-            'people' => $this->modal === 'invite' ? Employee::active()->where('department_id', $c->opening->department_id)->orderByRaw('id = '.(int) ($c->opening->department->head_employee_id ?: 0).' desc')->orderBy('name')->get() : ($this->modal === 'book' ? Employee::active()->orderBy('name')->get()->filter(fn ($e) => $e->is_hr || $e->level->rank() <= Level::Senior1->rank())->values() : collect()),
+            'people' => $this->modal === 'invite' ? Employee::active()->where('department_id', $c->opening->department_id)->orderByRaw('id = '.(int) ($c->opening->department->head_employee_id ?: 0).' desc')->orderBy('name')->get() : ($this->modal === 'book' ? $this->bookChoices() : collect()),
             'deptTeams' => $this->modal === 'hire' ? \App\Models\Employee::active()->where('department_id', $c->opening->department_id)->whereNotNull('team')->where('team', '!=', '')->distinct()->orderBy('team')->pluck('team') : collect(),
             'criteria' => InterviewScorecard::CRITERIA, 'languages' => InterviewScorecard::LANGUAGES,
             'cardIv' => in_array($this->modal, ['card', 'result', 'editiv', 'invite'], true) && $this->interviewId ? $ivs->firstWhere('id', $this->interviewId) : null,

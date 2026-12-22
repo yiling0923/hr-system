@@ -37,7 +37,7 @@
         <div class="card efc" style="margin-top:16px">
             <h3>Resume / CV</h3>
             <div class="muted small" style="margin:-4px 0 12px">{{ $isNew ? 'Required. PDF or Word, up to 10 MB.' : 'Current file: '.($candidate->resume_name ?: 'none').'. Upload only to replace it.' }}</div>
-            <div class="fld"><label>{{ $isNew ? 'Resume / CV' : 'New Resume (Optional)' }}</label>
+            <div class="fld">@unless ($isNew)<label>New Resume (Optional)</label>@endunless
                 <input type="file" wire:model="resume" accept=".pdf,.doc,.docx" style="height:auto;padding:8px">
                 <div wire:loading wire:target="resume" class="muted small">Uploading…</div>
                 @error('resume')<div class="ferr">{{ $message }}</div>@enderror</div>
