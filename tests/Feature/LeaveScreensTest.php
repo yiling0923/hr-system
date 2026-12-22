@@ -65,6 +65,41 @@ class LeaveScreensTest extends TestCase
 
     // ---- requesting from the screen ----
 
+    public function test_who_sees_whose_leave(): void
+    {
+        $mk = fn (string $who) => \App\Support\Leave::request($this->emp($who), ['type' => 'Annual', 'from' => '2026-03-25', 'reason' => 'Trip '.$who]);
+        $mk('Rex');          // Back End, Senior 2
+        $mk('Chris');        // Back End, same department
+        $mk('Brian');        // Customer Service
+        $mk('Gary');         // Back End, Junior 2
+
+        $seen = function (string $who, string $tab) {
+            $this->signInAs($who);
+            $p = Livewire::test(Index::class)->call('setTab', $tab);
+
+            return $p;
+        };
+
+        // a Senior or Junior sees only their own leave, on every tab
+        foreach (['Rex', 'Gary'] as $who) {
+            $p = $seen($who, 'everyone');
+            $p->assertSet('tab', 'my');                                   // the "everyone" tab does not exist for them
+            $p->assertDontSee('Brian')->assertDontSee('Chris');
+            $cal = $seen($who, 'calendar');
+            $cal->assertViewHas('calPeople', 1);
+        }
+
+        // a Head sees the department, not the others
+        $p = $seen('Gan Siong Yi', 'everyone');
+        $p->assertSet('tab', 'everyone')->assertSee('Chris')->assertSee('Rex')->assertDontSee('Brian');
+
+        // CEO, GM and HR see everyone
+        foreach (['Ah Fa', 'Leon Ong', 'Ellie'] as $who) {
+            $p = $seen($who, 'everyone');
+            $p->assertSet('tab', 'everyone')->assertSee('Chris')->assertSee('Rex')->assertSee('Brian');
+        }
+    }
+
     public function test_a_request_can_be_edited_until_the_first_approval(): void
     {
         $rex = $this->emp('Rex');

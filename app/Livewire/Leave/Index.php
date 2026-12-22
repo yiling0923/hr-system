@@ -149,7 +149,8 @@ class Index extends Component
     public function setTab(string $tab): void
     {
         $me = $this->me();
-        $allowed = ['my', 'calendar', 'approve', 'everyone'] + ($me->seesAll() ? [4 => 'birthdays'] : []);
+        // Seniors and Juniors only see their own leave; a Head also sees the department; CEO, GM and HR see everyone
+        $allowed = ['my', 'calendar', 'approve'] + ($me->seesAll() || $me->isHead() ? [3 => 'everyone'] : []) + ($me->seesAll() ? [4 => 'birthdays'] : []);
         $this->tab = in_array($tab, $allowed, true) ? $tab : 'my';
         $this->selected = [];
     }
