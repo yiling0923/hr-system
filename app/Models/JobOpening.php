@@ -53,7 +53,7 @@ class JobOpening extends Model
     public function badge(): string
     {
         return match ($this->status) {
-            self::OPEN => 'b-green', self::PENDING => 'b-amber', self::REJECTED => 'b-red', default => 'b-grey',
+            self::OPEN => 'b-green', self::PENDING => 'b-amber', self::REJECTED => 'b-red', self::FILLED => 'b-blue', default => 'b-grey',
         };
     }
 
