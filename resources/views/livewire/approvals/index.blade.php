@@ -7,22 +7,12 @@
         @foreach ($kinds as $k => $n)<span class="chp {{ $kind === $k ? 'on' : '' }}" wire:click="$set('kind', '{{ $k }}')">{{ $k }} <b>{{ $n }}</b></span>@endforeach
     </div>
 
-    @if ($ticked)
-        <div class="card" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <b>{{ $ticked }} selected</b>
-            <button type="button" class="btn pri sm" wire:click="bulkApprove" wire:confirm="Approve all selected?"><x-ic name="check" :size="14" />Approve</button>
-            <button type="button" class="btn sm" wire:click="askReject('bulk')"><x-ic name="x" :size="14" />Reject</button>
-            <button type="button" class="btn sm" wire:click="clear">Clear</button>
-        </div>
-    @endif
-
     <div class="card"><div class="tw"><table class="appr-t">
-        <thead><tr><th style="width:34px"><input type="checkbox" @checked($allTicked) wire:click="toggleAll({{ json_encode($bulkKeys) }})" @disabled(! $bulkKeys)></th><th>ID</th><th>Name</th><th>Type</th><th>Details</th><th>Date</th><th>When</th><th>Needs</th><th></th></tr></thead>
+        <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Details</th><th>Date</th><th>When</th><th>Needs</th><th></th></tr></thead>
         <tbody>
         @forelse ($rows as $i)
             @php $w = $i['who']; $peek = $w ? "\$dispatch('peek', { code: '".$w->code."' })" : null; @endphp
             <tr wire:key="{{ $i['key'] }}" class="{{ in_array($i['key'], $selected, true) ? 'sel' : '' }}">
-                <td>@if ($i['bulk'])<input type="checkbox" value="{{ $i['key'] }}" wire:model.live="selected">@endif</td>
                 <td class="idc">{{ strtr($i['id'], ['LEAVE-' => 'LV-', 'NOTICE-' => 'NT-', 'CLAIM-' => 'CL-', 'OFFER-' => 'OF-', 'OFFERLATE-' => 'OL-', 'PROBATION-' => 'PB-', 'INTERVIEW-' => 'IV-', 'OPENING-' => 'OP-', 'PAYRUN-' => 'PR-', 'EXIT-' => 'EX-', 'EXPIRY-' => 'XP-', 'MC-' => 'MC-']) }}</td>
                 <td>@if ($w)<span class="who" style="cursor:pointer" wire:click="{{ $peek }}"><x-avatar :employee="$w" /><b>{{ $w->name }}</b></span>@else<a class="who" href="{{ $i['url'] }}"><span class="av" style="background:var(--pri-l);color:var(--pri)">{{ strtoupper(mb_substr(preg_replace('/^[^A-Za-z]*/', '', $i['title']), 0, 2)) }}</span><div><b>{{ $i['title'] }}</b></div></a>@endif</td>
                 <td><span class="badge b-blue">{{ $i['kind'] }}</span></td>
