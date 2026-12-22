@@ -54,6 +54,15 @@
                                     @else All tasks are done. Complete the exit to close it.@endif
                                 </div>
                             @endunless
+                            @unless ($fin)
+                                @php $lb = \App\Support\Leave::exitBalance($e); @endphp
+                                <div class="bk-s" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                                    <span>Annual leave left: <b>{{ rtrim(rtrim(number_format($lb, 1), '0'), '.') ?: '0' }} {{ $lb == 1 ? 'day' : 'days' }}</b>@if ($me->isHr() && $e->salary_sen && $lb > 0) (about RM{{ number_format($e->salary_sen / 100 / 26 * $lb, 2) }})@endif</span>
+                                    @if ($canTick && $lb > 0)
+                                        <select wire:change="setLeaveDecision({{ $x->id }}, $event.target.value)" style="height:26px;padding:0 8px;font-size:12px;width:auto"><option value="">Decide Later</option><option value="Contra" @selected($x->leave_decision === 'Contra')>Use Against Notice (Contra)</option><option value="Pay back" @selected($x->leave_decision === 'Pay back')>Pay Back</option></select>
+                                    @elseif ($x->leave_decision)<span class="badge b-blue">{{ $x->leave_decision }}</span>@endif
+                                </div>
+                            @endunless
                             @if ($isOpen)
                                 <div class="bk-ck">
                                     @foreach ($x->tasks as $task)

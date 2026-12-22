@@ -74,6 +74,12 @@ class Index extends Component
 
     public $rMc = null;
 
+    public bool $rEmergency = false;
+
+    public ?int $withdrawId = null;
+
+    public string $withdrawNote = '';
+
     // reject (single or bulk)
     public ?string $rejecting = null;   // 'one:ID' or 'bulk'
 
@@ -150,9 +156,32 @@ class Index extends Component
     {
         $me = $this->me();
         // Seniors and Juniors only see their own leave; a Head also sees the department; CEO, GM and HR see everyone
-        $allowed = ['my', 'calendar', 'approve'] + ($me->seesAll() || $me->isHead() ? [3 => 'everyone'] : []) + ($me->seesAll() ? [4 => 'birthdays'] : []);
+        $allowed = ['my', 'calendar', 'approve'] + ($me->seesAll() || $me->isHead() ? [3 => 'everyone'] : []) + ($me->seesAll() ? [4 => 'birthdays'] : []) + ($me->seesAll() || $me->isHead() ? [5 => 'planning'] : []);
         $this->tab = in_array($tab, $allowed, true) ? $tab : 'my';
         $this->selected = [];
+    }
+
+    public function askWithdraw(int $id): void
+    {
+        abort_unless($this->me()->isHr(), 403);
+        $this->withdrawId = LeaveRequest::where('type', 'Annual')->findOrFail($id)->id;
+        $this->withdrawNote = '';
+        $this->resetValidation();
+    }
+
+    public function withdraw(): void
+    {
+        $me = $this->me();
+        abort_unless($me->isHr(), 403);
+        try {
+            Leave::withdrawAnnual(LeaveRequest::findOrFail($this->withdrawId), $me, $this->withdrawNote);
+        } catch (ValidationException $e) {
+            $this->addError('withdrawNote', collect($e->errors())->flatten()->first());
+
+            return;
+        }
+        $this->withdrawId = null;
+        $this->dispatch('toast', message: 'Annual leave withdrawn: now unpaid');
     }
 
     public function setBdView(string $v): void
@@ -236,7 +265,7 @@ class Index extends Component
     public function openRequest(): void
     {
         $this->editId = null;
-        $this->reset('rType', 'rFrom', 'rTo', 'rHalf', 'rReason', 'rPanel', 'rBearsName', 'rMc');
+        $this->reset('rType', 'rFrom', 'rTo', 'rHalf', 'rReason', 'rPanel', 'rBearsName', 'rMc', 'rEmergency');
         $this->rFrom = today()->format('Y-m-d');
         $this->rTo = $this->rFrom;
         $this->resetValidation();
@@ -288,14 +317,14 @@ class Index extends Component
             return;
         }
         $this->rBearsName = $this->rPanel;
-        if ($this->rType === 'Sick' && $this->rMc) {
+        if (($this->rType === 'Sick' || ($this->rType === 'Annual' && $this->rEmergency)) && $this->rMc) {
             $this->validate(['rMc' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']], ['rMc.mimes' => 'The MC must be a PDF, JPG or PNG file.', 'rMc.max' => 'The MC must be 10 MB or smaller.'], ['rMc' => 'MC']);
         }
         try {
             $r = Leave::request($me, [
                 'type' => $this->rType, 'from' => $this->rFrom, 'to' => $this->rTo, 'half' => $this->rHalf, 'reason' => $this->rReason,
-                'mc_panel' => $this->rPanel, 'mc_bears_name' => $this->rBearsName,
-            ], $this->rMc && $this->rType === 'Sick' ? $this->rMc : null);
+                'mc_panel' => $this->rPanel, 'mc_bears_name' => $this->rBearsName, 'emergency' => $this->rEmergency && $this->rType === 'Annual',
+            ], $this->rMc && ($this->rType === 'Sick' || ($this->rType === 'Annual' && $this->rEmergency)) ? $this->rMc : null);
         } catch (ValidationException $e) {
             foreach ($e->errors() as $field => $msgs) {
                 $this->addError(['type' => 'rType', 'from' => 'rFrom', 'to' => 'rTo', 'half' => 'rHalf', 'reason' => 'rReason', 'mc' => 'rMc'][$field] ?? 'rFrom', $msgs[0]);
@@ -624,6 +653,25 @@ class Index extends Component
         return ['weeks' => $weeks, 'bars' => $bars, 'people' => $reqs->pluck('employee_id')->unique()->count(), 'day' => ['date' => $sel, 'holiday' => $selHol, 'weekend' => $sel->isWeekend(), 'list' => $dayList]];
     }
 
+    /** Rule 8: each person's annual leave picture, so the department leader can plan clearing it. */
+    private function planning(Collection $people): Collection
+    {
+        $year = (int) today()->format('Y');
+        $beforeApril = today()->format('md') <= '0331';
+
+        return $people->where('is_system', false)->filter(fn (Employee $e) => ! in_array($e->status->value, ['Intern', 'Probation'], true))->map(function (Employee $e) use ($year, $beforeApril) {
+            $ent = Leave::entitlement($e, 'Annual', $year);
+            $carry = Leave::carried($e, $year);
+            $used = Leave::used($e, 'Annual', $year);
+            $left = Leave::left($e, 'Annual', $year);
+            $future = (float) LeaveRequest::where('employee_id', $e->id)->where('type', 'Annual')->whereIn('status', ['Pending', 'Approved'])->whereDate('from_on', '>=', today())->sum('days');
+            $atRisk = $beforeApril ? max(0.0, $carry - $used) : 0.0;     // carried days that vanish after 31 March
+            $unplanned = max(0.0, $left - $future);
+
+            return ['e' => $e, 'ent' => $ent, 'carry' => $carry, 'used' => $used, 'left' => $left, 'planned' => $future, 'unplanned' => $unplanned, 'atRisk' => $atRisk];
+        })->sortByDesc(fn ($r) => [$r['atRisk'], $r['unplanned']])->values();
+    }
+
     private function birthdays(): Collection
     {
         $m = $this->selectedBdMonth();
@@ -687,13 +735,14 @@ class Index extends Component
         $birthdayLeft = Leave::isBirthdayMonth($me) ? Leave::birthdayLeft($me) : null;
         $limited = ! ($me->seesAll() || $me->isHead());   // staff see which department colleagues are away, as names only
         $cal = $this->tab === 'calendar' ? $this->calendar($limited ? Employee::active()->where('department_id', $me->department_id)->get() : $people, $limited ? $me : null) : null;
+        $planning = $this->tab === 'planning' && ($me->seesAll() || $me->isHead()) ? $this->planning($people) : collect();
         $birthdays = $this->tab === 'birthdays' && $me->seesAll() ? $this->birthdays() : collect();
 
         $everyoneTab = $me->seesAll() || $me->isHead();
 
         return view('livewire.leave.index', [
             'me' => $me,
-            'calLimited' => $limited,
+            'calLimited' => $limited, 'carriedNow' => today()->format('md') <= '0331' ? Leave::carried($me, (int) today()->format('Y')) : 0.0, 'planning' => $planning,
             'mine' => $mine,
             'toApprove' => $toApprove, 'mcQueue' => $mcQueue, 'everyone' => $everyone, 'notices' => $notices,
             'approveCount' => $approveCount,

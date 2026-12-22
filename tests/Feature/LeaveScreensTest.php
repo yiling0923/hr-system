@@ -550,4 +550,16 @@ class LeaveScreensTest extends TestCase
         $p->assertSee(explode(' ', $mate->name)[0])->assertDontSee($other->name)->assertDontSee('Private reason')->assertDontSee('b-blue">Sick', false);
         $this->assertTrue($p->viewData('calLimited'));
     }
+
+    public function test_policy_page_and_planning_tab(): void
+    {
+        $this->signInAs('Rex');
+        $this->get(route('leave.policy'))->assertOk()->assertSee('Leave Policy')->assertSee('Carry Forward');
+        $p = Livewire::test(Index::class)->call('setTab', 'planning');
+        $this->assertSame('my', $p->get('tab'));      // staff cannot open the planning tab
+
+        $this->signInAs('Ellie');
+        $p = Livewire::test(Index::class)->call('setTab', 'planning')->assertSee('Plan the annual leave');
+        $this->assertGreaterThan(0, $p->viewData('planning')->count());
+    }
 }

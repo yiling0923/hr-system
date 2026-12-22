@@ -118,21 +118,30 @@ class Leave
     }
 
     /** Annual leave rules for a new or changed request: confirmed staff only, and enough notice. */
-    private static function annualRules(Employee $e, CarbonImmutable $from, float $days): void
+    private static function annualRules(Employee $e, CarbonImmutable $from, float $days, bool $emergency = false, string $reason = '', bool $hasDoc = false): bool
     {
         if (in_array($e->status, [EmploymentStatus::Probation, EmploymentStatus::Intern], true)) {
             self::fail('type', 'Annual leave can be used after you are confirmed from probation. Use Unpaid or Other leave, or ask HR.');
         }
         if (! config('hr.leave.enforce_notice')) {
-            return;
+            return false;
         }
         $ahead = (int) today()->diffInDays($from, false);
-        if ($days > 3 && $ahead < 7) {
-            self::fail('from', 'For more than 3 days, apply at least 1 week in advance.');
+        $short = ($days > 3 && $ahead < 7) || ($days <= 3 && $ahead < 3);
+        if (! $short) {
+            return false;
         }
-        if ($days <= 3 && $ahead < 3) {
-            self::fail('from', 'For 3 days or less, apply at least 3 days in advance.');
+        if (! $emergency) {
+            self::fail('from', $days > 3 ? 'For more than 3 days, apply at least 1 week in advance. If it is an emergency, tick Emergency and attach a supporting document.' : 'For 3 days or less, apply at least 3 days in advance. If it is an emergency, tick Emergency and attach a supporting document.');
         }
+        if (mb_strlen($reason) < 10) {
+            self::fail('reason', 'Emergency leave needs a clear reason (at least 10 characters). Tell your manager as well.');
+        }
+        if (! $hasDoc) {
+            self::fail('mc', 'Emergency leave needs a supporting document (PDF or photo).');
+        }
+
+        return true;   // accepted as emergency leave
     }
 
     // ---- birthday leave ----
@@ -253,8 +262,9 @@ class Leave
         }
 
         $year = $from->year;
+        $emergency = false;
         if ($type === 'Annual') {
-            self::annualRules($e, $from, $days);
+            $emergency = self::annualRules($e, $from, $days, ! empty($d['emergency']), $reason, (bool) $mc);
         }
         if ($type === 'Birthday') {
             if ($days > self::birthdayLeft($e, $year)) {
@@ -270,13 +280,18 @@ class Leave
             self::fail('mc', 'Tick to confirm the MC is from a panel clinic and bears your name.');
         }
 
-        return DB::transaction(function () use ($e, $type, $from, $to, $half, $reason, $days, $d, $mc) {
+        return DB::transaction(function () use ($e, $type, $from, $to, $half, $reason, $days, $d, $mc, $emergency) {
             $ceo = $e->isCeo();
             $max = LeaveRequest::pluck('code')->map(fn ($c) => (int) preg_replace('/\D/', '', $c))->max() ?? 0;
             $req = new LeaveRequest([
                 'code' => 'LV-'.str_pad((string) ($max + 1), 3, '0', STR_PAD_LEFT), 'employee_id' => $e->id, 'type' => $type, 'from_on' => $from, 'to_on' => $to, 'days' => $days, 'half' => $half,
                 'reason' => $reason ?: null, 'status' => $ceo ? 'Approved' : 'Pending', 'auto_recorded' => $ceo, 'decided_at' => $ceo ? now() : null,
             ]);
+            if ($emergency && $mc) {
+                $req->emergency = true;
+                $req->mc_path = $mc->storeAs('mc', bin2hex(random_bytes(12)).'.'.strtolower($mc->getClientOriginalExtension() ?: 'pdf'), 'local');
+                $req->mc_name = mb_substr(preg_replace('/[^A-Za-z0-9._ \-]/', '', $mc->getClientOriginalName()), 0, 120) ?: 'document';
+            }
             if ($type === 'Sick' && $mc) {
                 $req->mc_path = $mc->storeAs('mc', bin2hex(random_bytes(12)).'.'.strtolower($mc->getClientOriginalExtension() ?: 'pdf'), 'local');
                 $req->mc_name = mb_substr(preg_replace('/[^A-Za-z0-9._ \-]/', '', $mc->getClientOriginalName()), 0, 120) ?: 'mc';
@@ -285,7 +300,7 @@ class Leave
                 $req->mc_status = 'Pending check';
             }
             $req->save();
-            Audit::record($ceo ? 'Leave Recorded' : 'Leave Requested', $req->code, "{$type}, ".$from->format('j M y').($to->equalTo($from) ? '' : ' to '.$to->format('j M y')).", {$days} day".($days == 1 ? '' : 's').($half ? " ({$half})" : '').($ceo ? ' (CEO: recorded automatically)' : ''), $e);
+            Audit::record($ceo ? 'Leave Recorded' : 'Leave Requested', $req->code, ($req->emergency ? 'EMERGENCY ' : '')."{$type}, ".$from->format('j M y').($to->equalTo($from) ? '' : ' to '.$to->format('j M y')).", {$days} day".($days == 1 ? '' : 's').($half ? " ({$half})" : '').($ceo ? ' (CEO: recorded automatically)' : ''), $e);
 
             return $req;
         });
@@ -355,7 +370,9 @@ class Leave
             self::fail('from', 'There is already leave on some of these dates.');
         }
         if ($type === 'Annual' && ($changedDates || $r->type !== 'Annual')) {
-            self::annualRules($e, $from, $days);
+            if (! $r->emergency) {
+                self::annualRules($e, $from, $days);
+            }
         }
         if ($type !== 'Birthday') {
             $left = self::left($e, $type, $from->year, $from);
@@ -445,6 +462,41 @@ class Leave
         $r->update(['mc_status' => 'Not acceptable', 'mc_checked_by' => $hr->id, 'mc_checked_at' => now(), 'type' => 'Unpaid', 'converted_from' => 'Sick']
             + ($reason !== '' ? ['decision_note' => mb_substr('Sick leave converted to unpaid: MC not acceptable ('.$reason.')', 0, 250)] : []));
         Audit::record('MC Not Acceptable', $r->code, $r->employee->name.': the sick leave is now unpaid leave'.($reason !== '' ? '. Reason: '.$reason : ''), $r->employee, null, null, $hr);
+    }
+
+    /** Rule 12: absent without approval before or after the annual leave means no entitlement to it. HR turns it into unpaid leave. */
+    public static function withdrawAnnual(LeaveRequest $r, Employee $hr, string $reason): void
+    {
+        $reason = trim($reason);
+        if (! $hr->isHr()) {
+            self::fail('status', 'Only HR can do this.');
+        }
+        if ($r->type !== 'Annual' || ! in_array($r->status, ['Pending', 'Approved'], true)) {
+            self::fail('status', 'Only annual leave that is pending or approved can be changed.');
+        }
+        if (mb_strlen($reason) < 5) {
+            self::fail('reason', 'Write the reason (for example: absent without approval on 12 Jan).');
+        }
+        $r->update(['type' => 'Unpaid', 'converted_from' => 'Annual', 'decision_note' => mb_substr('Annual leave withdrawn: '.$reason, 0, 250)]);
+        Audit::record('Annual Leave Withdrawn', $r->code, $r->employee->name.': now unpaid leave. '.$reason, $r->employee, null, null, $hr);
+    }
+
+    /** Rule 13: who else in the department is already away (or waiting) on these dates, earliest request first, to help the approver. */
+    public static function overlaps(LeaveRequest $r): \Illuminate\Support\Collection
+    {
+        return LeaveRequest::with('employee')->whereHas('employee', fn ($q) => $q->where('department_id', $r->employee->department_id))
+            ->where('employee_id', '!=', $r->employee_id)->whereIn('status', ['Pending', 'Approved'])
+            ->whereDate('from_on', '<=', $r->to_on)->whereDate('to_on', '>=', $r->from_on)->orderBy('id')->get();
+    }
+
+    /** Rule 14: annual days left on the last working day (this year's entitlement is pro-rated to that day). */
+    public static function exitBalance(Employee $e): float
+    {
+        $last = $e->last_working_day ? CarbonImmutable::parse($e->last_working_day) : CarbonImmutable::today();
+        $year = $last->year;
+        $earned = self::entitlement($e, 'Annual', $year) * ($last->dayOfYear / max(1, $last->isLeapYear() ? 366 : 365)) + ($last->format('md') <= '0331' ? self::carried($e, $year) : min(self::carried($e, $year), self::usedByMarch($e, $year)));
+
+        return max(0.0, round(($earned - self::used($e, 'Annual', $year)) * 2) / 2);
     }
 
     private static function mcCheckable(LeaveRequest $r): void

@@ -5,12 +5,12 @@
 <div>
     <div class="top">
         <div><h1>Leave</h1><p class="sub">Requests are sent for approval. Weekends and public holidays are not counted.</p></div>
-        <div><button type="button" class="btn pri" wire:click="openRequest"><x-ic name="plus" :size="15" />Apply Leave</button></div>
+        <div style="display:flex;gap:8px"><a class="btn" href="{{ route('leave.policy') }}"><x-ic name="file" :size="15" />Leave Policy</a><button type="button" class="btn pri" wire:click="openRequest"><x-ic name="plus" :size="15" />Apply Leave</button></div>
     </div>
 
     <div class="grid g5" style="margin-bottom:16px">
         @foreach (['Annual', 'Sick', 'Other'] as $t)
-            <x-tile><x-slot name="label">{{ $t }} Days Left (Of {{ rtrim(rtrim(number_format($ent[$t], 1), '0'), '.') }})</x-slot> {{ rtrim(rtrim(number_format($balances[$t], 1), '0'), '.') }}</x-tile>
+            <x-tile><x-slot name="label">{{ $t }} Days Left (Of {{ rtrim(rtrim(number_format($ent[$t], 1), '0'), '.') }}{{ $t === 'Annual' && $carriedNow > 0 ? ' + '.rtrim(rtrim(number_format($carriedNow, 1), '0'), '.').' Carried' : '' }})</x-slot> {{ rtrim(rtrim(number_format($balances[$t], 1), '0'), '.') }}</x-tile>
         @endforeach
         <x-tile><x-slot name="label">Unpaid Days Taken</x-slot> {{ rtrim(rtrim(number_format($balances['Unpaid'], 1), '0'), '.') }}</x-tile>
         <x-tile><x-slot name="label">Birthday Leave{{ $me->date_of_birth ? ' · '.$me->date_of_birth->format('M').($birthdayLeft === null ? ($me->date_of_birth->month < today()->month ? ' (Ended)' : ' Only') : ' Only') : '' }}</x-slot> <span style="{{ $birthdayLeft === null ? 'color:var(--muted)' : '' }}">{{ $birthdayLeft === null ? '—' : rtrim(rtrim(number_format($birthdayLeft, 1), '0'), '.') }}</span></x-tile>
@@ -21,6 +21,7 @@
         <a class="{{ $tab === 'my' ? 'on' : '' }}" wire:click="setTab('my')">My Leave</a>
         <a class="{{ $tab === 'calendar' ? 'on' : '' }}" wire:click="setTab('calendar')">Calendar</a>
         @if ($canApproveTab)<a class="{{ $tab === 'approve' ? 'on' : '' }}" wire:click="setTab('approve')">To Approve @if ($approveCount)<span class="badge b-red">{{ $approveCount }}</span>@endif</a>@endif
+        @if ($canEveryone)<a class="{{ $tab === 'planning' ? 'on' : '' }}" wire:click="setTab('planning')">Planning</a>@endif
         @if ($canBirthdays)<a class="{{ $tab === 'birthdays' ? 'on' : '' }}" wire:click="setTab('birthdays')">Birthdays</a>@endif
     </div>
 
@@ -134,6 +135,23 @@
             @include('livewire.leave.toolbar', ['count' => $everyone->count()])
             @include('livewire.leave.table', ['rows' => $everyone, 'withEmp' => true, 'tick' => true])
         </div>
+
+    @elseif ($tab === 'planning' && $canEveryone)
+        <div class="note blue" style="margin-bottom:12px"><x-ic name="calendar" :size="15" /> <span>Plan the annual leave of your people early. Up to 6 unused days carry into next year and are lost after 31 March. People with the most to clear are first.</span></div>
+        <div class="card"><div class="tw"><table>
+            <thead><tr><th>Name</th><th>Department</th><th>This Year</th><th>Carried In (To 31 Mar)</th><th>Used</th><th>Booked Ahead</th><th>Left</th><th>Not Booked Yet</th></tr></thead>
+            <tbody>
+            @forelse ($planning as $pr)
+                @php $f = fn ($n) => rtrim(rtrim(number_format($n, 1), '0'), '.') ?: '0'; @endphp
+                <tr wire:key="pl{{ $pr['e']->id }}">
+                    <td><span class="who"><x-avatar :employee="$pr['e']" /><b>{{ $pr['e']->name }}</b></span></td>
+                    <td>{{ $pr['e']->department->name }}</td><td>{{ $f($pr['ent']) }}</td><td>{{ $f($pr['carry']) }}</td><td>{{ $f($pr['used']) }}</td><td>{{ $f($pr['planned']) }}</td><td><b>{{ $f($pr['left']) }}</b></td>
+                    <td>@if ($pr['atRisk'] > 0)<span class="badge b-red" data-tip="Carried days that are lost after 31 March">{{ $f($pr['atRisk']) }} At Risk</span>@elseif ($pr['unplanned'] >= 5)<span class="badge b-amber">{{ $f($pr['unplanned']) }}</span>@else{{ $f($pr['unplanned']) }}@endif</td>
+                </tr>
+            @empty
+                <tr><td colspan="8" class="empty">Nobody to plan for.</td></tr>
+            @endforelse
+            </tbody></table></div></div>
 
     @elseif ($tab === 'birthdays' && $canBirthdays)
         <div class="grid g4" style="margin-bottom:var(--gap)">
@@ -250,6 +268,15 @@
                     <div class="note blue" style="margin-bottom:12px"><x-ic name="calendar" :size="15" /> <span><b>{{ rtrim(rtrim(number_format($summary['days'], 1), '0'), '.') ?: '0' }} working {{ $summary['days'] == 1 ? 'day' : 'days' }}</b> · weekends and public holidays are skipped{{ $summary['left'] !== null ? ' · you have '.(rtrim(rtrim(number_format($summary['left'], 1), '0'), '.') ?: '0').' '.$rType.' '.($summary['left'] == 1 ? 'day' : 'days').' left this year' : '' }}</span></div>
                 @endif
 
+                @if ($rType === 'Annual' && ! $editing)
+                    <label class="chk" style="margin:0 0 10px"><input type="checkbox" wire:model.live="rEmergency"> <span class="small">This is an emergency (less notice than the rule)</span></label>
+                    @if ($rEmergency)
+                        <div class="fld"><label>Supporting Document<span class="req" title="Required">*</span> <span class="muted small">· PDF Or Photo</span></label>
+                            <input type="file" wire:model="rMc" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
+                            <div wire:loading wire:target="rMc" class="muted small">Uploading…</div>@error('rMc')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <p class="small muted" style="margin:0 0 10px">Annual leave is not emergency leave. It can only be granted with a valid reason, the supporting document, and your manager informed. Otherwise it may become unpaid leave.</p>
+                    @endif
+                @endif
                 @if ($rType === 'Sick' && ! $editing)
                     <div class="fld"><label>Medical Certificate (MC)<span class="req" title="Required">*</span> <span class="muted small">· From A Panel Clinic, With Your Name On It</span></label>
                         <input type="file" wire:model="rMc" accept=".pdf,.jpg,.jpeg,.png" style="height:auto;padding:8px">
@@ -264,6 +291,14 @@
                 @endif
             </div>
             <div class="mf"><button type="button" class="btn" wire:click="$set('requestOpen', false)">Cancel</button><button class="btn pri">{{ $editing ? 'Save Changes' : 'Send Request' }}</button></div>
+        </form></div>
+    @endif
+
+    @if ($withdrawId)
+        <div class="ov" wire:key="withdraw-modal"><form class="mdl" wire:submit="withdraw">
+            <div class="mh"><div class="mt"><h3>Withdraw Annual Leave</h3><div class="ms">The person was absent without approval, so they are not entitled to this annual leave. It becomes unpaid leave.</div></div><button type="button" class="ibtn" wire:click="$set('withdrawId', null)"><x-ic name="x" /></button></div>
+            <div class="mb"><div class="fld"><label>Reason<span class="req">*</span></label><textarea wire:model="withdrawNote" rows="3" maxlength="200" placeholder="For example: absent without approval on 12 Jan"></textarea>@error('withdrawNote')<div class="ferr">{{ $message }}</div>@enderror</div></div>
+            <div class="mf"><button type="button" class="btn" wire:click="$set('withdrawId', null)">Cancel</button><button class="btn danger">Make It Unpaid</button></div>
         </form></div>
     @endif
 

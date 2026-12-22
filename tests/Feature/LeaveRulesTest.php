@@ -445,4 +445,49 @@ class LeaveRulesTest extends TestCase
         $this->req($e, ['from' => '2026-03-27', 'to' => '2026-03-31'], null);                                        // 11 days ahead
         $this->req($e, ['from' => '2026-03-17', 'type' => 'Other']);                                                 // other leave types are not held to it
     }
+
+    public function test_emergency_annual_leave_needs_a_reason_and_a_document(): void
+    {
+        config(['hr.leave.enforce_notice' => true]);
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $e = $this->emp('Rex');
+        $doc = \Illuminate\Http\UploadedFile::fake()->create('proof.pdf', 20, 'application/pdf');
+        $this->refuses(fn () => $this->req($e, ['from' => '2026-03-17', 'emergency' => true, 'reason' => 'Family matter'], null), 'mc');      // no document
+        $this->refuses(fn () => $this->req($e, ['from' => '2026-03-17', 'emergency' => true, 'reason' => 'Trip'], $doc), 'reason');          // reason too short
+        $r = $this->req($e, ['from' => '2026-03-17', 'emergency' => true, 'reason' => 'Father in hospital'], $doc);
+        $this->assertTrue($r->emergency);
+        $this->assertNotNull($r->mc_path);
+        $this->assertNull($r->mc_status);
+    }
+
+    public function test_hr_can_withdraw_annual_leave_when_the_person_was_absent_without_approval(): void
+    {
+        $rex = $this->emp('Rex');
+        $r = $this->req($rex, ['from' => '2026-03-23']);
+        $this->refuses(fn () => Leave::withdrawAnnual($r, $rex, 'Absent without approval'), 'status');                    // only HR
+        $hr = $this->emp('Ellie');
+        $this->refuses(fn () => Leave::withdrawAnnual($r, $hr, 'no'), 'reason');
+        Leave::withdrawAnnual($r, $hr, 'Absent without approval on 12 Mar');
+        $this->assertSame('Unpaid', $r->fresh()->type);
+        $this->assertSame('Annual', $r->fresh()->converted_from);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'Annual Leave Withdrawn']);
+    }
+
+    public function test_approvers_can_see_who_else_in_the_department_is_away(): void
+    {
+        $rex = $this->emp('Rex');
+        $mate = Employee::where('department_id', $rex->department_id)->where('id', '!=', $rex->id)->firstOrFail();
+        $a = $this->req($rex, ['from' => '2026-03-24']);
+        $b = $this->req($mate, ['from' => '2026-03-24']);
+        $this->assertSame([$mate->id], Leave::overlaps($a)->pluck('employee_id')->all());
+        $this->assertSame([$rex->id], Leave::overlaps($b)->pluck('employee_id')->all());
+    }
+
+    public function test_the_balance_on_exit_is_pro_rated_to_the_last_day(): void
+    {
+        $e = $this->person('Junior 1', '2024-01-01');
+        $e->forceFill(['last_working_day' => '2026-06-30'])->save();
+        // 14 a year, about half the year by 30 June; the 6 carried days were lost after 31 March
+        $this->assertEqualsWithDelta(7.0, Leave::exitBalance($e->fresh()), 1.0);
+    }
 }

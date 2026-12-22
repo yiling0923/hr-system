@@ -50,6 +50,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])-
 Route::get('/people/{employee:code}/photo', \App\Http\Controllers\EmployeePhotoController::class)->name('people.photo');
     Route::get('/people/{employee:code}/edit', People\Edit::class)->name('people.edit');
     Route::get('/leave', LeaveLw\Index::class)->name('leave');
+    Route::get('/leave/policy', fn () => view('leave.policy', ['me' => auth()->user()->employee]))->name('leave.policy');
     Route::get('/leave/{leave}/mc', LeaveMcController::class)->name('leave.mc');
     Route::get('/holidays', Holidays::class)->name('holidays');
     Route::get('/documents', DocumentsLw\Index::class)->name('documents');

@@ -145,6 +145,19 @@ class Index extends Component
         }
     }
 
+    /** Rule 14: what happens to the annual leave left when someone resigns: use it up against the notice (contra) or pay it back. */
+    public function setLeaveDecision(int $exitId, string $choice): void
+    {
+        $me = Auth::user()->employee;
+        abort_unless($me->isHr(), 403, 'Only HR can record this decision.');
+        abort_unless(in_array($choice, ['', 'Contra', 'Pay back'], true), 422);
+        $exit = EmployeeExit::with('employee')->findOrFail($exitId);
+        abort_unless($exit->status === 'Open', 403);
+        $exit->update(['leave_decision' => $choice ?: null, 'leave_decided_by' => $choice ? $me->id : null]);
+        Audit::record('Exit Leave Decision', $exit->employee->name, $choice ? 'Annual leave left: '.$choice : 'Decision cleared', $exit->employee);
+        $this->dispatch('toast', message: $choice ? 'Saved: '.$choice : 'Decision cleared');
+    }
+
     /** Close the exit checklist once every task is ticked. */
     public function finishExit(int $exitId): void
     {
