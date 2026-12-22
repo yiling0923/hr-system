@@ -42,6 +42,16 @@ class ClaimsScreenTest extends TestCase
         $this->get(route('claims', ['new' => 'dental']))->assertOk();
     }
 
+    public function test_benefits_everyone_can_be_searched_and_filtered(): void
+    {
+        $this->signInAs('Ellie');
+        $p = Livewire::test(BenefitsIndex::class)->call('setTab', 'everyone')->assertSee('Rex')->assertSee('Wilson Chia');
+        $p->set('search', 'rex')->assertSee('Rex')->assertDontSee('Wilson Chia');
+        $p->set('search', '')->set('dept', (string) Employee::where('name', 'Rex')->value('department_id'))->assertSee('Rex')->assertDontSee('Ah Fa');
+        $p->set('dept', '')->set('confirmed', 'no')->assertDontSee('Ah Fa');
+        $p->set('confirmed', '')->set('search', 'zzzz')->assertSee('No one matches');
+    }
+
     public function test_the_whole_route_from_the_screens(): void
     {
         $this->signInAs('Rex');

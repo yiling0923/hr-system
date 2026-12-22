@@ -117,10 +117,19 @@
         </div>
 
     @elseif ($tab === 'everyone')
-        <div class="card"><div class="tw"><table>
+        <div class="card">
+            <div class="tb">
+                <div class="sbx"><x-ic name="search" :size="17" /><input wire:model.live.debounce.250ms="search" placeholder="Search by name or ID…" autocomplete="off"></div>
+                <div class="tbf">
+                    <select wire:model.live="dept" class="{{ $dept ? 'act' : '' }}"><option value="">All Departments</option>@foreach ($departments as $d)<option value="{{ $d->id }}">{{ $d->name }}</option>@endforeach</select>
+                    <select wire:model.live="confirmed" class="{{ $confirmed ? 'act' : '' }}"><option value="">All Confirmation</option><option value="yes">Confirmed</option><option value="no">Not Yet Confirmed</option></select>
+                    <span class="cnt">{{ $everyone->count() }} {{ $everyone->count() === 1 ? 'Person' : 'People' }}</span>
+                </div>
+            </div>
+            <div class="tw"><table>
             <thead><tr><th>ID</th><th>Employee</th><th>Department</th><th>Confirmed</th><th>Panel Used (RM)</th><th>Panel Left (RM)</th><th>Dental Used (RM)</th><th>Dental Left (RM)</th><th></th></tr></thead>
             <tbody>
-            @foreach ($everyone as $row)
+            @forelse ($everyone as $row)
                 @php $e = $row['e']; @endphp
                 <tr wire:key="e{{ $e->id }}">
                     <td class="idc">{{ $e->code }}</td>
@@ -133,7 +142,9 @@
                     @else<td colspan="4" class="muted">—</td>@endif
                     <td><div class="acts"><button type="button" class="ibtn" wire:click="$set('person', '{{ $e->code }}'); $set('tab', 'my')" data-tip="Open"><x-ic name="eye" :size="15" /></button></div></td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="9" class="empty">No one matches</td></tr>
+            @endforelse
             </tbody>
         </table></div></div>
 

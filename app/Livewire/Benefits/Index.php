@@ -23,6 +23,12 @@ class Index extends Component
     #[Url(as: 'q', except: '')]
     public string $search = '';
 
+    #[Url(except: '')]
+    public string $dept = '';
+
+    #[Url(except: '')]
+    public string $confirmed = '';
+
     #[Url(as: 'person', except: '')]
     public string $person = '';
 
@@ -64,6 +70,7 @@ class Index extends Component
 
     public function setTab(string $tab): void
     {
+        $this->search = '';
         $this->tab = in_array($tab, ['everyone', 'visits'], true) && $this->me()->seesAll() ? $tab : ($tab === 'policy' ? 'policy' : 'my');
     }
 
@@ -176,7 +183,12 @@ class Index extends Component
         }
         $everyone = collect();
         if ($this->tab === 'everyone' && $me->seesAll()) {
-            $everyone = Employee::visibleTo($me)->active()->with('department')->orderBy('code')->get()->map(fn (Employee $e) => ['e' => $e] + $this->figures($e));
+            $q = mb_strtolower(trim($this->search));
+            $everyone = Employee::visibleTo($me)->active()->with('department')->orderBy('code')->get()
+                ->filter(fn (Employee $e) => $q === '' || str_contains(mb_strtolower($e->name.' '.$e->code), $q))
+                ->filter(fn (Employee $e) => $this->dept === '' || (string) $e->department_id === $this->dept)
+                ->map(fn (Employee $e) => ['e' => $e] + $this->figures($e))
+                ->filter(fn (array $r) => $this->confirmed === '' || ($this->confirmed === 'yes') === (bool) $r['eligible'])->values();
         }
 
         $year = (int) today()->format('Y');
@@ -193,7 +205,7 @@ class Index extends Component
 
         return view('livewire.benefits.index', [
             'allVisits' => $allVisits, 'visitStats' => $visitStats, 'year' => $year, 'myExcess' => $myExcess,
-            'me' => $me, 'subject' => $subject, 'f' => $this->figures($subject), 'everyone' => $everyone, 'isHr' => $me->isHr(), 'seesAll' => $me->seesAll(),
+            'me' => $me, 'subject' => $subject, 'f' => $this->figures($subject), 'everyone' => $everyone, 'departments' => \App\Models\Department::orderBy('name')->get(), 'isHr' => $me->isHr(), 'seesAll' => $me->seesAll(),
             'visits' => PanelVisit::with('recorder')->where('employee_id', $subject->id)->whereYear('visit_on', $year)->orderByDesc('visit_on')->orderByDesc('id')->get(),
             'claims' => \App\Models\Claim::where('employee_id', $subject->id)->where('type', \App\Models\Claim::DENTAL)->orderByDesc('receipt_on')->get(),
             'kinds' => PanelVisit::KINDS, 'window' => Setting::int('claim_window_days'),

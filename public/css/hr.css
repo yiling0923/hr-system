@@ -989,3 +989,5 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .cs-b.cs-typing .cs-t{display:none}.cs-s-in{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;color:var(--text);padding:0;height:100%}
 .cs-s-in::placeholder{color:#7a8aa8}
 .cs-b .cs-s-in,.cs-b .cs-s-in:focus,.fld .cs-b .cs-s-in,.fld .cs-b .cs-s-in:focus{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important;padding:0!important;height:100%!important;width:auto!important}
+.pm1{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}.pm1-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.pm1-w{flex:none;white-space:nowrap}.npop .nrow.pm1{flex-direction:row!important;align-items:center!important}
