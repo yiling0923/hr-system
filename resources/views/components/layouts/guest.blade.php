@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ ($title ?? null) ? $title.' · ' : '' }}{{ \App\Support\Company::product() }}</title>
-        <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/hr.css').'?v='.filemtime(public_path('css/hr.css')) }}">
     @livewireStyles
 </head>
 <body>
@@ -14,7 +14,7 @@
     {{ $slot }}
 </main>
 <div id="toasts"></div>
-<script src="{{ asset('js/hr.js') }}"></script>
+<script src="{{ asset('js/hr.js').'?v='.filemtime(public_path('js/hr.js')) }}"></script>
 @livewireScripts
 </body>
 </html>

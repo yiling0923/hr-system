@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ ($title ?? null) ? $title.' · ' : '' }}{{ \App\Support\Company::product() }}</title>
     <script>try{if(localStorage.getItem('ln-hr-rail')==='1')document.documentElement.dataset.rail='1'}catch(e){}</script>
-    <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/hr.css').'?v='.filemtime(public_path('css/hr.css')) }}">
     @livewireStyles
 </head>
 <body>
@@ -54,7 +54,7 @@
 <livewire:people.drawer />
 <livewire:search />
 <div id="toasts">@if (session('status'))<div class="toast" role="status"><x-ic name="check" :size="16" />{{ session('status') }}</div>@endif</div>
-<script src="{{ asset('js/hr.js') }}"></script>
+<script src="{{ asset('js/hr.js').'?v='.filemtime(public_path('js/hr.js')) }}"></script>
 @livewireScripts
 </body>
 </html>

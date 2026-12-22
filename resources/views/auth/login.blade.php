@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Sign In · {{ \App\Support\Company::product() }}</title>
-        <link rel="stylesheet" href="{{ asset('css/hr.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/hr.css').'?v='.filemtime(public_path('css/hr.css')) }}">
 </head>
 <body>
 <div class="lg5">
