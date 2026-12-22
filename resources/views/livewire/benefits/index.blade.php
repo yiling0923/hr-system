@@ -89,7 +89,7 @@
             <x-tile><x-slot name="label">Borne By Employees</x-slot> <span style="color:#d97706">RM {{ $rm($visitStats['employee']) }}</span></x-tile>
         </div>
         <div class="card">
-            <div class="calbar" style="margin:0 0 8px"><div><h3 style="margin:0">Panel Clinic Visits · {{ $year }}</h3><div class="muted small">Recorded by HR from each clinic statement. The company pays the clinic directly.</div></div>@if ($isHr)<button type="button" class="btn pri" wire:click="openVisit"><x-ic name="plus" :size="15" />Record A Visit</button>@endif</div>
+            <div class="calbar" style="margin:0 12px 8px"><div><h3 style="margin:0">Panel Clinic Visits · {{ $year }}</h3><div class="muted small">Recorded by HR from each clinic statement. The company pays the clinic directly.</div></div>@if ($isHr)<button type="button" class="btn pri" wire:click="openVisit"><x-ic name="plus" :size="15" />Record A Visit</button>@endif</div>
             <div class="tb">
                 <div class="sbx"><x-ic name="search" :size="17" /><input wire:model.live.debounce.250ms="search" placeholder="Search by name, clinic or type…" autocomplete="off"></div>
                 <div class="tbf"><span class="cnt">{{ $allVisits->count() }} Visits</span></div>
