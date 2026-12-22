@@ -1311,3 +1311,4 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   .mdl .mh{padding:14px 16px}.mdl .mb{padding:12px 16px}.mdl .mf{padding:10px 16px;position:sticky;bottom:0;background:#fff}
   .mdl input,.mdl select,.mdl textarea{font-size:16px}
 }
+@media(max-width:860px){.ov{align-items:center}.ov.top{align-items:flex-start}.mdl,.mdl.wide{margin:auto;max-height:90vh}}
