@@ -74,7 +74,7 @@
                         @if ($showWho)<td><span class="who"><x-avatar :employee="$c->employee" /><b>{{ $c->employee->name }}</b></span></td>@endif
                         <td>{{ $c->type }}</td>
                         <td style="white-space:nowrap" data-sort="{{ $c->receipt_on->format('Y-m-d') }}">{{ $c->receipt_on->format('j M y') }}</td>
-                        <td><div style="font-weight:600">{{ $c->description }}</div>@if ($c->receipt_name)<div class="small muted"><x-ic name="file" :size="12" /> {{ $c->receipt_name }}</div>@endif</td>
+                        <td><div style="font-weight:600">{{ \App\Support\Text::title($c->description) }}</div>@if ($c->receipt_name)<div class="small muted"><x-ic name="file" :size="12" /> {{ $c->receipt_name }}</div>@endif</td>
                         <td data-sort="{{ $c->amount_sen }}"><b>{{ $c->rm() }}</b>@if ($c->approved_sen !== null && $c->approved_sen !== $c->amount_sen)<div class="muted small">Company pays {{ $c->rm($c->approved_sen) }}</div>@endif</td>
                         <td><span class="badge {{ $c->badge() }}">{{ $c->label() }}</span>
                             @if ($c->status === 'Rejected')<div class="muted small">{{ $c->reject_reason }}</div>@endif
@@ -118,7 +118,7 @@
                     <dt>Amount</dt><dd><b>RM {{ $v->rm() }}</b></dd>
                     @if ($v->approved_sen !== null && $v->approved_sen !== $v->amount_sen)<dt>Company Pays</dt><dd><b>RM {{ $v->rm($v->approved_sen) }}</b> <span class="muted small">(RM {{ $v->rm($v->amount_sen - $v->approved_sen) }} is borne by the employee)</span></dd>@endif
                     @if ($v->isDental())<dt>Original Receipt</dt><dd>{{ $v->original_received ? 'Received by HR' : 'Not yet received by HR' }}</dd>@endif
-                    <dt>Details</dt><dd>{{ $v->description }}</dd>
+                    <dt>Details</dt><dd>{{ \App\Support\Text::title($v->description) }}</dd>
                     <dt>Receipt</dt><dd>@if ($v->receipt_path)<a class="chip" href="{{ route('claims.receipt', $v) }}" target="_blank"><x-ic name="file" :size="13" />{{ $v->receipt_name }}</a>@else —@endif</dd>
                     <dt>Status</dt><dd><span class="badge {{ $v->badge() }}">{{ $v->label() }}</span>@if ($v->payment_ref) <span class="muted small">Payment ref {{ $v->payment_ref }} · {{ $v->paid_at->format('j M y') }}</span>@endif</dd>
                 </dl>

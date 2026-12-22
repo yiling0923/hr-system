@@ -10,7 +10,7 @@
             @php $dd = $d->daysLeft(); @endphp
             <tr wire:key="x{{ $d->id }}">
                 <td class="idc">{{ $d->fileId() }}</td>
-                <td>{{ $d->type }}@if ($d->title && $d->title !== $d->type)<div class="muted small">{{ $d->title }}</div>@endif</td>
+                <td>{{ $d->type }}@if ($d->title && $d->title !== $d->type)<div class="muted small">{{ \App\Support\Text::title($d->title) }}</div>@endif</td>
                 <td><span class="chip"><x-ic name="file" :size="13" />{{ $d->file_name }}</span></td>
                 <td>@if ($d->expires_on)<span class="badge {{ $dd < 0 ? 'b-red' : ($dd <= 30 ? 'b-amber' : 'b-grey') }}">{{ $dd < 0 ? 'Expired '.$d->expires_on->format('j M y') : ($dd <= 30 ? 'Expires in '.$dd.'d' : $d->expires_on->format('j M y')) }}</span>@else<span class="muted">—</span>@endif</td>
                 <td data-sort="{{ $d->created_at->format('Y-m-d') }}">{{ $d->created_at->format('j M y') }}<div class="muted small">{{ $d->uploader?->name }}</div></td>

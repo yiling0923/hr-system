@@ -79,7 +79,7 @@ class LeaveRequest extends Model
     /** The reason as shown on screen, in Title Case (what was typed is kept as it was). */
     public function reasonTitle(): string
     {
-        return $this->reason ? mb_convert_case(trim($this->reason), MB_CASE_TITLE, 'UTF-8') : '';
+        return $this->reason ? \App\Support\Text::title($this->reason) : '';
     }
 
     public function acknowledgedBy(): BelongsToMany

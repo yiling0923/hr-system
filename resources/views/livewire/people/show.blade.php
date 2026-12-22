@@ -146,7 +146,7 @@
             <thead><tr><th>Type</th><th>Title</th><th>Added</th><th>Expires</th><th></th></tr></thead>
             <tbody>
             @forelse ($docs as $d)
-                <tr><td><span class="badge b-blue">{{ $d->type }}</span></td><td><b>{{ $d->title }}</b><div class="muted small">{{ $d->file_name }}</div></td><td>{{ $d->created_at->format('j M y') }}</td><td>@if ($d->expires_on){{ $d->expires_on->format('j M y') }} @if ($d->expiry())<span class="badge {{ $d->expiry() === 'expired' ? 'b-red' : 'b-amber' }}">{{ $d->expiry() === 'expired' ? 'Expired' : 'Soon' }}</span>@endif @else — @endif</td><td><div class="acts"><a class="ibtn" href="{{ route('documents.file', $d) }}" data-tip="Download"><x-ic name="download" :size="15" /></a></div></td></tr>
+                <tr><td><span class="badge b-blue">{{ $d->type }}</span></td><td><b>{{ \App\Support\Text::title($d->title) }}</b><div class="muted small">{{ $d->file_name }}</div></td><td>{{ $d->created_at->format('j M y') }}</td><td>@if ($d->expires_on){{ $d->expires_on->format('j M y') }} @if ($d->expiry())<span class="badge {{ $d->expiry() === 'expired' ? 'b-red' : 'b-amber' }}">{{ $d->expiry() === 'expired' ? 'Expired' : 'Soon' }}</span>@endif @else — @endif</td><td><div class="acts"><a class="ibtn" href="{{ route('documents.file', $d) }}" data-tip="Download"><x-ic name="download" :size="15" /></a></div></td></tr>
             @empty
                 <tr><td colspan="5" class="empty">No documents yet</td></tr>
             @endforelse

@@ -562,4 +562,12 @@ class LeaveScreensTest extends TestCase
         $p = Livewire::test(Index::class)->call('setTab', 'planning')->assertSee('Plan the annual leave');
         $this->assertGreaterThan(0, $p->viewData('planning')->count());
     }
+
+    public function test_typed_text_shows_in_title_case_and_keeps_capitals(): void
+    {
+        $this->assertSame('Wash Teeth', \App\Support\Text::title('wash teeth'));
+        $this->assertSame('Parking At Bank', \App\Support\Text::title('  parking at bank '));
+        $this->assertSame('Taxi To KL For RM50', \App\Support\Text::title('taxi to KL for RM50'));
+        $this->assertSame("Don't Stop", \App\Support\Text::title("don't stop"));
+    }
 }

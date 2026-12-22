@@ -109,7 +109,7 @@
                     @forelse ($openings as $o)
                         <tr wire:key="o{{ $o->id }}">
                             <td class="idc">{{ $o->code }}</td>
-                            <td><b>{{ $o->title }}</b></td>
+                            <td><b>{{ \App\Support\Text::title($o->title) }}</b></td>
                             <td>{{ $o->department->name }}</td>
                             <td><span class="badge b-blue">{{ $o->level }}</span></td>
                             <td>{{ $o->headcount }}</td>

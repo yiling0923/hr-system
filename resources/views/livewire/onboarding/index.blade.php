@@ -30,7 +30,7 @@
                         <div class="bk" style="{{ $focus === $e->code ? 'outline:2px solid var(--pri)' : '' }}" wire:key="ex{{ $x->id }}">
                             <div class="bk-h">
                                 <x-avatar :employee="$e" />
-                                <span class="bk-n"><b>{{ $e->name }}</b><small class="muted">{{ $x->reason }} · last day {{ $x->last_working_day->format('j M y') }}</small></span>
+                                <span class="bk-n"><b>{{ $e->name }}</b><small class="muted">{{ \App\Support\Text::title($x->reason) }} · last day {{ $x->last_working_day->format('j M y') }}</small></span>
                                 <span class="bk-i">
                                     @if ($me->canView($e) && $key !== 'ready')<a class="ibtn" data-tip="Open Profile" href="{{ route('people.show', $e) }}"><x-ic name="eye" :size="15" /></a>@endif
                                     @if ($canTick && $key === 'ready')<button type="button" class="ibtn pri" data-tip="Complete Exit" wire:click="finishExit({{ $x->id }})" wire:confirm="Close the exit checklist for {{ $e->name }}?"><x-ic name="check" :size="15" /></button>@endif

@@ -47,7 +47,7 @@ class Approvals
         foreach (Claim::with('employee')->whereIn('status', ['Pending Manager', 'Pending HR Check', 'Awaiting Payment'])->orderBy('id')->get() as $c) {
             if ($step = Claims::waitingFor($me, $c)) {
                 // the HR check of dental and optical (original receipt) and every pay-out are decided one by one
-                $items->push(self::item("claim:{$c->id}", 'Claim', $c->employee, "{$c->code} · {$c->type} · RM{$c->rm()}", $c->description, $c->created_at, route('claims', ['tab' => 'review', 'view' => $c->id]), $step !== 'Pay' && ! ($step === 'Check' && $c->isDental()), $step));
+                $items->push(self::item("claim:{$c->id}", 'Claim', $c->employee, "{$c->code} · {$c->type} · RM{$c->rm()}", \App\Support\Text::title($c->description), $c->created_at, route('claims', ['tab' => 'review', 'view' => $c->id]), $step !== 'Pay' && ! ($step === 'Check' && $c->isDental()), $step));
             }
         }
         if ($me->canDecideOpening()) {
