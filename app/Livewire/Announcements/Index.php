@@ -28,9 +28,6 @@ class Index extends Component
 
     public bool $important = false;
 
-    /** The notice whose readers are shown in the pop-up. */
-    public ?int $readersId = null;
-
     private function me(): Employee
     {
         return Auth::user()->employee;
@@ -39,21 +36,6 @@ class Index extends Component
     private function mayPost(): bool
     {
         return Announcements::canPost($this->me());
-    }
-
-    public function markRead(int $id): void
-    {
-        $me = $this->me();
-        Announcements::markRead($me, Announcement::current()->for($me)->findOrFail($id));
-    }
-
-    public function markAll(): void
-    {
-        $me = $this->me();
-        foreach (Announcements::unread($me) as $a) {
-            Announcements::markRead($me, $a);
-        }
-        $this->dispatch('toast', message: 'All marked as read');
     }
 
     public function openNew(): void
@@ -109,42 +91,16 @@ class Index extends Component
         $this->dispatch('toast', message: 'Notice removed');
     }
 
-    public function showReaders(int $id): void
-    {
-        abort_unless($this->mayPost(), 403);
-        $this->readersId = Announcement::live()->findOrFail($id)->id;
-    }
-
-    public function closeReaders(): void
-    {
-        $this->readersId = null;
-    }
-
     public function render()
     {
         $me = $this->me();
         $manage = $this->mayPost();
-        $read = Announcements::readIds($me);
         $list = $manage
-            ? Announcement::live()->with(['author', 'department'])->withCount('reads')->orderByDesc('important')->orderByDesc('id')->get()
+            ? Announcement::live()->with(['author', 'department'])->orderByDesc('important')->orderByDesc('id')->get()
             : Announcements::current($me);
-        $stats = [];
-        if ($manage) {
-            foreach ($list as $a) {
-                $stats[$a->id] = ['total' => $a->audience()->count()];
-            }
-        }
-        $readers = null;
-        if ($this->readersId && ($ra = Announcement::live()->find($this->readersId))) {
-            $reads = $ra->reads()->get()->keyBy('employee_id');
-            $people = $ra->audience()->with('department')->orderBy('name')->get();
-            $readers = ['a' => $ra, 'read' => $people->filter(fn ($p) => $reads->has($p->id))->map(fn ($p) => [$p, $reads[$p->id]->read_at])->values(), 'not' => $people->reject(fn ($p) => $reads->has($p->id))->values()];
-        }
-
         return view('livewire.announcements.index', [
-            'me' => $me, 'manage' => $manage, 'list' => $list, 'read' => $read, 'stats' => $stats, 'readers' => $readers,
+            'me' => $me, 'manage' => $manage, 'list' => $list,
             'departments' => $manage ? Department::where('code', '!=', 'EXEC')->orderBy('name')->get() : collect(),
-            'unread' => Announcements::unreadCount($me),
         ]);
     }
 }

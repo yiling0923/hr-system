@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Livewire\Announcements\Card;
 use App\Livewire\Announcements\Index;
 use App\Models\Announcement;
-use App\Models\AnnouncementRead;
 use App\Models\Department;
 use App\Models\Employee;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,17 +29,16 @@ class AnnouncementsTest extends TestCase
         return $e;
     }
 
-    public function test_hr_posts_and_staff_ticks_read(): void
+    public function test_hr_posts_and_staff_sees_it(): void
     {
         $this->as('ellie@ln-worldwide.example');
         Livewire::test(Index::class)->call('openNew')->set('title', 'Office closed')->set('body', 'Closed on Friday.')->call('save')->assertHasNoErrors();
         $a = Announcement::firstOrFail();
         $this->assertDatabaseHas('audit_logs', ['action' => 'Announcement Posted']);
 
-        $rex = $this->as('rex@ln-worldwide.example');
-        Livewire::test(Card::class)->assertSee('Office closed')->call('markRead', $a->id);
-        $this->assertTrue(AnnouncementRead::where(['announcement_id' => $a->id, 'employee_id' => $rex->id])->exists());
-        Livewire::test(Index::class)->assertSee('Office closed')->assertSee('Read');
+        $this->as('rex@ln-worldwide.example');
+        Livewire::test(Card::class)->assertSee('Office closed');
+        Livewire::test(Index::class)->assertSee('Office closed')->assertDontSee('Mark As Read');
     }
 
     public function test_staff_cannot_post(): void
