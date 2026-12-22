@@ -50,7 +50,7 @@
                         <td style="white-space:nowrap">{{ $l->created_at->format('j M y · H:i') }}</td>
                         <td>@if ($l->failed())<span class="badge b-red">Failed</span>@else<span class="badge b-green">Success</span>@endif</td>
                         <td>{{ $l->actor_name }}<br><span class="muted small">{{ $l->actor_role }}</span></td>
-                        <td><span class="badge {{ $l->failed() || preg_match('/reject|fail|exit|cancel|remove|not passed/i', $l->action) ? 'b-red' : (preg_match('/approve|hire|confirm|promot|convert/i', $l->action) ? 'b-green' : 'b-blue') }}">{{ $l->action }}</span></td>
+                        <td><span class="badge {{ $l->failed() ? 'b-red' : 'b-blue' }}">{{ $l->action }}</span></td>
                         <td>{{ $l->target ?? '—' }}</td>
                         <td class="small">{{ $redact($l) ?? '—' }}@if ($l->error)<div style="color:#b42318;margin-top:2px">{{ $l->error }}</div>@endif</td>
                         <td>@if ($l->failed() && $seesAll)<button type="button" class="btn sm" wire:click="copyForAi({{ $l->id }})" data-tip="Copy this problem for AI"><x-ic name="copy" :size="13" />AI</button>@endif</td>
