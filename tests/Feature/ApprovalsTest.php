@@ -135,7 +135,7 @@ class ApprovalsTest extends TestCase
         $c = $this->claim('Rex');
         Claims::approve($this->emp('Gan Siong Yi'), $c);
         $this->signInAs('Rex');
-        Livewire::test(Bell::class)->call('toggle')->assertSee('About You')->assertSee('Claim Approved By Manager')->assertDontSee('Rex: ');
+        Livewire::test(Bell::class)->call('toggle')->assertSee('Notifications')->assertSee('Claim Approved By Manager')->assertDontSee('Rex: ');
     }
 
     public function test_dashboard_and_the_bell(): void

@@ -77,6 +77,14 @@ class Bell extends Component
         $this->open = ! $this->open;
     }
 
+    /** Everything shown counts as seen: the blue dots go and the list moves to "Earlier". */
+    public function markSeen(): void
+    {
+        $user = Auth::user();
+        $user->forceFill(['notifications_seen_at' => now()])->save();
+        $this->since = now()->toIso8601String();
+    }
+
     public function close(): void
     {
         $this->open = false;

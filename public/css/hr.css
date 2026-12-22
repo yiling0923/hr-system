@@ -1044,3 +1044,15 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 /* sound toggle next to the bell */
 .sndbtn{margin-right:2px}.snd-off{display:none}body.snd-muted .snd-on{display:none}body.snd-muted .snd-off{display:inline-flex}
 .bar .sndbtn{border-color:transparent;background:transparent}.bar .sndbtn:hover{background:var(--pri-l)}
+
+/* notification pop-up (New / Earlier) */
+.ntf{width:380px;top:46px;right:-10px;padding:12px}
+.ntf-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.ntf-h h4{margin:0}
+.ntf-r{display:flex;gap:6px;align-items:center}.ntf-r .ibtn{width:30px;height:30px;border:1px solid #9fb3dc;background:#fff;border-radius:8px}
+.ntf-s{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#1b3a8a;font-weight:700;margin:10px 2px 2px;display:flex;justify-content:space-between}
+.ntf-r1{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:10px;padding:8px 10px;margin:5px 0;box-shadow:0 1px 2px rgba(27,58,138,.08)}
+.ntf-t{min-width:0;flex:1}.ntf-t b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntf-t small{display:block;color:#6b7a99;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntf-i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;margin-top:1px}.ntf-i.i1{background:#dbe7ff;color:#1d4ed8}.ntf-i.i2{background:#fdecc8;color:#a15c07}.ntf-i.i3{background:#d6f5e0;color:#15803d}.ntf-i.i4{background:#ede8fd;color:#6d28d9}.ntf-i.i5{background:#fde0e0;color:#b91c1c}
+.ntf-w{font-size:11px;color:#6b7a99;flex:none;margin-top:2px}.ntf-r1 .ndot{margin-top:5px;flex:none}
+.ntf-a{display:flex;gap:6px;margin-top:6px}.ntf-a .btn{padding:3px 9px;font-size:11.5px}.btn.sm.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+.ntf-f{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #c5d6f7;font-size:12px;font-weight:600}.ntf-f a,.ntf-f button{color:#1b3a8a;background:none;border:0;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
