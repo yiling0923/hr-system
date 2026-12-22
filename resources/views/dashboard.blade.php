@@ -16,6 +16,8 @@
         </div>
     </div>
 
+    @unless ($me->isSystem())<livewire:announcements.card />@endunless
+
     @if (! $mgr)
         <div class="grid g2">
             <div class="card">

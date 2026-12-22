@@ -18,6 +18,7 @@ class Nav
             ['group' => 'Overview', 'items' => [
                 ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home'],
                 ['route' => 'approvals', 'label' => 'Approvals', 'icon' => 'inbox'],
+                ...($me->isSystem() ? [] : [['route' => 'announcements', 'label' => 'Announcements', 'icon' => 'megaphone']]),
             ]],
             ['group' => 'People', 'items' => array_values(array_filter([
                 $people,
@@ -53,7 +54,7 @@ class Nav
     /** Counts shown beside sidebar items: what waits in Approvals, and candidates needing a first step in Recruitment. */
     public static function badges(Employee $me): array
     {
-        $b = ['approvals' => Approvals::count($me)];
+        $b = ['approvals' => Approvals::count($me), 'announcements' => Announcements::unreadCount($me)];
         if ($me->canRecruit()) {
             $b['recruitment'] = \App\Models\Candidate::whereIn('stage', ['Applied', 'Reviewing', 'Hire decision'])->get()->filter(fn ($c) => $me->canManageCandidate($c))->count();
         }

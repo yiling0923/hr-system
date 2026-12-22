@@ -28,6 +28,9 @@ class Bell extends Component
         foreach (Approvals::for($me) as $i) {
             $out['w:'.$i['key']] = 'New to action: '.\Illuminate\Support\Str::limit(trim($i['title'].($i['who'] ? ' · '.$i['who']->name : '')), 80);
         }
+        foreach (\App\Support\Announcements::unread($me) as $n) {
+            $out['n:'.$n->id] = 'New announcement: '.\Illuminate\Support\Str::limit($n->title, 70);
+        }
         $about = AuditLog::where('employee_id', $me->id)->where(fn ($q) => $q->whereNull('actor_id')->orWhere('actor_id', '!=', $me->id))
             ->whereIn('action', self::ABOUT)->where('created_at', '>=', now()->subDay())->orderByDesc('id')->limit(15)->get();
         foreach ($about as $a) {
