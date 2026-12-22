@@ -980,3 +980,4 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .ackbox:has(input:checked){background:#dcf5e5;border-color:#6cc58d;color:#14532d}.ackbox:has(input:checked) small{color:#2f6b45}
 .tl2{display:flex}.tl2 span{flex:1;width:100%}
 .tiles{align-items:stretch}
+.tl2 span{justify-content:flex-start;padding-top:12px;min-height:76px}

@@ -220,7 +220,7 @@
             <div class="mb">
                 @php $dots = ['Annual' => '#6b8fe8', 'Sick' => '#e98a8a', 'Unpaid' => '#a3adbd', 'Other' => '#a98ae8', 'Birthday' => '#e08fb5']; @endphp
                 <div class="fld"><label>Leave Type</label>
-                    <div class="tiles" style="grid-template-columns:repeat({{ count($types) }},1fr)">
+                    <div class="tiles" style="grid-template-columns:repeat({{ count($types) }},minmax(0,1fr))">
                         @foreach ($types as $t)
                             <label class="tl2"><input type="radio" wire:model.live="rType" value="{{ $t }}"><span><b><i class="dot" style="background:{{ $dots[$t] }}"></i>{{ $t }}</b>@if ($t === 'Birthday')<small>{{ $birthdayDate?->format('M') }} Only</small>@endif</span></label>
                         @endforeach
@@ -228,7 +228,7 @@
                     @error('rType')<div class="ferr">{{ $message }}</div>@enderror</div>
 
                 <div class="fld"><label>Duration</label>
-                    <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+                    <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                         <label class="tl2"><input type="radio" wire:model.live="rHalf" value=""><span><b>Full Day</b><small>{{ $rType === 'Birthday' ? 'One day' : 'One Or More Days' }}</small></span></label>
                         <label class="tl2"><input type="radio" wire:model.live="rHalf" value="AM"><span><b>Half Day</b><small>Morning</small></span></label>
                         <label class="tl2"><input type="radio" wire:model.live="rHalf" value="PM"><span><b>Half Day</b><small>Afternoon</small></span></label>

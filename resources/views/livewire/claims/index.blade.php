@@ -155,7 +155,7 @@
             <div class="mb">
                 @php $caps = ['Travel & Transport' => ['Travel', 'Mileage, parking, toll', '#6b8fe8'], 'Meals & Entertainment' => ['Meals', 'Client or overtime meals', '#e9a56b'], 'Dental & Optical' => ['Dental', 'RM'.number_format($dentalAll / 100).' a year, confirmed staff', '#e98a8a'], 'Office & Other' => ['Office', 'Supplies, phone, training', '#a98ae8']]; @endphp
                 <div class="fld"><label>Claim Type<span class="req">*</span></label>
-                    <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
+                    <div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
                         @foreach ($types as $t)<label class="tl2"><input type="radio" wire:model.live="nType" value="{{ $t }}"><span><b><i class="dot" style="background:{{ $caps[$t][2] }}"></i>{{ $caps[$t][0] }}</b><small>{{ $caps[$t][1] }}</small></span></label>@endforeach
                     </div>@error('nType')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @if ($dentalNote)<div class="ihint"><x-ic name="heart" :size="15" /> <span>{{ $dentalNote }}</span></div>@else<div class="ihint"><x-ic name="heart" :size="15" /> <span>Dental &amp; optical: for confirmed employees only; submit within {{ $window }} days of the receipt date.</span></div>@endif

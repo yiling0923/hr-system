@@ -195,7 +195,7 @@
             <div class="mh"><div class="mt"><h3>Correct Attendance — {{ $correctPerson->name }}</h3><div class="ms">{{ \Carbon\Carbon::parse($correctDate)->format('D j M y') }}</div></div><button type="button" class="ibtn" wire:click="closeModals"><x-ic name="x" /></button></div>
             <div class="mb">
                 <div class="fld"><label>Status</label>
-                    <div class="tiles" style="grid-template-columns:repeat(2,1fr)">
+                    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
                         <label class="tl2"><input type="radio" wire:model.live="cStatus" value="Present"><span><b>Present</b><small>Set the times (Late is worked out from the check-in)</small></span></label>
                         <label class="tl2"><input type="radio" wire:model.live="cStatus" value="Absent"><span><b>Absent</b><small>Clears the times</small></span></label>
                     </div></div>
@@ -207,7 +207,7 @@
                     @if ($correctShort > 0)
                         <div class="note" style="margin:4px 0 12px"><x-ic name="alert" :size="14" /> <span>Short by <b>{{ $hm($correctShort) }}</b>.</span></div>
                         <div class="fld"><label>Short Hours Decision</label>
-                            <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+                            <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                                 <label class="tl2"><input type="radio" wire:model="cDecision" value="open"><span><b>Leave Open</b></span></label>
                                 <label class="tl2"><input type="radio" wire:model="cDecision" value="accepted"><span><b>Accept Day</b></span></label>
                                 <label class="tl2"><input type="radio" wire:model="cDecision" value="deducted"><span><b>Deduct Pay</b></span></label>
