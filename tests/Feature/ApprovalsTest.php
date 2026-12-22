@@ -130,6 +130,14 @@ class ApprovalsTest extends TestCase
         $page->call('check')->assertNotDispatched('toast');   // announced once only
     }
 
+    public function test_the_bell_opens_with_decisions_about_me_in_one_line_each(): void
+    {
+        $c = $this->claim('Rex');
+        Claims::approve($this->emp('Gan Siong Yi'), $c);
+        $this->signInAs('Rex');
+        Livewire::test(Bell::class)->call('toggle')->assertSee('About You')->assertSee('Claim Approved By Manager')->assertDontSee('Rex: ');
+    }
+
     public function test_dashboard_and_the_bell(): void
     {
         $this->leave('Rex', '2026-03-24');

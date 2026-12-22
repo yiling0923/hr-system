@@ -14,7 +14,7 @@
             @endforelse
             <h4>About You</h4>
             @forelse ($about as $a)
-                <div class="nrow pm1" title="{{ $a->detail ?: $a->target }}">
+                <div class="nrow pm1" title="{{ \App\Livewire\Notifications\Bell::tidy($a->detail ?: (string) $a->target, $me->name) }}">
                     <span class="pm1-t"><b>{{ $a->action }}</b> · {{ \Illuminate\Support\Str::limit(\App\Livewire\Notifications\Bell::tidy($a->detail ?: (string) $a->target, $me->name), 40) }}</span>
                     @if ($since === null || $a->created_at->gt($since))<i class="ndot"></i>@endif
                     <small class="muted pm1-w">{{ $a->created_at->diffForHumans(null, true, true) }}</small>

@@ -91,6 +91,6 @@ class Bell extends Component
         $unseen = $about->filter(fn ($a) => ! $seen || $a->created_at->gt($seen))->count();
         $since = $this->since ? \Carbon\Carbon::parse($this->since) : null;
 
-        return view('livewire.notifications.bell', ['waiting' => $waiting, 'about' => $about, 'badge' => $waiting->count() + $unseen, 'since' => $since]);
+        return view('livewire.notifications.bell', ['me' => $me, 'waiting' => $waiting, 'about' => $about, 'badge' => $waiting->count() + $unseen, 'since' => $since]);
     }
 }
