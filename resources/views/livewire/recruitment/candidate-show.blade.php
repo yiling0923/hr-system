@@ -283,7 +283,7 @@
                     <div class="note blue" style="margin-bottom:12px">After you press Hire, {{ $c->name }} gets an e-mail with a private link to fill in and sign the employee information form online.</div>
                     <div class="row2">
                         <div class="fld"><label>Join As</label><input value="{{ $hKind === 'Intern' ? 'Intern' : 'Probation (Permanent)' }}" disabled></div>
-                        <div class="fld"><label>Period<span class="req">*</span></label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}">{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
+                        <div class="fld"><label>{{ $hKind === 'Intern' ? 'Internship Period' : 'Probation Period' }}<span class="req">*</span></label><select wire:model="hMonths">@foreach ($hKind === 'Intern' ? [3, 6] : [1, 2, 3, 4, 5, 6] as $n)<option value="{{ $n }}">{{ $n }} months</option>@endforeach</select>@error('hMonths')<div class="ferr">{{ $message }}</div>@enderror</div>
                     </div>
                     <div class="row2">
                         @if ($hKind !== 'Intern')
