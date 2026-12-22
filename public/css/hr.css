@@ -1020,3 +1020,13 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .bk-p{display:flex;align-items:center;gap:8px;margin-top:9px}.bk-p .bar2{flex:1;margin:0}.bk-t{background:none;border:0;font:inherit;font-size:12px;font-weight:600;color:#44506b;cursor:pointer;padding:2px 4px;border-radius:6px}.bk-t:hover{background:#e8eefc;color:var(--pri)}
 .bk-ck{margin-top:8px;border-top:1px dashed #d3dcf0;padding-top:8px}
 .bk-ck .fp-steps,.bk-ck .fp-acts{display:none}.bk-ck .fpanel{padding:8px 10px;margin:6px 0}.bk-ck .fp-r{margin-left:0;flex-basis:100%}
+
+/* org chart tools */
+.orgtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ozg{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #9fb3dc;border-radius:10px;padding:2px}
+.ozg .ibtn{border:0;width:28px;height:28px}.ozs{font-size:18px;line-height:1;font-weight:600}
+.ozp{border:0;background:none;font:inherit;font-weight:700;font-size:12.5px;min-width:46px;padding:4px;border-radius:6px;cursor:pointer;color:#33405f}.ozp:hover{background:#e8eefc}
+.orgbox{overflow-x:auto;overflow-y:hidden}.orgzoom{min-width:0}
+.mvb{margin-left:6px;width:24px;height:24px;flex:none}
+.org-exporting .mvb,.org-exporting .orgtools{display:none!important}
+.org-exporting .orgzoom{padding:18px}

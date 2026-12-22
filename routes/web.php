@@ -4,7 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InformationFormController;
 use App\Http\Controllers\LeaveMcController;
-use App\Http\Controllers\OrgChartController;
+use App\Livewire\OrgChart;
 use App\Livewire\AuditHistory;
 use App\Http\Controllers\ResumeController;
 use App\Livewire\Attendance as AttendanceLw;
@@ -39,7 +39,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', \App\Http\Middleware\EnsureEmployeeIsActive::class])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
-    Route::get('/org-chart', OrgChartController::class)->name('org');
+    Route::get('/org-chart', OrgChart::class)->name('org');
     Route::get('/departments', \App\Livewire\Departments::class)->name('departments');
     Route::get('/people', People\Index::class)->name('people');
     Route::get('/people/{employee:code}', People\Show::class)->name('people.show');

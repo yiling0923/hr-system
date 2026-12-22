@@ -316,3 +316,58 @@ document.addEventListener('click', function (e) {
     } catch (err) {}
   });
 })();
+
+/* ---- org chart: zoom in and out, and export as an image ---- */
+(function () {
+  var KEY = 'orgZoom', scale = 1;
+  try { scale = parseFloat(localStorage.getItem(KEY)) || 1; } catch (e) {}
+  function els() { return { box: document.getElementById('orgBox'), inner: document.getElementById('orgZoom'), pct: document.getElementById('orgPct') }; }
+  function apply() {
+    var x = els(); if (!x.box || !x.inner) return;
+    scale = Math.max(0.4, Math.min(1.6, scale));
+    x.inner.style.transformOrigin = '0 0';
+    x.inner.style.transform = scale === 1 ? '' : 'scale(' + scale + ')';
+    x.inner.style.width = scale === 1 ? '' : (100 / scale) + '%';
+    x.box.style.height = scale === 1 ? '' : Math.ceil(x.inner.offsetHeight * scale) + 'px';
+    if (x.pct) x.pct.textContent = Math.round(scale * 100) + '%';
+    try { localStorage.setItem(KEY, String(scale)); } catch (e) {}
+  }
+  function set(v) { scale = Math.round(v * 10) / 10; apply(); }
+  function toast(m, err) { var b = document.getElementById('toasts'); if (!b) return; var t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = m; b.appendChild(t); setTimeout(function () { t.remove(); }, 3500); }
+  function load(cb) {
+    if (window.html2canvas) return cb();
+    var s = document.createElement('script'); s.src = '/js/vendor/html2canvas.min.js'; s.onload = cb; s.onerror = function () { toast('Could not load the image tool', true); };
+    document.head.appendChild(s);
+  }
+  function exportImage(btn) {
+    var x = els(); if (!x.inner) return;
+    load(function () {
+      var old = { t: x.inner.style.transform, w: x.inner.style.width, h: x.box.style.height };
+      x.inner.style.transform = ''; x.inner.style.width = ''; x.box.style.height = '';
+      document.body.classList.add('org-exporting');
+      if (btn) btn.disabled = true;
+      window.html2canvas(x.inner, { scale: 2, backgroundColor: '#eef2fb', useCORS: true, logging: false }).then(function (c) {
+        var a = document.createElement('a'); a.download = 'org-chart-' + new Date().toISOString().slice(0, 10) + '.png'; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+        toast('Image saved');
+      }).catch(function () { toast('Could not make the image', true); }).then(function () {
+        document.body.classList.remove('org-exporting');
+        x.inner.style.transform = old.t; x.inner.style.width = old.w; x.box.style.height = old.h; if (btn) btn.disabled = false; apply();
+      });
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-org]'); if (!b) return;
+    var k = b.getAttribute('data-org');
+    if (k === 'in') set(scale + 0.1); else if (k === 'out') set(scale - 0.1); else if (k === 'reset') set(1); else if (k === 'export') exportImage(b);
+  });
+  document.addEventListener('wheel', function (e) {
+    if (!(e.ctrlKey || e.metaKey)) return; var x = els(); if (!x.box || !x.box.contains(e.target)) return;
+    e.preventDefault(); set(scale + (e.deltaY < 0 ? 0.1 : -0.1));
+  }, { passive: false });
+  function watch() {
+    var x = els(); if (!x.inner) return; apply();
+    if (window.ResizeObserver && !x.inner._ro) { x.inner._ro = new ResizeObserver(function () { var y = els(); if (y.box && scale !== 1 && !document.body.classList.contains('org-exporting')) y.box.style.height = Math.ceil(y.inner.offsetHeight * scale) + 'px'; }); x.inner._ro.observe(x.inner); }
+  }
+  document.addEventListener('DOMContentLoaded', watch); document.addEventListener('livewire:initialized', watch);
+  if (document.readyState !== 'loading') watch();
+})();
