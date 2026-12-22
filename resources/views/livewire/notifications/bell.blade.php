@@ -5,19 +5,18 @@
             <div style="display:flex;justify-content:space-between;align-items:center"><h4>Approvals ({{ $waiting->count() }})</h4><a class="btn sm" href="{{ route('approvals') }}">Open All</a></div>
             @forelse ($waiting->take(5) as $i)
                 @if ($i['who'])
-                    <div class="pm pm1" wire:click="$dispatch('peek', { code: '{{ $i['who']->code }}' })" style="cursor:pointer"><x-avatar :employee="$i['who']" class="sm" /><span class="pm1-t"><b>{{ $i['who']->name }}</b> · {{ \Illuminate\Support\Str::limit($i['title'], 40) }}</span></div>
+                    <div class="pm" wire:click="$dispatch('peek', { code: '{{ $i['who']->code }}' })" style="cursor:pointer"><x-avatar :employee="$i['who']" class="sm" /><div style="min-width:0"><b style="display:block">{{ $i['who']->name }}</b><small class="muted">{{ \Illuminate\Support\Str::limit($i['title'].' · '.$i['detail'], 48) }}</small></div></div>
                 @else
-                    <a class="pm pm1" href="{{ $i['url'] }}"><span class="av sm" style="background:var(--pri-l);color:var(--pri)">{{ strtoupper(mb_substr($i['title'], 0, 1)) }}</span><span class="pm1-t"><b>{{ \Illuminate\Support\Str::limit($i['title'], 40) }}</b></span></a>
+                    <a class="pm" href="{{ $i['url'] }}"><span class="av sm" style="background:var(--pri-l);color:var(--pri)">{{ strtoupper(mb_substr($i['title'], 0, 1)) }}</span><div style="min-width:0"><b style="display:block">{{ \Illuminate\Support\Str::limit($i['title'], 40) }}</b><small class="muted">{{ \Illuminate\Support\Str::limit($i['detail'], 48) }}</small></div></a>
                 @endif
             @empty
                 <div class="empty">All caught up.</div>
             @endforelse
             <h4>About You</h4>
             @forelse ($about as $a)
-                <div class="nrow pm1" title="{{ \App\Livewire\Notifications\Bell::tidy($a->detail ?: (string) $a->target, $me->name) }}">
-                    <span class="pm1-t"><b>{{ $a->action }}</b> · {{ \Illuminate\Support\Str::limit(\App\Livewire\Notifications\Bell::tidy($a->detail ?: (string) $a->target, $me->name), 40) }}</span>
-                    @if ($since === null || $a->created_at->gt($since))<i class="ndot"></i>@endif
-                    <small class="muted pm1-w">{{ $a->created_at->diffForHumans(null, true, true) }}</small>
+                <div class="nrow" style="align-items:flex-start;flex-direction:column;gap:1px">
+                    <span><b>{{ $a->action }}</b> @if ($since === null || $a->created_at->gt($since))<i class="ndot"></i>@endif</span>
+                    <span class="muted small">{{ \Illuminate\Support\Str::limit(\App\Livewire\Notifications\Bell::tidy($a->detail ?: (string) $a->target, $me->name), 70) }} · {{ $a->created_at->diffForHumans() }}</span>
                 </div>
             @empty
                 <p class="muted small" style="margin:0">Nothing new in the last 30 days.</p>
