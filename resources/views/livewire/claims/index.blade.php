@@ -47,7 +47,7 @@
                     <tr><td><b>Dental &amp; Optical</b></td><td>RM{{ number_format($dentalAll / 100) }} per confirmed employee per year (prorated for new joiners)</td><td class="muted">Pay and claim, for self only. Submit within {{ $window }} days of the receipt date and hand the original receipt to HR. The excess is borne by the employee.</td></tr>
                     <tr><td><b>Panel Clinics</b></td><td>RM{{ number_format($panelAll / 100) }} per confirmed employee per year</td><td class="muted">Paid directly to the clinic through the HealthMetrics App, so it is not a claim. HR records the visits. See the Benefits page.</td></tr>
                     <tr><td><b>Other Types</b></td><td>No limit</td><td class="muted"></td></tr>
-                    <tr><td><b>Approval Route</b></td><td>Direct manager approves, then HR checks, then HR pays</td><td class="muted">Heads of Department go to the GM, the GM to the CEO. The CEO's claims go straight to HR. If the claimant is in HR, the GM or CEO does the HR check.</td></tr>
+                    <tr><td><b>Approval Route</b></td><td>Direct manager approves, then HR checks, then HR pays</td><td class="muted">Heads of Department go to the GM, the GM to the CEO. The CEO's claims go straight to HR. If the claimant is in HR, the manager's approval is enough: there is no separate HR check, and the GM or CEO pays it.</td></tr>
                     <tr><td><b>Payment</b></td><td>Separate bank transfer</td><td class="muted">HR marks it paid with a payment reference. It is not added to the payslip.</td></tr>
                 </tbody>
             </table></div>

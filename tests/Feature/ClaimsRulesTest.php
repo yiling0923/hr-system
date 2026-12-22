@@ -99,12 +99,15 @@ class ClaimsRulesTest extends TestCase
         // Head's claim: GM or CEO
         $head = $this->submit('Gan Siong Yi');
         Claims::approve($this->emp('Leon Ong'), $head);
-        // HR's own claim is checked by GM/CEO, not HR
+        // HR's own claim: the manager's approval is enough (no separate HR check), then the GM or CEO pays it
         $hr = $this->submit('Ellie');
         Claims::approve($this->emp('Leon Ong'), $hr);
         $hr->refresh();
-        $this->refuses(fn () => Claims::check($this->emp('Ellie'), $hr, '45.50', false), 'claim');
-        Claims::check($this->emp('Ah Fa'), $hr, '45.50', false);
+        $this->assertSame('Awaiting Payment', $hr->status);
+        $this->assertSame(4550, $hr->approved_sen);
+        $this->refuses(fn () => Claims::pay($this->emp('Ellie'), $hr, 'REF1'), 'claim');
+        Claims::pay($this->emp('Ah Fa'), $hr, 'REF1');
+        $this->assertSame('Paid', $hr->fresh()->status);
     }
 
     public function test_reject_needs_a_reason_and_withdraw_only_while_pending(): void

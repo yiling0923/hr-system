@@ -34,7 +34,7 @@ class Claims
         return $me->canApproveClaim($o);
     }
 
-    /** HR checks amount and receipt; an HR person's own claim is checked by the GM or CEO; the CEO's claim goes straight here. */
+    /** HR checks amount and receipt; the CEO's claim goes straight here. An HR person's own claim skips this step (the approval is enough). */
     public static function canCheck(Employee $me, Claim $c): bool
     {
         if ($c->status !== 'Pending HR Check' || $me->is($c->employee)) {
@@ -128,6 +128,14 @@ class Claims
     {
         if (! self::canApprove($me, $c)) {
             self::fail('claim', 'You cannot approve this claim.');
+        }
+        if ($c->employee->isHr()) {
+            // an HR person's own claim has no separate HR check: the approval is enough and it goes straight to payment
+            $c->update(['status' => 'Awaiting Payment', 'manager_by' => $me->id, 'manager_at' => now(), 'checked_by' => $me->id, 'checked_at' => now(),
+                'approved_sen' => self::suggestedSen($c), 'check_note' => 'HR claim: approved by '.$me->name.', no separate check']);
+            Audit::record('Claim Approved By Manager', $c->code, "{$c->employee->name}: RM{$c->rm()} (HR claim, goes straight to payment)", $c->employee, actor: $me);
+
+            return;
         }
         $c->update(['status' => 'Pending HR Check', 'manager_by' => $me->id, 'manager_at' => now()]);
         Audit::record('Claim Approved By Manager', $c->code, "{$c->employee->name}: RM{$c->rm()}", $c->employee, actor: $me);
