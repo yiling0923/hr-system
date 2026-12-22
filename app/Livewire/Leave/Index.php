@@ -564,12 +564,13 @@ class Index extends Component
     /**
      * @return array{weeks: array, bars: array, people: int, day: array}
      */
-    private function calendar(Collection $people): array
+    private function calendar(Collection $people, ?Employee $limitedFor = null): array
     {
         $first = $this->selectedMonth();
         $last = $first->endOfMonth();
         $reqs = LeaveRequest::with('employee')->whereIn('status', ['Pending', 'Approved'])->whereIn('employee_id', $people->pluck('id'))
-            ->when($this->type, fn ($q) => $q->where('type', $this->type))
+            ->when($this->type && ! $limitedFor, fn ($q) => $q->where('type', $this->type))
+            ->when($limitedFor, fn ($q) => $q->where(fn ($w) => $w->where('employee_id', $limitedFor->id)->orWhere('status', 'Approved')))
             ->whereDate('from_on', '<=', $last)->whereDate('to_on', '>=', $first)->get()
             ->when($this->dept !== '', fn ($c) => $c->filter(fn ($r) => (string) $r->employee->department_id === $this->dept))->values();
         $weeks = [];
@@ -684,13 +685,15 @@ class Index extends Component
             : collect();
 
         $birthdayLeft = Leave::isBirthdayMonth($me) ? Leave::birthdayLeft($me) : null;
-        $cal = $this->tab === 'calendar' ? $this->calendar($people) : null;
+        $limited = ! ($me->seesAll() || $me->isHead());   // staff see which department colleagues are away, as names only
+        $cal = $this->tab === 'calendar' ? $this->calendar($limited ? Employee::active()->where('department_id', $me->department_id)->get() : $people, $limited ? $me : null) : null;
         $birthdays = $this->tab === 'birthdays' && $me->seesAll() ? $this->birthdays() : collect();
 
         $everyoneTab = $me->seesAll() || $me->isHead();
 
         return view('livewire.leave.index', [
             'me' => $me,
+            'calLimited' => $limited,
             'mine' => $mine,
             'toApprove' => $toApprove, 'mcQueue' => $mcQueue, 'everyone' => $everyone, 'notices' => $notices,
             'approveCount' => $approveCount,

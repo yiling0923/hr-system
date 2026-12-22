@@ -536,4 +536,18 @@ class LeaveScreensTest extends TestCase
         $this->assertSame('2026-04', $c->get('bdMonth'));
         $c->call('thisBdMonth')->assertSet('month', '2026-05');
     }
+
+    public function test_staff_see_department_colleagues_away_as_names_only(): void
+    {
+        $rex = \App\Models\Employee::where('name', 'Rex')->first();
+        $mate = \App\Models\Employee::where('department_id', $rex->department_id)->where('id', '!=', $rex->id)->where('level', '!=', 'Head of Dept')->firstOrFail();
+        $other = \App\Models\Employee::where('department_id', '!=', $rex->department_id)->where('is_system', false)->firstOrFail();
+        foreach ([[$mate, 'Approved', 'Sick'], [$other, 'Approved', 'Annual']] as [$e, $st, $ty]) {
+            LeaveRequest::create(['code' => 'LV-'.uniqid(), 'employee_id' => $e->id, 'type' => $ty, 'from_on' => '2026-03-17', 'to_on' => '2026-03-17', 'days' => 1, 'status' => $st, 'reason' => 'Private reason']);
+        }
+        $this->signInAs('Rex');
+        $p = Livewire::test(Index::class)->set('tab', 'calendar')->set('calDay', '2026-03-17');
+        $p->assertSee(explode(' ', $mate->name)[0])->assertDontSee($other->name)->assertDontSee('Private reason')->assertDontSee('b-blue">Sick', false);
+        $this->assertTrue($p->viewData('calLimited'));
+    }
 }

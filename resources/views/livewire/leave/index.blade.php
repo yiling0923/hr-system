@@ -58,7 +58,7 @@
                 </div>
                 <div class="tbf" style="margin:0">
                     @if ($departments->isNotEmpty())<select wire:model.live="dept" class="{{ $dept ? 'act' : '' }}"><option value="">All Departments</option>@foreach ($departments as $d)<option value="{{ $d->id }}">{{ $d->name }}</option>@endforeach</select>@endif
-                    <select wire:model.live="type" class="{{ $type ? 'act' : '' }}"><option value="">All Leave Types</option>@foreach ($allTypes as $t)<option>{{ $t }}</option>@endforeach</select>
+                    @unless ($calLimited)<select wire:model.live="type" class="{{ $type ? 'act' : '' }}"><option value="">All Leave Types</option>@foreach ($allTypes as $t)<option>{{ $t }}</option>@endforeach</select>@endunless
                     @if ($type || $dept)<button type="button" class="btn sm" wire:click="clearFilters"><x-ic name="x" :size="14" />Clear</button>@endif
                 </div>
             </div>
@@ -79,16 +79,17 @@
                         @endif
                     @endforeach
                     @foreach ($wb['segs'] as $g)
-                        @php $r = $g['r']; $first = trim(preg_replace('/\(.*?\)/', '', $r->employee->name)); @endphp
-                        <div class="msp {{ $ltone[$r->type] ?? 't-Other' }} {{ $r->status === 'Pending' ? 'pend' : '' }}" style="left:calc({{ $g['c0'] }}*100%/7 + 5px);width:calc({{ $g['c1'] - $g['c0'] + 1 }}*100%/7 - 10px);top:{{ $wb['top'] + $g['lane'] * 24 }}px" title="{{ $r->employee->name }} · {{ $r->type }} leave · {{ $r->from_on->format('j M y') }}{{ $r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : '' }} · {{ $r->status }}" wire:click="pickDay('{{ ($r->from_on->gt($week[0]['date']) ? $r->from_on : $week[0]['date'])->format('Y-m-d') }}')">
-                            @if ($g['left'])<span style="margin-right:6px">◂</span>@endif{{ $first }}@if ($r->half)<span style="opacity:.9;margin-left:6px">· ½ {{ $r->half }}</span>@endif @if ($r->to_on->ne($r->from_on) && $g['c1'] - $g['c0'] >= 2)<span style="opacity:.85;font-weight:600;margin-left:6px">· {{ $r->type }}</span>@endif @if ($g['right'])<span style="margin-left:6px">▸</span>@endif
+                        @php $r = $g['r']; $first = trim(preg_replace('/\(.*?\)/', '', $r->employee->name)); $mask = $calLimited && $r->employee_id !== $me->id; @endphp
+                        <div class="msp {{ $mask ? 't-Other' : ($ltone[$r->type] ?? 't-Other') }} {{ ! $mask && $r->status === 'Pending' ? 'pend' : '' }}" style="left:calc({{ $g['c0'] }}*100%/7 + 5px);width:calc({{ $g['c1'] - $g['c0'] + 1 }}*100%/7 - 10px);top:{{ $wb['top'] + $g['lane'] * 24 }}px" title="{{ $mask ? $r->employee->name.' · away' : $r->employee->name.' · '.$r->type.' leave · '.$r->from_on->format('j M y').($r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : '').' · '.$r->status }}" wire:click="pickDay('{{ ($r->from_on->gt($week[0]['date']) ? $r->from_on : $week[0]['date'])->format('Y-m-d') }}')">
+                            @if ($g['left'])<span style="margin-right:6px">◂</span>@endif{{ $first }}@if ($r->half && ! $mask)<span style="opacity:.9;margin-left:6px">· ½ {{ $r->half }}</span>@endif @if (! $mask && $r->to_on->ne($r->from_on) && $g['c1'] - $g['c0'] >= 2)<span style="opacity:.85;font-weight:600;margin-left:6px">· {{ $r->type }}</span>@endif @if ($g['right'])<span style="margin-left:6px">▸</span>@endif
                         </div>
                     @endforeach
                 </div>
             @endforeach
             <div class="leg2">
+                @if ($calLimited)<span class="muted">Your department: colleagues who are away. Only names are shown.</span>@else
                 @foreach ($allTypes as $t)<span><i class="{{ $ltone[$t] }}"></i>{{ $t }}</span>@endforeach
-                <span><i class="pendkey"></i>Pending (Faded)</span><span><i class="holkey"></i>Public Holiday</span>
+                <span><i class="pendkey"></i>Pending (Faded)</span>@endif<span><i class="holkey"></i>Public Holiday</span>
             </div>
         </div>
         @php $di = $calDayInfo; @endphp
@@ -102,10 +103,11 @@
                         <tr wire:key="dd{{ $r->id }}">
                             <td><span class="who"><x-avatar :employee="$r->employee" /><b>{{ $r->employee->name }}</b></span></td>
                             <td>{{ $r->employee->department->name ?? '—' }}</td>
+                            @if ($calLimited && $r->employee_id !== $me->id)<td colspan="4" class="muted">Away</td>@else
                             <td><span class="badge b-blue">{{ $r->type }}</span>@if ($r->half) <span class="badge b-grey">½ {{ $r->half }}</span>@endif</td>
                             <td style="white-space:nowrap">{{ $r->from_on->format('j M y') }}{{ $r->to_on->ne($r->from_on) ? ' – '.$r->to_on->format('j M y') : '' }}</td>
                             <td>{{ rtrim(rtrim(number_format($r->days, 1), '0'), '.') }}</td>
-                            <td><span class="badge {{ $r->badge() }}">{{ $r->label() }}</span></td>
+                            <td><span class="badge {{ $r->badge() }}">{{ $r->label() }}</span></td>@endif
                         </tr>
                     @endforeach
                     </tbody>
