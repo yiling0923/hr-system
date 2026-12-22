@@ -27,6 +27,19 @@ class Index extends Component
     #[Url(except: '')]
     public string $new = '';
 
+    /** The onboarding whose full checklist is open in the pop-up. */
+    public ?int $checkId = null;
+
+    public function openChecklist(int $id): void
+    {
+        $this->checkId = $id;
+    }
+
+    public function closeChecklist(): void
+    {
+        $this->checkId = null;
+    }
+
     public function dismissBanner(): void
     {
         $this->new = '';
@@ -149,6 +162,7 @@ class Index extends Component
 
         return view('livewire.onboarding.index', [
             'me' => $me,
+            'check' => $this->checkId ? $all->first(fn ($o) => $o->id === $this->checkId) : null,
             'banner' => $this->new ? $all->first(fn ($o) => $o->employee->code === $this->new) : null,
             'open' => $all->where('status', 'Open')->values(),
             'done' => $all->where('status', 'Completed')->filter(fn ($o) => $o->completed_at && $o->completed_at->gte(now()->subDays(self::SHOW_COMPLETED_DAYS)))->values(),
