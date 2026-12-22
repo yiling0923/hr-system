@@ -14,9 +14,9 @@
     </div>
 
     <div class="tabs">
+        @if ($canAll)<a class="{{ $tab === 'all' ? 'on' : '' }}" wire:click="setTab('all')">All Claims</a>@endif
         <a class="{{ $tab === 'my' ? 'on' : '' }}" wire:click="setTab('my')">My Claims</a>
         <a class="{{ $tab === 'review' ? 'on' : '' }}" wire:click="setTab('review')">To Action @if ($review->count())<span class="badge b-amber">{{ $review->count() }}</span>@endif</a>
-        @if ($canAll)<a class="{{ $tab === 'all' ? 'on' : '' }}" wire:click="setTab('all')">All Claims</a>@endif
         @if ($seesAll)<a class="{{ $tab === 'rules' ? 'on' : '' }}" wire:click="setTab('rules')">Rules</a>@endif
     </div>
 

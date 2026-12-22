@@ -8,10 +8,10 @@
     </div>
 
     <div class="tabs">
-        <a class="{{ $tab === 'my' ? 'on' : '' }}" wire:click="setTab('my')">{{ $subject->is($me) ? 'My Benefits' : $subject->name }}</a>
-        <a class="{{ $tab === 'policy' ? 'on' : '' }}" wire:click="setTab('policy')">Policy</a>
-        @if ($seesAll)<a class="{{ $tab === 'visits' ? 'on' : '' }}" wire:click="setTab('visits')">Panel Visits</a>@endif
         @if ($seesAll)<a class="{{ $tab === 'everyone' ? 'on' : '' }}" wire:click="setTab('everyone')">Everyone</a>@endif
+        <a class="{{ $tab === 'my' ? 'on' : '' }}" wire:click="setTab('my')">{{ $subject->is($me) ? 'My Benefits' : $subject->name }}</a>
+        @if ($seesAll)<a class="{{ $tab === 'visits' ? 'on' : '' }}" wire:click="setTab('visits')">Panel Visits</a>@endif
+        <a class="{{ $tab === 'policy' ? 'on' : '' }}" wire:click="setTab('policy')">Policy</a>
     </div>
 
     @if ($tab === 'my')
