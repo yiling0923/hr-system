@@ -109,7 +109,7 @@
                 @if (in_array($s, ['Rejected', 'Withdrawn'], true))
                     <div class="note"><x-ic name="alert" :size="14" /> {{ $v->label() }}{{ $v->reject_reason ? ': '.$v->reject_reason : '' }}</div>
                 @else
-                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 12px">{!! $step(1, 'Manager Approves', $d1, $s === 'Pending Manager') !!}<span class="muted">→</span>{!! $step(2, 'HR Checks', $d2, $s === 'Pending HR Check') !!}<span class="muted">→</span>{!! $step(3, 'HR Pays', $d3, $s === 'Awaiting Payment') !!}</div>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 12px">{!! $step(1, 'Manager Approves', $d1, $s === 'Pending Manager') !!}<span class="muted">→</span>@unless ($v->employee->isHr()){!! $step(2, 'HR Checks', $d2, $s === 'Pending HR Check') !!}<span class="muted">→</span>@endunless{!! $step($v->employee->isHr() ? 2 : 3, 'HR Pays', $d3, $s === 'Awaiting Payment') !!}</div>
                 @endif
                 <dl class="kv">
                     <dt>Employee</dt><dd>{{ $v->employee->name }} · {{ $v->employee->code }}</dd>

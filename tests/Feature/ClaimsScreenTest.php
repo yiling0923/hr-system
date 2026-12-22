@@ -49,7 +49,7 @@ class ClaimsScreenTest extends TestCase
         Livewire::test(Index::class)->call('openNew')->set('nAmount', '45.50')->set('nDescription', 'Taxi')->set('nReceipt', UploadedFile::fake()->create('r.pdf', 10, 'application/pdf'))->call('sendNew')->assertHasNoErrors();
         $c = Claim::first();
         $this->assertSame('Pending Manager', $c->status);
-        $this->get(route('claims.receipt', $c))->assertOk();
+        $this->get(route('claims.receipt', $c))->assertOk()->assertHeader('content-disposition', 'inline; filename=r.pdf');
 
         $this->signInAs('Wilson Chia');                                   // a colleague: no access
         $this->get(route('claims.receipt', $c))->assertForbidden();

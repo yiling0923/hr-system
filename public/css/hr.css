@@ -983,3 +983,4 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .tl2 span{justify-content:flex-start;padding-top:12px;min-height:76px}
 .card:has(>.tw)>:not(.tw){margin-left:12px!important;margin-right:12px!important}
 .rules-t{table-layout:fixed;width:100%}.rules-t th:nth-child(1){width:200px}.rules-t th:nth-child(2){width:38%}.rules-t td:first-child b{white-space:nowrap}
+.stp{border-color:#8497c2}.stp.cu{border-color:var(--pri)}.stp.dn{border-color:#6fae86}

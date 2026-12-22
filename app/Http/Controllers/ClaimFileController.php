@@ -18,9 +18,9 @@ class ClaimFileController extends Controller
         $me = Auth::user()->employee;
         abort_unless(Claims::canSee($me, $claim), 403);
         abort_unless($claim->receipt_path && Storage::disk('local')->exists($claim->receipt_path), 404);
-        Audit::record('Receipt Downloaded', $claim->code, $claim->employee->name, $claim->employee);
+        Audit::record('Receipt Opened', $claim->code, $claim->employee->name, $claim->employee);
 
-        return Storage::disk('local')->download($claim->receipt_path, $claim->receipt_name ?: 'receipt.pdf');
+        return Storage::disk('local')->response($claim->receipt_path, $claim->receipt_name ?: 'receipt.pdf', [], 'inline');
     }
 
     /** The panel's official letter for a further check-up or test: the person and HR, GM, CEO. */
@@ -29,8 +29,8 @@ class ClaimFileController extends Controller
         $me = Auth::user()->employee;
         abort_unless($visit->employee_id === $me->id || $me->seesAll(), 403);
         abort_unless($visit->letter_path && Storage::disk('local')->exists($visit->letter_path), 404);
-        Audit::record('Panel Letter Downloaded', $visit->employee->code, $visit->employee->name, $visit->employee);
+        Audit::record('Panel Letter Opened', $visit->employee->code, $visit->employee->name, $visit->employee);
 
-        return Storage::disk('local')->download($visit->letter_path, $visit->letter_name ?: 'letter.pdf');
+        return Storage::disk('local')->response($visit->letter_path, $visit->letter_name ?: 'letter.pdf', [], 'inline');
     }
 }
