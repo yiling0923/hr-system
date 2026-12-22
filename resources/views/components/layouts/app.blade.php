@@ -11,6 +11,7 @@
 </head>
 <body>
 @php $me = auth()->user()->employee; $badges = \App\Support\Nav::badges($me); @endphp
+<div class="navbk" id="navbk"></div>
 <div class="layout" id="layout">
     <aside class="side" id="side">
         <div class="logo"><i>{{ \App\Support\Company::initials() }}</i><div>{{ \App\Support\Company::product() }}<small>{{ \App\Support\Company::tagline() }}</small></div></div>

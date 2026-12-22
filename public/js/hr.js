@@ -18,6 +18,8 @@
   });
   document.addEventListener('click', function (e) {
     var t = e.target;
+    var phone = window.matchMedia('(max-width: 860px)').matches;
+    if (phone && (t.closest('#railBtn') || t.closest('#navbk') || (t.closest('#side') && t.closest('.nav a')))) { document.body.classList.toggle('nav-open', !!t.closest('#railBtn') && !document.body.classList.contains('nav-open')); return; }
     if (t.closest('#railBtn')) { setRail(!document.getElementById('side').classList.contains('rail')); return; }
     var pop = document.getElementById('mePop');
     if (pop) {
