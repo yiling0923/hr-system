@@ -175,9 +175,9 @@ document.addEventListener('click', function (e) {
   }
 
   function highlight(ix) {
-    var rows = pop.querySelectorAll('.cs-o'); if (!rows.length) return;
+    var rows = pop.querySelectorAll('.cs-o:not(.hid)'); if (!rows.length) return;
     activeIx = Math.max(0, Math.min(rows.length - 1, ix));
-    rows.forEach(function (r, k) { r.classList.toggle('act', k === activeIx); });
+    pop.querySelectorAll('.cs-o').forEach(function (r) { r.classList.remove('act'); }); rows.forEach(function (r, k) { r.classList.toggle('act', k === activeIx); });
     rows[activeIx].scrollIntoView({ block: 'nearest' });
   }
 
@@ -194,13 +194,25 @@ document.addEventListener('click', function (e) {
       r.firstChild.textContent = o.text;
       list.appendChild(r);
     });
+    var q = null;
+    if (sel.options.length > 7) {
+      q = document.createElement('input'); q.type = 'text'; q.className = 'cs-s'; q.placeholder = 'Type to search…'; q.autocomplete = 'off';
+      q.addEventListener('input', function () {
+        var t = q.value.trim().toLowerCase(), n = 0;
+        list.querySelectorAll('.cs-o').forEach(function (r) { var hit = !t || r.textContent.toLowerCase().indexOf(t) !== -1; r.classList.toggle('hid', !hit); if (hit) n++; });
+        var none = list.querySelector('.cs-none'); if (none) none.remove();
+        if (!n) { var d = document.createElement('div'); d.className = 'cs-none'; d.textContent = 'No match'; list.appendChild(d); }
+        highlight(0);
+      });
+      pop.appendChild(q);
+    }
     pop.appendChild(list); document.body.appendChild(pop);
     var rc = b.getBoundingClientRect();
     pop.style.minWidth = rc.width + 'px';
     var h = pop.offsetHeight, below = window.innerHeight - rc.bottom - 10;
     pop.style.left = Math.max(8, Math.min(rc.left, window.innerWidth - pop.offsetWidth - 8)) + 'px';
     pop.style.top = (below >= Math.min(h, 240) || rc.top < h ? rc.bottom + 4 : Math.max(8, rc.top - h - 4)) + 'px';
-    highlight(sel.selectedIndex); pop.focus();
+    highlight(sel.selectedIndex >= 0 ? Array.prototype.indexOf.call(pop.querySelectorAll('.cs-o:not(.hid)'), pop.querySelector('.cs-o.on')) : 0); (q || pop).focus();
   }
 
   document.addEventListener('click', function (e) {
@@ -220,7 +232,7 @@ document.addEventListener('click', function (e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var s = openFor; close(); var b2 = s && btnOf(s); if (b2) b2.focus(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); highlight(activeIx + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(activeIx - 1); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var rows = pop.querySelectorAll('.cs-o'); if (rows[activeIx]) choose(openFor, +rows[activeIx].dataset.i); }
+    else if (e.key === 'Enter' || (e.key === ' ' && !(e.target.classList && e.target.classList.contains('cs-s')))) { e.preventDefault(); var rows = pop.querySelectorAll('.cs-o:not(.hid)'); if (rows[activeIx]) choose(openFor, +rows[activeIx].dataset.i); }
   }, true);
 
   window.addEventListener('resize', close);

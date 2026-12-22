@@ -984,3 +984,5 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .card:has(>.tw)>:not(.tw){margin-left:12px!important;margin-right:12px!important}
 .rules-t{table-layout:fixed;width:100%}.rules-t th:nth-child(1){width:200px}.rules-t th:nth-child(2){width:38%}.rules-t td:first-child b{white-space:nowrap}
 .stp{border-color:#8497c2}.stp.cu{border-color:var(--pri)}.stp.dn{border-color:#6fae86}
+.cs-s{width:100%;height:30px;margin:0 0 6px;padding:0 10px;border:1.5px solid #aebbd9;border-radius:8px;font:inherit;font-size:13px;outline:none;box-sizing:border-box}
+.cs-s:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-l)}.cs-o.hid{display:none}.cs-none{padding:8px 10px;color:var(--muted);font-size:13px}
