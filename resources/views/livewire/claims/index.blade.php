@@ -178,7 +178,7 @@
                 <p class="small muted" style="margin-top:0">Look at the receipt: <a class="lnk" href="{{ route('claims.receipt', $checking) }}" target="_blank">open it</a>. Check that the amount and date match.</p>
                 <div class="fld"><label>Approved Amount (RM)<span class="req">*</span></label><input wire:model="cApproved" inputmode="decimal">@error('cApproved')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @if ($checking->isDental())
-                    <label class="chk"><input type="checkbox" wire:model="cOriginal"> The original receipt reached HR</label>@error('cOriginal')<div class="ferr">{{ $message }}</div>@enderror
+                    <label class="ackbox"><input type="checkbox" wire:model="cOriginal"> <span><b>The original receipt reached HR</b><small>Required for dental and optical claims. Tick when HR holds the paper receipt.</small></span></label>@error('cOriginal')<div class="ferr">{{ $message }}</div>@enderror
                 @endif
                 <div class="fld" style="margin-top:10px"><label>Note (Required If Less Than Claimed)</label><input wire:model="cNote" maxlength="200">@error('cNote')<div class="ferr">{{ $message }}</div>@enderror</div>
             </div>

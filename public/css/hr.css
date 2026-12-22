@@ -973,3 +973,8 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .fp-st.now,.fp-st.done{color:var(--text);font-weight:600}
 .fp-ln{flex:1;height:2px;background:#c3d0ea;margin:10px -22px 0}.fp-ln.on{background:#2f6bff}
 .fp-acts{display:flex;gap:8px;flex-wrap:wrap}
+
+.ackbox{display:flex;align-items:flex-start;gap:10px;background:#ffeec2;border:1.5px solid #e0b64a;color:#6b4300;border-radius:10px;padding:10px 12px;cursor:pointer;margin-top:2px}
+.ackbox input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:#b45309}
+.ackbox b{display:block;font-size:13.5px}.ackbox small{display:block;font-size:12px;margin-top:2px;color:#7a5a1c}
+.ackbox:has(input:checked){background:#dcf5e5;border-color:#6cc58d;color:#14532d}.ackbox:has(input:checked) small{color:#2f6b45}
