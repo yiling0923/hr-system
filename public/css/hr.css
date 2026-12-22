@@ -1087,3 +1087,7 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .ann-ok{display:inline-flex;align-items:center;gap:4px;color:#15803d;font-weight:600;font-size:12.5px;background:#dcfce7;border-radius:99px;padding:3px 10px}
 .ann-rh{font-weight:600;margin-bottom:6px;color:#b45309}
 .ann-rh.ok{color:#15803d}
+
+/* sidebar: a little tighter again */
+.nav a{padding:5px 12px;margin:1px 0}
+.nav .ng,.ng{margin-top:6px}
