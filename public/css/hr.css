@@ -997,3 +997,5 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .bar .srch{background:#dbe5f8;border:1px solid #aebbd9}.bar .srch:hover{border-color:#8499c7}.bar .srch kbd{background:#eef3fc;border-color:#aebbd9}
 .mainwrap .main{padding-top:18px}
 .bar .srch{white-space:nowrap;overflow:hidden}.bar .srch kbd{flex:none;white-space:nowrap}
+.bar .srch{padding-top:7px;padding-bottom:7px}
+.mainwrap .main{padding-top:26px}
