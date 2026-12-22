@@ -44,7 +44,7 @@
                     </div>
                 </div>
                 <div class="tw">
-                    <table class="cmp att">
+                    <table class="cmp at-today">
                         <thead><tr><th>ID</th><th>Employee</th><th>Department</th><th>Status</th><th>Check In</th><th>Check Out</th><th>Hours</th><th></th></tr></thead>
                         <tbody>
                         @foreach ($rows as $row)
@@ -163,7 +163,7 @@
                 </div>
             </div>
             <div class="tw">
-                <table class="cmp sum">
+                <table class="cmp at-sum">
                     <thead><tr><th>ID</th><th>Employee</th><th>Department</th><th>Working Days</th><th>Present</th><th>Late</th><th>Absent</th><th>Short</th><th>Leave</th><th>Hours Worked</th><th>Rate</th><th></th></tr></thead>
                     <tbody>
                     @forelse ($summary as $row)
