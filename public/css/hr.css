@@ -1095,3 +1095,11 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 /* announcements: keep the line breaks that HR typed */
 .ann-b{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .ann-body{white-space:pre-line}
+
+/* dashboard: Today card */
+.today-c{border-radius:12px;padding:12px;background:#f1f5fb;border:1px solid #dde6f5}
+.today-c.am{background:#fff8e6;border-color:#f6e3b0}.today-c.ok{background:#ecfaf1;border-color:#cdeedb}.today-c.gr{background:#f3f4f7;border-color:#e1e4ea}.today-c.bl{background:#eaf2ff;border-color:#cfe0fb}
+.today-s{display:flex;align-items:center;gap:12px}.today-s>div{flex:1}.today-s small,.today-t small{display:block;font-size:11.5px;color:#6b7280}.today-s b{font-size:17px}
+.today-ic{width:38px;height:38px;border-radius:10px;background:#fff;display:grid;place-items:center;color:#1d4ed8;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.am .today-ic{color:#b45309}.ok .today-ic{color:#15803d}.gr .today-ic{color:#6b7280}
+.today-t{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.today-t>div{background:#fff;border-radius:9px;padding:7px 12px}.today-t b{font-size:17px}

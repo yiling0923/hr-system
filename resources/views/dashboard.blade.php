@@ -22,7 +22,11 @@
         <div class="grid g2">
             <div class="card">
                 <h3>Today</h3>
-                <div class="li"><div class="t"><b>{{ $mine['status'] }}</b><small>In {{ $mine['record']?->check_in ? substr($mine['record']->check_in, 0, 5) : '—' }} · Out {{ $mine['record']?->check_out ? substr($mine['record']->check_out, 0, 5) : '—' }}</small></div><a class="btn sm" href="{{ route('attendance') }}"><x-ic name="clock" :size="14" />Attendance</a></div>
+                @php $st = (string) $mine['status']; $tone = str_contains($st, 'Late') || str_contains($st, 'Short') ? 'am' : (str_contains($st, 'Not') || str_contains($st, 'Absent') ? 'gr' : (str_contains($st, 'Leave') ? 'bl' : 'ok')); @endphp
+                <div class="today-c {{ $tone }}">
+                    <div class="today-s"><span class="today-ic"><x-ic name="clock" :size="20" /></span><div><small>Your Status</small><b>{{ $st }}</b></div><a class="btn sm {{ $tone === 'gr' ? 'pri' : '' }}" href="{{ route('attendance') }}">Attendance</a></div>
+                    <div class="today-t"><div><small>Check In</small><b>{{ $mine['record']?->check_in ? substr($mine['record']->check_in, 0, 5) : '—' }}</b></div><div><small>Check Out</small><b>{{ $mine['record']?->check_out ? substr($mine['record']->check_out, 0, 5) : '—' }}</b></div></div>
+                </div>
                 @if ($waiting->isNotEmpty())
                     <h3 style="margin-top:18px">For You</h3>
                     @include('partials.inbox-rows', ['rows' => $waiting->take(5)])
