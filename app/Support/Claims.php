@@ -46,11 +46,15 @@ class Claims
 
     public static function canPay(Employee $me, Claim $c): bool
     {
-        if ($c->status !== 'Awaiting Payment' || $me->is($c->employee)) {
+        if ($c->status !== 'Awaiting Payment') {
             return false;
         }
+        // HR pays claims, including an HR person's own claim (the manager has already approved it); the GM and CEO may pay an HR person's claim too
+        if ($c->employee->isHr()) {
+            return $me->isHr() || $me->isGm() || $me->isCeo();
+        }
 
-        return $c->employee->isHr() ? ($me->isGm() || $me->isCeo()) : $me->isHr();
+        return ! $me->is($c->employee) && $me->isHr();
     }
 
     public static function canWithdraw(Employee $me, Claim $c): bool

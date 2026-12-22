@@ -105,8 +105,8 @@ class ClaimsRulesTest extends TestCase
         $hr->refresh();
         $this->assertSame('Awaiting Payment', $hr->status);
         $this->assertSame(4550, $hr->approved_sen);
-        $this->refuses(fn () => Claims::pay($this->emp('Ellie'), $hr, 'REF1'), 'claim');
-        Claims::pay($this->emp('Ah Fa'), $hr, 'REF1');
+        $this->refuses(fn () => Claims::pay($this->emp('Rex'), $hr, 'REF1'), 'claim');
+        Claims::pay($this->emp('Ellie'), $hr, 'REF1');   // HR may pay their own claim
         $this->assertSame('Paid', $hr->fresh()->status);
     }
 

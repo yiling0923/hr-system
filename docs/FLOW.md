@@ -86,7 +86,7 @@ Contract signed → ID & documents collected → **Employee information form sen
 
 - Types: **Travel & transport, Meals & entertainment, Dental & optical, Office & other**. **Receipt required.** Dental & optical follows the medical benefit rules in section 7b.
 - Route: **employee submits → direct manager approves → HR checks (amount and receipt) → HR pays by bank transfer** and records the payment reference. Paid separately, **not on the payslip**.
-- Exceptions: a Head's claim goes to the **GM**, the GM's to the **CEO**, the **CEO's goes straight to HR**, an **HR person's own claim needs only the manager's approval (no separate HR check), then the GM/CEO pays it**. Nobody approves their own claim.
+- Exceptions: a Head's claim goes to the **GM**, the GM's to the **CEO**, the **CEO's goes straight to HR**, an **HR person's own claim needs only the manager's approval (no separate HR check), then HR pays it as usual**. Nobody approves their own claim.
 - Anyone checking can **reject with a reason** (the employee sees it). The employee can **withdraw** while pending.
 - Seen by: the owner, the approving manager, HR, GM, CEO.
 
