@@ -19,7 +19,7 @@
     @unless ($me->isSystem())<livewire:announcements.card />@endunless
 
     @if (! $mgr)
-        <div class="grid g2" style="align-items:start">
+        <div style="display:grid;gap:var(--gap,14px);grid-template-columns:1fr">
             <div class="card">
                 <h3>Today</h3>
                 @php $st = (string) $mine['status']; $tone = str_contains($st, 'Late') || str_contains($st, 'Short') ? 'am' : (str_contains($st, 'Not') || str_contains($st, 'Absent') ? 'gr' : (str_contains($st, 'Leave') ? 'bl' : 'ok')); @endphp
