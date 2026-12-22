@@ -1274,3 +1274,32 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   table.cards.cmp:not(.lv) td[data-l="Status"] .small,table.cards.cmp:not(.lv) td[data-l="Status"] .muted,table.cards.cmp:not(.lv) td[data-l="Status"] div{display:none}
   table.cards.cmp:not(.lv) td[data-l="Type"]{white-space:normal}
 }
+
+/* phone: Attendance as short cards */
+@media(max-width:860px){
+  table.cards.att td[data-l="Employee"]{order:1;flex:1 1 120px;min-width:120px}
+  table.cards.att td[data-l="Status"]{order:2;margin-left:auto}
+  table.cards.att td[data-l="ID"]{order:3;font-size:11.5px}
+  table.cards.att td[data-l="Department"]{order:4;font-size:12.5px;color:var(--muted);flex:1 1 auto}
+  table.cards.att td[data-l="Check In"]{order:5;font-size:12.5px}
+  table.cards.att td[data-l="Check In"]::before{display:inline!important;content:"In ";color:var(--muted)}
+  table.cards.att td[data-l="Check Out"]{order:6;font-size:12.5px}
+  table.cards.att td[data-l="Check Out"]::before{display:inline!important;content:"Out ";color:var(--muted)}
+  table.cards.att td[data-l="Hours"]{order:7;font-size:12.5px;color:var(--muted)}
+  table.cards.att td[data-l=""]:last-child{order:8;margin-left:auto}
+  /* team summary */
+  table.cards.sum td[data-l="Employee"]{order:1;flex:1 1 120px;min-width:120px}
+  table.cards.sum td[data-l="Rate"]{order:2;margin-left:auto;font-weight:700}
+  table.cards.sum td[data-l="ID"],table.cards.sum td[data-l="Department"],table.cards.sum td[data-l="Working Days"],table.cards.sum td[data-l="Hours Worked"]{display:none!important}
+  table.cards.sum td[data-l="Present"],table.cards.sum td[data-l="Late"],table.cards.sum td[data-l="Absent"],table.cards.sum td[data-l="Short"],table.cards.sum td[data-l="Leave"]{order:3;font-size:12.5px}
+  table.cards.sum td[data-l="Present"]::before,table.cards.sum td[data-l="Late"]::before,table.cards.sum td[data-l="Absent"]::before,table.cards.sum td[data-l="Short"]::before,table.cards.sum td[data-l="Leave"]::before{display:inline!important;content:attr(data-l) " ";color:var(--muted)}
+  table.cards.sum td[data-l=""]:last-child{order:4;margin-left:auto}
+}
+@media(max-width:860px){
+  table.cards.sum td::before,table.cards.att td::before{max-width:none!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;font-size:inherit!important;white-space:nowrap}
+}
+@media(max-width:860px){
+  table.cards.sum td[data-l="Present"],table.cards.sum td[data-l="Late"],table.cards.sum td[data-l="Absent"],table.cards.sum td[data-l="Short"],table.cards.sum td[data-l="Leave"]{display:inline-flex!important;align-items:center;gap:4px;overflow:visible}
+  table.cards.sum td[data-l="Present"]::before,table.cards.sum td[data-l="Late"]::before,table.cards.sum td[data-l="Absent"]::before,table.cards.sum td[data-l="Short"]::before,table.cards.sum td[data-l="Leave"]::before{display:inline-block!important;flex:none;max-width:none!important;width:auto}
+}
+@media(max-width:860px){table.cards .nb{margin:0!important;padding:0!important;display:inline-flex;position:static!important}}
