@@ -1435,8 +1435,14 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 
 /* pop-ups: title, fields and buttons share one left edge, and less empty space under the title */
 @media(min-width:861px){
-  .mdl .mh{padding:18px 24px 2px!important}
-  .mdl .mb{padding:8px 24px 6px!important}
-  .mdl .mf{padding:10px 24px 18px!important}
+  .mdl .mh{padding:12px 16px 0!important;gap:8px!important}
+  .mdl .mb{padding:6px 16px 4px!important}
+  .mdl .mf{padding:6px 16px 12px!important}
+  .mdl .fld{margin-bottom:7px}.mdl .fld label{margin-bottom:2px}
+  .mdl .row2{gap:10px}
+  .mdl .note,.mdl .lv-to,.mdl .ackbox{margin-bottom:8px!important}
+  .mdl .mh h3{font-size:17px}
   .mdl .mb>p:first-child{margin-top:0}
 }
+.mdl .mb>:last-child,.mdl .mb>.fld:last-child{margin-bottom:0}
+.mdl .mb>.row2:last-child .fld,.mdl .mb>.row2:last-child{margin-bottom:0}
