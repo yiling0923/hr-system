@@ -1309,7 +1309,7 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   .tl2 small{font-size:10.5px}
   .tl2 span{padding-left:4px;padding-right:4px}
   .mdl .mh{padding:14px 16px}.mdl .mb{padding:12px 16px}.mdl .mf{padding:10px 16px;position:sticky;bottom:0;background:#fff}
-  .mdl input,.mdl select,.mdl textarea{font-size:16px}
+
 }
 @media(max-width:860px){.ov{align-items:center}.ov.top{align-items:flex-start}.mdl,.mdl.wide{margin:auto;max-height:90vh}}
 
@@ -1423,3 +1423,12 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   table.cards.lv td[data-l=""]:last-child .acts{display:flex;gap:6px;justify-content:flex-end}
 }
 @media(max-width:860px){table.cards.cmp td[data-l="Status"]{justify-self:stretch!important}}
+
+/* phone: every field uses the same text size, including date, time and file boxes */
+@media(max-width:860px){
+  input,select,textarea,.cs-b{font-size:13.5px!important}
+  input[type=date],input[type=time],input[type=month],input[type=datetime-local]{font-size:13.5px!important;font-family:inherit;min-height:38px}
+  input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{font-size:13.5px}
+  input[type=file]{font-size:13px!important;padding:6px 8px!important}
+  input[type=file]::file-selector-button{font:600 12.5px system-ui;padding:5px 10px;margin-right:8px;border:1px solid #9fb4e8;background:#fff;color:#1d3a8a;border-radius:8px}
+}
