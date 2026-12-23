@@ -1395,3 +1395,31 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   table.cards.pr td[data-l="People"]::before,table.cards.pr td[data-l="Gross Pay"]::before,table.cards.pr td[data-l="Net Pay"]::before{display:block!important;font-size:11px;font-weight:400;color:var(--muted);margin-bottom:1px;content:attr(data-l)}
 }
 @media(max-width:860px){table.cards.pr td[data-l="People"],table.cards.pr td[data-l="Gross Pay"],table.cards.pr td[data-l="Net Pay"]{align-items:flex-start}}
+
+/* phone: Claims and Leave cards (option A): details on top, status left and buttons right in a footer */
+@media(max-width:860px){
+  table.cards.cmp tr{display:grid!important;grid-template-columns:auto auto 1fr;column-gap:0!important;row-gap:0!important;padding:10px 14px 8px!important;align-items:center}
+  table.cards.cmp td{margin:0!important;order:unset!important}
+  /* claims */
+  table.cards.cmp:not(.lv) tr{grid-template-areas:"emp emp emp" "det det amt" "id type date" "stat stat acts"}
+  table.cards.cmp:not(.lv) td[data-l="Employee"]{grid-area:emp;padding-bottom:4px!important}
+  table.cards.cmp:not(.lv) td[data-l="Details"]{grid-area:det;font-weight:600;font-size:14.5px;width:auto!important;flex:none}
+  table.cards.cmp:not(.lv) td[data-l="Amount"]{grid-area:amt;justify-self:end;font-size:15px;padding-left:10px!important}
+  table.cards.cmp:not(.lv) td[data-l="ID"]{grid-area:id;padding:2px 10px 0 0!important}
+  table.cards.cmp:not(.lv) td[data-l="Type"]{grid-area:type;padding:2px 10px 0 0!important}
+  table.cards.cmp:not(.lv) td[data-l="Expense Date"]{grid-area:date;padding-top:2px!important}
+  table.cards.cmp:not(.lv) td[data-l="Status"]{grid-area:stat;justify-self:start;margin-top:9px!important;padding-top:9px!important;border-top:1px solid #eef1f7!important;align-self:stretch;display:flex!important;align-items:center;width:auto!important}
+  table.cards.cmp:not(.lv) td[data-l=""]:last-child{grid-area:acts;justify-self:stretch;margin-top:9px!important;padding-top:9px!important;border-top:1px solid #eef1f7!important;display:flex!important;justify-content:flex-end;gap:6px}
+  /* leave */
+  table.cards.lv tr{grid-template-areas:"emp emp typ" "from to days" "rsn rsn rsn" "stat stat acts"}
+  table.cards.lv td[data-l="Employee"]{grid-area:emp;min-width:0!important;font-weight:600}
+  table.cards.lv td[data-l="Type"]{grid-area:typ;justify-self:end}
+  table.cards.lv td[data-l="From"]{grid-area:from;padding:4px 0 0!important}
+  table.cards.lv td[data-l="To"]{grid-area:to;padding:4px 0 0 8px!important}
+  table.cards.lv td[data-l="Days"]{grid-area:days;padding:4px 0 0 8px!important}
+  table.cards.lv td[data-l="Reason"]{grid-area:rsn;width:auto!important;flex:none;padding-top:4px!important;font-size:13px}
+  table.cards.lv td[data-l="Status"]{grid-area:stat;justify-self:start;margin-top:9px!important;padding-top:9px!important;border-top:1px solid #eef1f7!important;align-self:stretch;display:flex!important;align-items:center;width:auto!important}
+  table.cards.lv td[data-l=""]:last-child{grid-area:acts;justify-self:stretch;margin-top:9px!important;padding-top:9px!important;border-top:1px solid #eef1f7!important;display:flex!important;justify-content:flex-end;gap:6px}
+  table.cards.lv td[data-l=""]:last-child .acts{display:flex;gap:6px;justify-content:flex-end}
+}
+@media(max-width:860px){table.cards.cmp td[data-l="Status"]{justify-self:stretch!important}}
