@@ -1446,3 +1446,9 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 }
 .mdl .mb>:last-child,.mdl .mb>.fld:last-child{margin-bottom:0}
 .mdl .mb>.row2:last-child .fld,.mdl .mb>.row2:last-child{margin-bottom:0}
+
+/* sharp notice boxes in the probation pop-ups: each decision has its own colour */
+.note.ok{background:#dcf5e5;border-color:#6cc58d;color:#14532d}
+.note.bad{background:#fde4e4;border-color:#e08a8a;color:#7f1d1d}
+.note.pur{background:#ece6ff;border-color:#b9a6f2;color:#44238f}
+.mdl .note{display:flex;align-items:flex-start;gap:8px;border-width:1.5px;margin-bottom:10px}.mdl .note>svg{flex:none;margin-top:1px}.mdl .note>span{flex:1;min-width:0}
