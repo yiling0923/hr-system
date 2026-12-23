@@ -1467,3 +1467,6 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   .sg-sec>.sg-r:first-of-type{border-top:0}
 }
 @media(min-width:861px){.sg-sec+.sg-sec .sg-h{padding:14px 0 2px}}
+
+/* no white strip above a table header that starts the card */
+.card:has(>.tw:first-child){padding-top:0;overflow:hidden}
