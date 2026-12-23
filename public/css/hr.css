@@ -1457,3 +1457,13 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   table.cards.cmp.payruns.payruns tr{padding:12px 14px!important;row-gap:8px!important}
 }
 @media(max-width:860px){table.cards.cmp.payruns.payruns td[data-l=""]:last-child{border-top:0!important;padding:0!important}}
+
+/* settings: less empty space between sections */
+@media(min-width:861px){
+  .sg-sec{padding:0}.sg-sec+.sg-sec{margin-top:0}
+  .sg-h{padding:10px 0 0}
+  .sg-r{padding:9px 0;gap:20px}
+  .sg-sec>.sg-r:last-child{padding-bottom:4px}
+  .sg-sec>.sg-r:first-of-type{border-top:0}
+}
+@media(min-width:861px){.sg-sec+.sg-sec .sg-h{padding:14px 0 2px}}
