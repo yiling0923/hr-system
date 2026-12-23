@@ -411,12 +411,15 @@ document.addEventListener('click', function (e) {
       var heads = t.querySelectorAll('thead th'); if (!heads.length) return;
       t.classList.add('cards');
       var names = Array.prototype.map.call(heads, function (h) { return (h.textContent || '').replace(/\s+/g, ' ').trim(); });
+      var generic = !t.classList.contains('cmp') && !t.classList.contains('ppl') && !t.classList.contains('appr-t');
+      var pkIndex = -1; names.forEach(function (n, k) { if (pkIndex < 0 && n !== '' && n !== 'ID') pkIndex = k; });
       t.querySelectorAll('tbody tr').forEach(function (tr) {
         var i = 0;
         Array.prototype.forEach.call(tr.children, function (td) {
           if (td.tagName !== 'TD') return;
           if (!td.hasAttribute('data-l')) td.setAttribute('data-l', td.colSpan > 1 ? '' : (names[i] || ''));
           if (PHONE_HIDE.indexOf(names[i]) > -1 || (names[i] === '' && td.querySelector('input[type=checkbox]') && td.children.length === 1)) td.classList.add('ph-hide');
+          if (generic && td.colSpan <= 1) { if (i === pkIndex) td.classList.add('pk'); if (names[i] === 'ID') td.classList.add('ph-hide'); }
           i += td.colSpan || 1;
         });
       });
