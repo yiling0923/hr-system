@@ -40,7 +40,7 @@
                 <span class="muted small" style="margin-left:auto">The history itself can never be edited or deleted.</span></div>
         @endif
         <div class="tw">
-            <table>
+            <table class="cmp au">
                 <thead><tr><th style="width:28px"><input type="checkbox" wire:click="$set('selected', {{ count($selected) ? '[]' : json_encode($logs->pluck('id')->map(fn ($i) => (string) $i)->all()) }})" @checked(count($selected) && count($selected) >= $logs->count())></th><th>ID</th><th>Time</th><th>Result</th><th>By</th><th>Action</th><th>Target</th><th>Detail</th><th></th></tr></thead>
                 <tbody>
                 @forelse ($logs as $l)

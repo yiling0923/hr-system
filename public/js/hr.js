@@ -407,7 +407,7 @@ document.addEventListener('click', function (e) {
   var PHONE_HIDE = ['IC / Passport', 'IC Number', 'Team', 'Manager', 'Joined', 'Source', 'Hiring Manager', 'Requested By', 'Working Days', 'Hours Worked', 'Headcount'];
   function label(root) {
     (root || document).querySelectorAll('main table').forEach(function (t) {
-      if (t.classList.contains('nocards')) return;
+      if (t.classList.contains('nocards') || t.closest('.mdl')) return;
       var heads = t.querySelectorAll('thead th'); if (!heads.length) return;
       t.classList.add('cards');
       var names = Array.prototype.map.call(heads, function (h) { return (h.textContent || '').replace(/\s+/g, ' ').trim(); });

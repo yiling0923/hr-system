@@ -14,7 +14,7 @@
     </div>
 
     @if ($tab === 'runs')
-        <div class="card"><div class="tw"><table>
+        <div class="card"><div class="tw"><table class="cmp pr">
             <thead><tr><th>ID</th><th>Month</th><th>Status</th><th>People</th><th>Gross Pay</th><th>Net Pay</th><th>Employer Cost</th><th>Prepared By</th><th></th></tr></thead>
             <tbody>
             @forelse ($runs as $r)

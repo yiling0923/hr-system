@@ -43,7 +43,7 @@
     @endif
     @if ($hidden)<div class="note blue" style="margin-bottom:14px"><x-ic name="shield" :size="14" /> <span>{{ $hidden }} line{{ $hidden > 1 ? 's are' : ' is' }} restricted from you and left out of the totals.</span></div>@endif
 
-    <div class="card"><div class="tw"><table>
+    <div class="card"><div class="tw"><table class="cmp prl">
         <thead><tr><th>ID</th><th>Employee</th><th>Basic / Allowance</th><th>Unpaid &amp; Absent</th><th>Allow. + Bonus</th><th>Gross</th><th>EPF</th><th>SOCSO + EIS</th><th>PCB</th><th>Other</th><th>Net</th><th></th></tr></thead>
         <tbody>
         @foreach ($all as $l)

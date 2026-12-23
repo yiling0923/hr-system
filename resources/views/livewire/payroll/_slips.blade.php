@@ -1,4 +1,4 @@
-<div class="card"><div class="tw"><table>
+<div class="card"><div class="tw"><table class="cmp psl">
     <thead><tr><th>Month</th><th>Gross Pay</th><th>Deductions</th><th>Net Pay</th><th>Paid On</th><th></th></tr></thead>
     <tbody>
     @forelse ($lines as $l)

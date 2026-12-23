@@ -1312,3 +1312,41 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   .mdl input,.mdl select,.mdl textarea{font-size:16px}
 }
 @media(max-width:860px){.ov{align-items:center}.ov.top{align-items:flex-start}.mdl,.mdl.wide{margin:auto;max-height:90vh}}
+
+/* phone: Audit History and Payroll as short cards */
+@media(max-width:860px){
+  /* audit */
+  table.cards.au td[data-l="Action"]{order:1;flex:1 1 auto;font-weight:600}
+  table.cards.au td[data-l="Result"]{order:2;margin-left:auto}
+  table.cards.au td[data-l="Time"]{order:3;font-size:12px;color:var(--muted)}
+  table.cards.au td[data-l="By"]{order:4;font-size:12px;color:var(--muted)}
+  table.cards.au td[data-l="Target"]{order:5;font-size:12.5px;font-weight:600}
+  table.cards.au td[data-l="Detail"]{order:6;flex-basis:100%!important;width:100%!important;font-size:12.5px;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  table.cards.au td[data-l="ID"]{display:none!important}
+  table.cards.au td[data-l=""]:last-child{order:7;margin-left:auto}
+  table.cards.au td[data-l="By"] .who{gap:4px}
+  /* payroll runs */
+  table.cards.pr td[data-l="Month"]{order:1;flex:1 1 auto;font-weight:700;font-size:15px}
+  table.cards.pr td[data-l="Status"]{order:2;margin-left:auto}
+  table.cards.pr td[data-l="People"],table.cards.pr td[data-l="Gross Pay"],table.cards.pr td[data-l="Net Pay"]{order:3;font-size:12.5px}
+  table.cards.pr td[data-l="People"]::before,table.cards.pr td[data-l="Gross Pay"]::before,table.cards.pr td[data-l="Net Pay"]::before{display:inline!important;content:attr(data-l) " ";color:var(--muted);text-transform:none;font-weight:400;font-size:inherit;letter-spacing:0;max-width:none}
+  table.cards.pr td[data-l="ID"],table.cards.pr td[data-l="Employer Cost"],table.cards.pr td[data-l="Prepared By"]{display:none!important}
+  table.cards.pr td[data-l=""]:last-child{order:4;margin-left:auto}
+  /* payroll lines in one run */
+  table.cards.prl td[data-l="Employee"]{order:1;flex:1 1 120px;min-width:120px}
+  table.cards.prl td[data-l="Net"]{order:2;margin-left:auto;font-weight:700}
+  table.cards.prl td[data-l="Gross"],table.cards.prl td[data-l="EPF"],table.cards.prl td[data-l="SOCSO + EIS"],table.cards.prl td[data-l="PCB"]{order:3;font-size:12px}
+  table.cards.prl td[data-l="Gross"]::before,table.cards.prl td[data-l="EPF"]::before,table.cards.prl td[data-l="SOCSO + EIS"]::before,table.cards.prl td[data-l="PCB"]::before{display:inline!important;content:attr(data-l) " ";color:var(--muted);text-transform:none;font-weight:400;font-size:inherit;letter-spacing:0;max-width:none}
+  table.cards.prl td[data-l="ID"],table.cards.prl td[data-l="Basic / Allowance"],table.cards.prl td[data-l="Unpaid & Absent"],table.cards.prl td[data-l="Allow. + Bonus"],table.cards.prl td[data-l="Other"]{display:none!important}
+  table.cards.prl td[data-l=""]:last-child{order:4;margin-left:auto}
+  /* my payslips */
+  table.cards.psl td[data-l="Month"]{order:1;flex:1 1 auto;font-weight:700}
+  table.cards.psl td[data-l="Net Pay"]{order:2;margin-left:auto;font-weight:700}
+  table.cards.psl td[data-l="Paid On"]{order:3;font-size:12.5px;color:var(--muted)}
+  table.cards.psl td[data-l="Gross Pay"],table.cards.psl td[data-l="Deductions"]{display:none!important}
+  table.cards.psl td[data-l=""]:last-child{order:4;margin-left:auto}
+  table.cards.au,table.cards.pr,table.cards.prl,table.cards.psl{}
+  table.cards.au tr,table.cards.pr tr,table.cards.prl tr,table.cards.psl tr{display:flex!important;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:9px 12px!important}
+  table.cards.au td,table.cards.pr td,table.cards.prl td,table.cards.psl td{display:block;padding:0!important;border:0!important;text-align:left!important;flex:none;width:auto!important}
+  table.cards.au td::before,table.cards.psl td::before{display:none!important}
+}
