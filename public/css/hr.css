@@ -1432,3 +1432,11 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   input[type=file]{font-size:13px!important;padding:6px 8px!important}
   input[type=file]::file-selector-button{font:600 12.5px system-ui;padding:5px 10px;margin-right:8px;border:1px solid #9fb4e8;background:#fff;color:#1d3a8a;border-radius:8px}
 }
+
+/* pop-ups: title, fields and buttons share one left edge, and less empty space under the title */
+@media(min-width:861px){
+  .mdl .mh{padding:18px 24px 2px!important}
+  .mdl .mb{padding:8px 24px 6px!important}
+  .mdl .mf{padding:10px 24px 18px!important}
+  .mdl .mb>p:first-child{margin-top:0}
+}
