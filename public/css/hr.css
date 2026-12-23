@@ -1326,12 +1326,12 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   table.cards.au td[data-l=""]:last-child{order:7;margin-left:auto}
   table.cards.au td[data-l="By"] .who{gap:4px}
   /* payroll runs */
-  table.cards.pr td[data-l="Month"]{order:1;flex:1 1 auto;font-weight:700;font-size:15px}
-  table.cards.pr td[data-l="Status"]{order:2;margin-left:auto}
-  table.cards.pr td[data-l="People"],table.cards.pr td[data-l="Gross Pay"],table.cards.pr td[data-l="Net Pay"]{order:3;font-size:12.5px}
-  table.cards.pr td[data-l="People"]::before,table.cards.pr td[data-l="Gross Pay"]::before,table.cards.pr td[data-l="Net Pay"]::before{display:inline!important;content:attr(data-l) " ";color:var(--muted);text-transform:none;font-weight:400;font-size:inherit;letter-spacing:0;max-width:none}
-  table.cards.pr td[data-l="ID"],table.cards.pr td[data-l="Employer Cost"],table.cards.pr td[data-l="Prepared By"]{display:none!important}
-  table.cards.pr td[data-l=""]:last-child{order:4;margin-left:auto}
+  table.cards.cmp.payruns.payruns td[data-l="Month"]{order:1;flex:1 1 auto;font-weight:700;font-size:15px}
+  table.cards.cmp.payruns.payruns td[data-l="Status"]{order:2;margin-left:auto}
+  table.cards.cmp.payruns.payruns td[data-l="People"],table.cards.cmp.payruns.payruns td[data-l="Gross Pay"],table.cards.cmp.payruns.payruns td[data-l="Net Pay"]{order:3;font-size:12.5px}
+  table.cards.cmp.payruns.payruns td[data-l="People"]::before,table.cards.cmp.payruns.payruns td[data-l="Gross Pay"]::before,table.cards.cmp.payruns.payruns td[data-l="Net Pay"]::before{display:inline!important;content:attr(data-l) " ";color:var(--muted);text-transform:none;font-weight:400;font-size:inherit;letter-spacing:0;max-width:none}
+  table.cards.cmp.payruns.payruns td[data-l="ID"],table.cards.cmp.payruns.payruns td[data-l="Employer Cost"],table.cards.cmp.payruns.payruns td[data-l="Prepared By"]{display:none!important}
+  table.cards.cmp.payruns.payruns td[data-l=""]:last-child{order:4;margin-left:auto}
   /* payroll lines in one run */
   table.cards.prl td[data-l="Employee"]{order:1;flex:1 1 120px;min-width:120px}
   table.cards.prl td[data-l="Net"]{order:2;margin-left:auto;font-weight:700}
@@ -1345,9 +1345,9 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   table.cards.psl td[data-l="Paid On"]{order:3;font-size:12.5px;color:var(--muted)}
   table.cards.psl td[data-l="Gross Pay"],table.cards.psl td[data-l="Deductions"]{display:none!important}
   table.cards.psl td[data-l=""]:last-child{order:4;margin-left:auto}
-  table.cards.au,table.cards.pr,table.cards.prl,table.cards.psl{}
-  table.cards.au tr,table.cards.pr tr,table.cards.prl tr,table.cards.psl tr{display:flex!important;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:9px 12px!important}
-  table.cards.au td,table.cards.pr td,table.cards.prl td,table.cards.psl td{display:block;padding:0!important;border:0!important;text-align:left!important;flex:none;width:auto!important}
+  table.cards.au,table.cards.cmp.payruns.payruns,table.cards.prl,table.cards.psl{}
+  table.cards.au tr,table.cards.cmp.payruns.payruns tr,table.cards.prl tr,table.cards.psl tr{display:flex!important;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:9px 12px!important}
+  table.cards.au td,table.cards.cmp.payruns.payruns td,table.cards.prl td,table.cards.psl td{display:block;padding:0!important;border:0!important;text-align:left!important;flex:none;width:auto!important}
   table.cards.au td::before,table.cards.psl td::before{display:none!important}
 }
 
@@ -1386,30 +1386,30 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   .mdl .fld{margin-bottom:8px}.mdl .fld label{margin-bottom:3px}
   .mdl .note,.mdl .lv-to,.mdl .ackbox{margin-bottom:8px!important}
   /* payroll runs: month and status on top, three figures underneath */
-  table.cards.pr tr{display:grid!important;grid-template-columns:repeat(3,1fr) auto;grid-template-areas:"month month status eye" "ppl gross net net";gap:6px 10px!important;align-items:center}
-  table.cards.pr td[data-l="Month"]{grid-area:month;order:unset}
-  table.cards.pr td[data-l="Status"]{grid-area:status;order:unset;margin:0;justify-self:end}
-  table.cards.pr td[data-l=""]:last-child{grid-area:eye;order:unset;margin:0}
-  table.cards.pr td[data-l="People"]{grid-area:ppl}table.cards.pr td[data-l="Gross Pay"]{grid-area:gross}table.cards.pr td[data-l="Net Pay"]{grid-area:net}
-  table.cards.pr td[data-l="People"],table.cards.pr td[data-l="Gross Pay"],table.cards.pr td[data-l="Net Pay"]{display:flex!important;flex-direction:column;font-size:13.5px;font-weight:600}
-  table.cards.pr td[data-l="People"]::before,table.cards.pr td[data-l="Gross Pay"]::before,table.cards.pr td[data-l="Net Pay"]::before{display:block!important;font-size:11px;font-weight:400;color:var(--muted);margin-bottom:1px;content:attr(data-l)}
+  table.cards.cmp.payruns.payruns tr{display:grid!important;grid-template-columns:repeat(3,1fr) auto;grid-template-areas:"month month status eye" "ppl gross net net";gap:6px 10px!important;align-items:center}
+  table.cards.cmp.payruns.payruns td[data-l="Month"]{grid-area:month;order:unset}
+  table.cards.cmp.payruns.payruns td[data-l="Status"]{grid-area:status;order:unset;margin:0;justify-self:end}
+  table.cards.cmp.payruns.payruns td[data-l=""]:last-child{grid-area:eye;order:unset;margin:0}
+  table.cards.cmp.payruns.payruns td[data-l="People"]{grid-area:ppl}table.cards.cmp.payruns.payruns td[data-l="Gross Pay"]{grid-area:gross}table.cards.cmp.payruns.payruns td[data-l="Net Pay"]{grid-area:net}
+  table.cards.cmp.payruns.payruns td[data-l="People"],table.cards.cmp.payruns.payruns td[data-l="Gross Pay"],table.cards.cmp.payruns.payruns td[data-l="Net Pay"]{display:flex!important;flex-direction:column;font-size:13.5px;font-weight:600}
+  table.cards.cmp.payruns.payruns td[data-l="People"]::before,table.cards.cmp.payruns.payruns td[data-l="Gross Pay"]::before,table.cards.cmp.payruns.payruns td[data-l="Net Pay"]::before{display:block!important;font-size:11px;font-weight:400;color:var(--muted);margin-bottom:1px;content:attr(data-l)}
 }
-@media(max-width:860px){table.cards.pr td[data-l="People"],table.cards.pr td[data-l="Gross Pay"],table.cards.pr td[data-l="Net Pay"]{align-items:flex-start}}
+@media(max-width:860px){table.cards.cmp.payruns.payruns td[data-l="People"],table.cards.cmp.payruns.payruns td[data-l="Gross Pay"],table.cards.cmp.payruns.payruns td[data-l="Net Pay"]{align-items:flex-start}}
 
 /* phone: Claims and Leave cards (option A): details on top, status left and buttons right in a footer */
 @media(max-width:860px){
-  table.cards.cmp tr{display:grid!important;grid-template-columns:auto auto 1fr;column-gap:0!important;row-gap:0!important;padding:10px 14px 8px!important;align-items:center}
-  table.cards.cmp td{margin:0!important;order:unset!important}
+  table.cards.cmp.claims-t tr,table.cards.cmp.lv tr{display:grid!important;grid-template-columns:auto auto 1fr;column-gap:0!important;row-gap:0!important;padding:10px 14px 8px!important;align-items:center}
+  table.cards.cmp.claims-t td,table.cards.cmp.lv td{margin:0!important;order:unset!important}
   /* claims */
-  table.cards.cmp:not(.lv) tr{grid-template-areas:"emp emp emp" "det det amt" "id type date" "stat stat acts"}
-  table.cards.cmp:not(.lv) td[data-l="Employee"]{grid-area:emp;padding-bottom:4px!important}
-  table.cards.cmp:not(.lv) td[data-l="Details"]{grid-area:det;font-weight:600;font-size:14.5px;width:auto!important;flex:none}
-  table.cards.cmp:not(.lv) td[data-l="Amount"]{grid-area:amt;justify-self:end;font-size:15px;padding-left:10px!important}
-  table.cards.cmp:not(.lv) td[data-l="ID"]{grid-area:id;padding:2px 10px 0 0!important}
-  table.cards.cmp:not(.lv) td[data-l="Type"]{grid-area:type;padding:2px 10px 0 0!important}
-  table.cards.cmp:not(.lv) td[data-l="Expense Date"]{grid-area:date;padding-top:2px!important}
-  table.cards.cmp:not(.lv) td[data-l="Status"]{grid-area:stat;justify-self:start;margin-top:9px!important;padding-top:9px!important;border-top:1px solid #eef1f7!important;align-self:stretch;display:flex!important;align-items:center;width:auto!important}
-  table.cards.cmp:not(.lv) td[data-l=""]:last-child{grid-area:acts;justify-self:stretch;margin-top:9px!important;padding-top:9px!important;border-top:1px solid #eef1f7!important;display:flex!important;justify-content:flex-end;gap:6px}
+  table.cards.cmp.claims-t tr{grid-template-areas:"emp emp emp" "det det amt" "id type date" "stat stat acts"}
+  table.cards.cmp.claims-t td[data-l="Employee"]{grid-area:emp;padding-bottom:4px!important}
+  table.cards.cmp.claims-t td[data-l="Details"]{grid-area:det;font-weight:600;font-size:14.5px;width:auto!important;flex:none}
+  table.cards.cmp.claims-t td[data-l="Amount"]{grid-area:amt;justify-self:end;font-size:15px;padding-left:10px!important}
+  table.cards.cmp.claims-t td[data-l="ID"]{grid-area:id;padding:2px 10px 0 0!important}
+  table.cards.cmp.claims-t td[data-l="Type"]{grid-area:type;padding:2px 10px 0 0!important}
+  table.cards.cmp.claims-t td[data-l="Expense Date"]{grid-area:date;padding-top:2px!important}
+  table.cards.cmp.claims-t td[data-l="Status"]{grid-area:stat;justify-self:start;margin-top:9px!important;padding-top:9px!important;border-top:1px solid #eef1f7!important;align-self:stretch;display:flex!important;align-items:center;width:auto!important}
+  table.cards.cmp.claims-t td[data-l=""]:last-child{grid-area:acts;justify-self:stretch;margin-top:9px!important;padding-top:9px!important;border-top:1px solid #eef1f7!important;display:flex!important;justify-content:flex-end;gap:6px}
   /* leave */
   table.cards.lv tr{grid-template-areas:"emp emp typ" "from to days" "rsn rsn rsn" "stat stat acts"}
   table.cards.lv td[data-l="Employee"]{grid-area:emp;min-width:0!important;font-weight:600}
@@ -1422,7 +1422,7 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
   table.cards.lv td[data-l=""]:last-child{grid-area:acts;justify-self:stretch;margin-top:9px!important;padding-top:9px!important;border-top:1px solid #eef1f7!important;display:flex!important;justify-content:flex-end;gap:6px}
   table.cards.lv td[data-l=""]:last-child .acts{display:flex;gap:6px;justify-content:flex-end}
 }
-@media(max-width:860px){table.cards.cmp td[data-l="Status"]{justify-self:stretch!important}}
+@media(max-width:860px){table.cards.cmp.claims-t td[data-l="Status"],table.cards.cmp.lv td[data-l="Status"]{justify-self:stretch!important}}
 
 /* phone: every field uses the same text size, including date, time and file boxes */
 @media(max-width:860px){
@@ -1452,3 +1452,8 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 .note.bad{background:#fde4e4;border-color:#e08a8a;color:#7f1d1d}
 .note.pur{background:#ece6ff;border-color:#b9a6f2;color:#44238f}
 .mdl .note{display:flex;align-items:flex-start;gap:8px;border-width:1.5px;margin-bottom:10px}.mdl .note>svg{flex:none;margin-top:1px}.mdl .note>span{flex:1;min-width:0}
+@media(max-width:860px){
+  table.cards.cmp.payruns.payruns td{border:0!important;padding:0!important;margin:0!important}
+  table.cards.cmp.payruns.payruns tr{padding:12px 14px!important;row-gap:8px!important}
+}
+@media(max-width:860px){table.cards.cmp.payruns.payruns td[data-l=""]:last-child{border-top:0!important;padding:0!important}}
