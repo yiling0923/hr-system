@@ -499,9 +499,9 @@ class LeaveScreensTest extends TestCase
     public function test_the_request_form_opens_straight_away_from_the_dashboard_link(): void
     {
         $this->signInAs('Rex');
-        $this->get('/leave?request=1')->assertOk()->assertSee('Send Request');
+        $this->get('/leave?request=1')->assertOk()->assertSee('Apply Leave');
         Livewire::withQueryParams(['request' => '1'])->test(Index::class)->assertSet('requestOpen', true)->assertSet('request', '');
-        $this->get('/leave')->assertDontSee('Send Request');
+        $this->get('/leave')->assertDontSee('Duration');
     }
 
     public function test_the_calendar_shows_three_people_a_day_then_a_more_link(): void

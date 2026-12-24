@@ -35,7 +35,7 @@
                 <button type="button" class="btn pri sm" wire:click="askBulk('mcok')"><x-ic name="shield" :size="14" />Verify MC</button>
                 <button type="button" class="btn danger sm" wire:click="askBulk('mcno')"><x-ic name="alert" :size="14" />MC Not Acceptable</button>
             @endif
-            <button type="button" class="btn danger sm" wire:click="askBulk('cancel')"><x-ic name="trash" :size="14" />Cancel Requests</button>
+            <button type="button" class="btn danger sm" wire:click="askBulk('cancel')"><x-ic name="trash" :size="14" />Cancel Leave</button>
             <button type="button" class="btn sm" wire:click="clearSelection"><x-ic name="x" :size="14" />Clear</button>
         </div>
     @endif
@@ -236,7 +236,7 @@
     {{-- ===== request form ===== --}}
     @if ($requestOpen)
         <div class="ov" wire:key="request-modal"><form class="mdl wide" wire:submit="sendRequest">
-            <div class="mh"><div class="mt"><h3>{{ $editing ? 'Edit Leave Request' : 'Apply Leave' }}</h3>@if ($editing)<div class="ms">{{ $editing->code }} · {{ $editing->employee->name }}</div>@endif</div><button type="button" class="ibtn" wire:click="$set('requestOpen', false)"><x-ic name="x" /></button></div>
+            <div class="mh"><div class="mt"><h3>{{ $editing ? 'Edit Leave' : 'Apply Leave' }}</h3>@if ($editing)<div class="ms">{{ $editing->code }} · {{ $editing->employee->name }}</div>@endif</div><button type="button" class="ibtn" wire:click="$set('requestOpen', false)"><x-ic name="x" /></button></div>
             <div class="mb">
                 @php $dots = ['Annual' => '#6b8fe8', 'Sick' => '#e98a8a', 'Unpaid' => '#a3adbd', 'Other' => '#a98ae8', 'Birthday' => '#e08fb5']; @endphp
                 <div class="fld"><label>Leave Type</label>
@@ -290,7 +290,7 @@
                     <div class="fld"><label>Reason{!! $rType !== 'Birthday' ? '<span class="req" title="Required">*</span>' : '' !!}</label><textarea wire:model="rReason" rows="2" placeholder="Short reason for your manager"></textarea>@error('rReason')<div class="ferr">{{ $message }}</div>@enderror</div>
                 @endif
             </div>
-            <div class="mf"><button type="button" class="btn" wire:click="$set('requestOpen', false)">Cancel</button><button class="btn pri">{{ $editing ? 'Save Changes' : 'Send Request' }}</button></div>
+            <div class="mf"><button type="button" class="btn" wire:click="$set('requestOpen', false)">Cancel</button><button class="btn pri">{{ $editing ? 'Save Changes' : 'Send' }}</button></div>
         </form></div>
     @endif
 
@@ -323,9 +323,9 @@
     @endif
 
     @if ($bulkAsk)
-        @php $bt = ['ok' => ['Approve', 'Approve All'], 'mcok' => ['Verify MC For', 'Verify All'], 'cancel' => ['Cancel', 'Cancel Requests']][$bulkAsk] ?? ['Confirm', 'Confirm']; @endphp
+        @php $bt = ['ok' => ['Approve', 'Approve All'], 'mcok' => ['Verify MC For', 'Verify All'], 'cancel' => ['Cancel', 'Cancel Leave']][$bulkAsk] ?? ['Confirm', 'Confirm']; @endphp
         <div class="ov" wire:key="bulk-modal"><div class="mdl">
-            <div class="mh"><div class="mt"><h3>{{ $bt[0] }} {{ $bulkRows->count() }} Leave {{ $bulkRows->count() === 1 ? 'Request' : 'Requests' }}</h3>@if ($bulkAsk === 'mcok')<div class="ms">Each one is from a panel clinic and bears the employee's name</div>@endif</div><button type="button" class="ibtn" wire:click="$set('bulkAsk', null)"><x-ic name="x" /></button></div>
+            <div class="mh"><div class="mt"><h3>{{ $bt[0] }} {{ $bulkRows->count() }} Leave {{ $bulkRows->count() === 1 ? 'Record' : 'Records' }}</h3>@if ($bulkAsk === 'mcok')<div class="ms">Each one is from a panel clinic and bears the employee's name</div>@endif</div><button type="button" class="ibtn" wire:click="$set('bulkAsk', null)"><x-ic name="x" /></button></div>
             <div class="mb">
                 @include('livewire.leave.chips', ['rows' => $bulkRows])
                 @if ($bulkLeft)<div class="note" style="margin-top:12px"><x-ic name="alert" :size="14" /> <span>{{ $bulkLeft }} selected {{ $bulkLeft === 1 ? 'row does' : 'rows do' }} not apply to this action and will be left out.</span></div>@endif

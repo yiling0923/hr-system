@@ -1,5 +1,5 @@
 @php
-    $emptyText = $emptyText ?? 'No leave requests';
+    $emptyText = $emptyText ?? 'No leave records';
     $selectable = collect($rows)->filter(fn ($r) => ($r->status === 'Pending' && $me->canDecideLeave($r)) || ($me->isHr() && $r->mc_status === 'Pending check' && ! in_array($r->status, ['Rejected', 'Cancelled'], true)) || ($r->status === 'Pending' && $r->employee_id === $me->id))->pluck('id')->map(fn ($i) => (string) $i)->values()->all();
 @endphp
 <div class="tw">
@@ -50,8 +50,8 @@
                         <button type="button" class="ibtn no" wire:click="askMcNo('one:{{ $r->id }}')" data-tip="MC Not Acceptable: Turns Into Unpaid Leave"><x-ic name="alert" :size="15" /></button>
                     @endif
                     @if ($me->isHr() && $r->type === 'Annual' && in_array($r->status, ['Pending', 'Approved'], true))<button type="button" class="ibtn no" wire:click="askWithdraw({{ $r->id }})" data-tip="Withdraw Annual Leave (Absent Without Approval)"><x-ic name="alert" :size="15" /></button>@endif
-                    @if ($canEdit)<button type="button" class="ibtn" wire:click="openEdit({{ $r->id }})" data-tip="Edit Request"><x-ic name="edit" :size="15" /></button>@endif
-                    @if ($canCancel)<button type="button" class="ibtn no" wire:click="cancel({{ $r->id }})" data-tip="Cancel Request"><x-ic name="trash" :size="15" /></button>@endif
+                    @if ($canEdit)<button type="button" class="ibtn" wire:click="openEdit({{ $r->id }})" data-tip="Edit Leave"><x-ic name="edit" :size="15" /></button>@endif
+                    @if ($canCancel)<button type="button" class="ibtn no" wire:click="cancel({{ $r->id }})" data-tip="Cancel Leave"><x-ic name="trash" :size="15" /></button>@endif
                     @if ($r->mc_path && ($r->employee_id === $me->id || $me->seesAll() || $me->canDecideLeave($r)))
                         <a class="ibtn" href="{{ route('leave.mc', $r) }}" data-tip="{{ $r->type === 'Sick' ? 'Download MC' : 'Download Document' }}"><x-ic name="download" :size="15" /></a>
                     @endif

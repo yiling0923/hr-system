@@ -312,7 +312,7 @@ class Index extends Component
             }
             $this->requestOpen = false;
             $this->editId = null;
-            $this->dispatch('toast', message: 'Leave request updated');
+            $this->dispatch('toast', message: 'Leave updated');
 
             return;
         }
@@ -334,7 +334,7 @@ class Index extends Component
         }
         $this->requestOpen = false;
         $this->tab = 'my';
-        $this->dispatch('toast', message: $r->auto_recorded ? 'Leave recorded' : 'Leave request sent to your manager');
+        $this->dispatch('toast', message: $r->auto_recorded ? 'Leave recorded' : 'Leave sent to your manager');
     }
 
     /** Live summary in the request form: how many working days, and what is left. */

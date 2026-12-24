@@ -1,6 +1,6 @@
 <div>
     <div class="top">
-        <div><h1>Public Holidays</h1><p class="sub">Maintained by HR, the GM and the CEO. Leave requests skip these dates.</p></div>
+        <div><h1>Public Holidays</h1><p class="sub">Maintained by HR, the GM and the CEO. Leave skips these dates.</p></div>
         @if ($canManage)<div><button type="button" class="btn pri" wire:click="create"><x-ic name="plus" :size="15" />Add Holiday</button></div>@endif
     </div>
 
