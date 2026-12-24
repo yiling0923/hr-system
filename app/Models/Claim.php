@@ -46,7 +46,7 @@ class Claim extends Model
     /** Status words shown on screen. */
     public function label(): string
     {
-        return ['Pending Manager' => 'Awaiting Approval', 'Pending HR Check' => 'Awaiting HR Check', 'Awaiting Payment' => 'Approved — To Pay'][$this->status] ?? $this->status;
+        return ['Pending Manager' => 'Pending Approval', 'Pending HR Check' => 'Pending HR Check', 'Awaiting Payment' => 'Approved — To Pay'][$this->status] ?? $this->status;
     }
 
     /** The story of this claim, built from what each step recorded, newest first. */

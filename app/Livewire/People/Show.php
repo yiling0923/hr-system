@@ -146,7 +146,7 @@ class Show extends Component
 
     public function setTab(string $tab): void
     {
-        $this->tab = in_array($tab, ['ov', 'hist', 'lv', 'doc', 'app', 'au'], true) ? $tab : 'ov';
+        $this->tab = in_array($tab, ['ov', 'lv', 'doc', 'app', 'au'], true) ? $tab : 'ov';
     }
 
     public function render()
@@ -162,7 +162,6 @@ class Show extends Component
             'e' => $e,
             'sensitive' => $me->canSeeSensitive($e),
             'editMode' => $me->editMode($e),
-            'history' => $this->tab === 'hist' ? $e->history()->orderByDesc('effective_on')->orderByDesc('id')->get() : collect(),
             'audit' => $this->tab === 'au' && $canAudit ? AuditLog::where('employee_id', $e->id)->orderByDesc('id')->limit(200)->get() : collect(),
             'canAudit' => $canAudit,
             'leaves' => $this->tab === 'lv' ? \App\Models\LeaveRequest::where('employee_id', $e->id)->orderByDesc('from_on')->get() : collect(),

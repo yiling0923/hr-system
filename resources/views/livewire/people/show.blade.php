@@ -56,7 +56,6 @@
 
     <div class="tabs">
         <a class="{{ $tab === 'ov' ? 'on' : '' }}" wire:click="setTab('ov')">Overview</a>
-        <a class="{{ $tab === 'hist' ? 'on' : '' }}" wire:click="setTab('hist')">Job History</a>
         <a class="{{ $tab === 'lv' ? 'on' : '' }}" wire:click="setTab('lv')">Leave</a>
         @if ($canDocs)<a class="{{ $tab === 'doc' ? 'on' : '' }}" wire:click="setTab('doc')">Documents</a>@endif
         @if ($canApp)<a class="{{ $tab === 'app' ? 'on' : '' }}" wire:click="setTab('app')">Application</a>@endif
@@ -119,17 +118,6 @@
                 </div>
             </div>
         @endif
-    @elseif ($tab === 'hist')
-        <div class="card">
-            <h3>Job History</h3>
-            <div class="tl">
-                @forelse ($history as $h)
-                    <div><b>{{ $h->kind === 'salary' && ! $sensitive ? 'Salary changed' : $h->text }}</b><small>{{ $h->effective_on->format('j M y') }}</small></div>
-                @empty
-                    <p class="muted">No history yet.</p>
-                @endforelse
-            </div>
-        </div>
     @elseif ($tab === 'lv')
         <div class="card"><h3>Leave</h3><div class="tw"><table>
             <thead><tr><th>Request</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>

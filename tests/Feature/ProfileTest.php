@@ -100,17 +100,17 @@ class ProfileTest extends TestCase
         EmployeeHistory::create(['employee_id' => $rex->id, 'kind' => 'salary', 'text' => 'Salary RM 1.00 → RM 2.00', 'effective_on' => today()]);
 
         $this->signInAs('Ellie');
-        Livewire::test(Show::class, ['employee' => $rex])->call('setTab', 'hist')->assertSee('RM 1.00');
+        Livewire::test(\App\Livewire\People\Drawer::class)->call('peek', $rex->code, 'act')->assertSee('RM 1.00');
 
         $this->signInAs('Gan Siong Yi');
-        Livewire::test(Show::class, ['employee' => $rex])->call('setTab', 'hist')->assertDontSee('RM 1.00')->assertSee('Salary changed');
+        Livewire::test(\App\Livewire\People\Drawer::class)->call('peek', $rex->code, 'act')->assertDontSee('RM 1.00')->assertSee('Salary changed');
     }
 
     public function test_the_history_starts_with_the_hire(): void
     {
         $this->signInAs('Rex');
 
-        Livewire::test(Show::class, ['employee' => Employee::where('name', 'Rex')->first()])->call('setTab', 'hist')->assertSee('Joined as Senior 2');
+        Livewire::test(\App\Livewire\People\Drawer::class)->call('peek', Employee::where('name', 'Rex')->first()->code, 'act')->assertSee('Joined as Senior 2');
     }
 
     public function test_staff_never_see_a_colleagues_personal_email_but_see_their_own(): void

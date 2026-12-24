@@ -1470,3 +1470,19 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 
 /* no white strip above a table header that starts the card */
 .card:has(>.tw:first-child){padding-top:0;overflow:hidden}
+
+/* "Add" buttons in the information form: clear blue, not a plain white button */
+.btn.add,.btn.addrow.add{background:#2f6bff;border-color:#2f6bff;color:#fff;font-weight:600;box-shadow:0 1px 3px rgba(47,107,255,.35)}
+.btn.add:hover,.btn.addrow.add:hover{background:#1f56e0;border-color:#1f56e0;color:#fff}
+.btn.add svg{stroke:#fff}
+
+/* choice cards: same height for every card, smaller second line */
+.tiles{align-items:stretch}
+.tl2{display:flex;align-self:stretch;height:auto}
+.tl2 span{min-height:70px;height:100%;justify-content:center}
+.tl2 small{font-size:10.5px;line-height:1.3}
+
+/* file boxes look like a button, not the browser default */
+input[type=file]{font-size:13px;color:var(--muted);cursor:pointer}
+input[type=file]::file-selector-button{font:600 12.5px system-ui;padding:6px 14px;margin-right:10px;border:1px solid #9fb4e8;background:#2f6bff;color:#fff;border-radius:8px;cursor:pointer;transition:.12s}
+input[type=file]::file-selector-button:hover{background:#1f56e0;border-color:#1f56e0}

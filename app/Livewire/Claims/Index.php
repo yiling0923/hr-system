@@ -358,7 +358,7 @@ class Index extends Component
             'stats' => $stats, 'viewing' => $this->viewId ? Claim::with(['employee', 'managerBy', 'checkedBy', 'paidBy', 'rejectedBy'])->find($this->viewId) : null,
             'seesAll' => $me->seesAll(), 'isHr' => $me->isHr(), 'panelAll' => Setting::int('panel_limit_sen'), 'dentalAll' => Setting::int('dental_limit_sen'), 'window' => Setting::int('claim_window_days'),
             'me' => $me, 'mine' => $mine, 'review' => $review, 'rows' => $rows, 'canAll' => $me->seesAll() || $me->isHead(),
-            'types' => Claim::TYPES, 'statuses' => ['Pending Manager' => 'Awaiting Approval', 'Pending HR Check' => 'Awaiting HR Check', 'Awaiting Payment' => 'Approved — To Pay', 'Paid' => 'Paid', 'Rejected' => 'Rejected', 'Withdrawn' => 'Withdrawn'],
+            'types' => Claim::TYPES, 'statuses' => ['Pending Manager' => 'Pending Approval', 'Pending HR Check' => 'Pending HR Check', 'Awaiting Payment' => 'Approved — To Pay', 'Paid' => 'Paid', 'Rejected' => 'Rejected', 'Withdrawn' => 'Withdrawn'],
             'checking' => $this->checkId ? Claim::with('employee')->find($this->checkId) : null,
             'rejecting' => $this->rejectId ? Claim::with('employee')->find($this->rejectId) : null,
             'paying' => $this->payId ? Claim::with('employee')->find($this->payId) : null,

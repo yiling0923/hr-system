@@ -55,7 +55,7 @@
                     </div>
                 @endforeach
             </div>
-            <button type="button" class="btn sm addrow" wire:click="addEdu"><x-ic name="plus" :size="14" />{{ count($edu) ? 'Add Another Education' : 'Add Education' }}</button>
+            <button type="button" class="btn sm addrow add" wire:click="addEdu"><x-ic name="plus" :size="14" />{{ count($edu) ? 'Add Another Education' : 'Add Education' }}</button>
         </div>
 
         <div class="card efc" style="margin-top:16px">
@@ -82,7 +82,7 @@
                     </div>
                 @endforeach
             </div>
-            <button type="button" class="btn sm addrow" wire:click="addJob"><x-ic name="plus" :size="14" />{{ count($jobs) ? 'Add Another Employer' : 'Add Employer' }}</button>
+            <button type="button" class="btn sm addrow add" wire:click="addJob"><x-ic name="plus" :size="14" />{{ count($jobs) ? 'Add Another Employer' : 'Add Employer' }}</button>
         </div>
 
         <div class="card efc" style="margin-top:16px">
@@ -103,7 +103,7 @@
                     </div>
                 @endforeach
             </div>
-            <button type="button" class="btn sm addrow" wire:click="addRef"><x-ic name="plus" :size="14" />{{ count($references) ? 'Add Another Reference' : 'Add Reference' }}</button>
+            <button type="button" class="btn sm addrow add" wire:click="addRef"><x-ic name="plus" :size="14" />{{ count($references) ? 'Add Another Reference' : 'Add Reference' }}</button>
         </div>
 
         <div class="card efc" style="margin-top:16px">
@@ -135,7 +135,7 @@
                     <div class="fld"><label>Phone</label><input wire:model.blur="emergency_more.{{ $i }}.phone" placeholder="012-3456789" class="{{ $err("emergency_more.$i.phone") }}">@error("emergency_more.$i.phone")<div class="ferr">{{ $message }}</div>@enderror<button type="button" class="rm" wire:click="removeContact({{ $i }})">&times; Remove</button></div>
                 </div>
             @endforeach
-            <button type="button" class="btn sm addrow" wire:click="addContact"><x-ic name="plus" :size="14" />Add Another Contact</button>
+            <button type="button" class="btn sm addrow add" wire:click="addContact"><x-ic name="plus" :size="14" />Add Another Contact</button>
         </div>
 
         <div class="card efc" style="margin-top:16px">
