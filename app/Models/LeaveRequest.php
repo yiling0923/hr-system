@@ -54,7 +54,7 @@ class LeaveRequest extends Model
             return $this->status;
         }
 
-        return 'Pending '.($this->stage <= 1 ? $this->firstStepRole() : ($this->employee->isHr() ? 'GM' : 'HR')).' Approval';
+        return 'Pending';
     }
 
     /**

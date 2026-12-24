@@ -280,10 +280,10 @@ class LeaveRulesTest extends TestCase
         $dept = \App\Models\Department::whereNull('head_employee_id')->whereHas('employees', fn ($q) => $q->where('level', \App\Enums\Level::Junior1->value))->firstOrFail();
         $person = Employee::where('department_id', $dept->id)->where('level', \App\Enums\Level::Junior1->value)->firstOrFail();
         $r = $this->req($person, ['from' => '2026-03-17']);
-        $this->assertSame('Pending GM Approval', $r->label());
+        $this->assertSame('Pending', $r->label());
         $this->assertTrue($this->emp('Leon Ong')->canDecideLeave($r));
         Leave::approve($r, $this->emp('Leon Ong'));
-        $this->assertSame('Pending HR Approval', $r->fresh()->label());
+        $this->assertSame('Pending', $r->fresh()->label());
     }
 
     public function test_approve_reject_and_cancel_rules(): void
@@ -299,7 +299,7 @@ class LeaveRulesTest extends TestCase
         $this->assertSame('Pending', $a->fresh()->status);
         $this->assertSame(2, $a->fresh()->stage);
         $this->assertSame($head->id, $a->fresh()->first_by);
-        $this->assertSame('Pending HR Approval', $a->fresh()->label());
+        $this->assertSame('Pending', $a->fresh()->label());
         Leave::approve($a->fresh(), $hr);                            // second approval
         $this->assertSame('Approved', $a->fresh()->status);
         $this->assertSame($hr->id, $a->fresh()->decided_by);
