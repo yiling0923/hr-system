@@ -1512,3 +1512,16 @@ input[type=file]::file-selector-button:hover{background:#1f56e0;border-color:#1f
 .btn.appr svg{stroke:currentColor}
 .note-ta{width:100%;min-height:52px;border:1px solid #9fb3dc;border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;background:#fff;color:var(--text);box-sizing:border-box}
 .note-ta{min-height:76px}
+
+/* notes under a table: just enough room, not a big gap */
+.card:has(>.tw)>:last-child:not(.tw){padding:6px 12px 8px!important;margin-top:0!important}
+.card:has(>.tw){padding-bottom:0!important}
+
+/* tables that sit inside a card with a title: room on every side */
+.card:has(>.calbar+.tw>.rules-t){padding:12px 14px 14px!important}
+.card:has(>.calbar+.tw>.rules-t)>.calbar{margin:0 0 10px!important}
+.card:has(>.calbar+.tw>.rules-t)>.tw{border-radius:10px;overflow:hidden}
+.card:has(.annual-wrap){padding:14px 16px 16px!important}
+.annual-wrap .tw{border-radius:10px;overflow:hidden;margin-top:8px}
+.annual-wrap+p,.card:has(.annual-wrap)>p{margin:12px 0 0!important}
+.card:has(>.tw)>:last-child:not(.tw){margin-left:0!important;margin-right:0!important;padding-left:12px!important}

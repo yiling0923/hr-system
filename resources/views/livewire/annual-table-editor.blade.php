@@ -1,4 +1,4 @@
-<div>
+<div class="annual-wrap">
     <div class="pe-h"><h3 style="margin:0">Annual Leave Days A Year</h3>@if ($hr && ! $editing)<button type="button" class="ibtn" wire:click="edit" data-tip="Edit Table"><x-ic name="edit" :size="15" /></button>@endif</div>
     @php $f = fn ($n) => rtrim(rtrim(number_format($n, 1), '0'), '.'); @endphp
     <div class="tw"><table class="rules-t nocards">
