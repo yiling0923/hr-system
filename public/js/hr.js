@@ -432,3 +432,22 @@ document.addEventListener('click', function (e) {
     new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
   });
 })();
+
+/* ---- page transition: a thin bar and a soft fade while the next page opens ---- */
+(function () {
+  function bar() { var b = document.getElementById('pgbar'); if (!b) { b = document.createElement('div'); b.id = 'pgbar'; document.body.appendChild(b); } return b; }
+  function leave() { bar(); void document.body.offsetWidth; document.body.classList.add('pg-leaving'); }
+  document.addEventListener('DOMContentLoaded', bar);
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('wire:click')) return;
+    var h = a.getAttribute('href'); if (!h || h.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(h)) return;
+    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+    leave();
+  });
+  document.addEventListener('submit', function (e) { var f = e.target; if (f && f.tagName === 'FORM' && !f.hasAttribute('wire:submit') && !f.hasAttribute('wire:submit.prevent') && !f.target) leave(); });
+  window.addEventListener('beforeunload', function () { leave(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) document.body.classList.remove('pg-leaving'); });
+})();

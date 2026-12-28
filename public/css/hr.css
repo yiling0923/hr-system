@@ -1525,3 +1525,14 @@ input[type=file]::file-selector-button:hover{background:#1f56e0;border-color:#1f
 .annual-wrap .tw{border-radius:10px;overflow:hidden;margin-top:8px}
 .annual-wrap+p,.card:has(.annual-wrap)>p{margin:12px 0 0!important}
 .card:has(>.tw)>:last-child:not(.tw){margin-left:0!important;margin-right:0!important;padding-left:12px!important}
+
+/* page transition: the page fades in when it loads or reloads, and a thin bar runs along the top while a new page is opening */
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pgSide{from{opacity:0}to{opacity:1}}
+.mainwrap .main{animation:pgIn .35s ease-out both}
+.mainwrap .bar{animation:pgSide .25s ease-out both}
+.side .nav{animation:pgSide .3s ease-out both}
+body.pg-leaving .mainwrap .main{opacity:.35;transform:translateY(-4px);transition:opacity .18s ease,transform .18s ease}
+#pgbar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#2f6bff,#7aa2ff);z-index:300;border-radius:0 3px 3px 0;box-shadow:0 0 8px rgba(47,107,255,.6);opacity:0;pointer-events:none}
+body.pg-leaving #pgbar{opacity:1;width:82%;transition:width 6s cubic-bezier(.1,.6,.2,1),opacity .1s}
+@media(prefers-reduced-motion:reduce){.mainwrap .main,.mainwrap .bar,.side .nav{animation:none}body.pg-leaving .mainwrap .main{transition:none;opacity:1;transform:none}#pgbar{display:none}}
