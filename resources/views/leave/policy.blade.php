@@ -43,9 +43,6 @@
     </div>
 
     <div class="card">
-        <h3>The Rules</h3>
-        @foreach ($rules as $i => [$h, $t])
-            <div class="li" style="align-items:flex-start;gap:12px"><span class="badge b-blue" style="min-width:26px;justify-content:center">{{ $i + 1 }}</span><div class="t"><b>{{ $h }}</b><span style="display:block;font-size:13px;color:var(--muted,#6b7280)">{{ $t }}</span></div></div>
-        @endforeach
+        <livewire:policy-editor policy-key="leave.rules" mode="titled" heading="The Rules" :default="array_map(fn ($r) => ['t' => $r[0], 'x' => $r[1]], $rules)" />
     </div>
 </x-layouts.app>

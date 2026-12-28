@@ -149,30 +149,34 @@
         </table></div></div>
 
     @else
+        @php
+            $pv = ['panel' => 'RM'.number_format($panelAll / 100), 'dental' => 'RM'.number_format($dentalAll / 100), 'window' => $window];
+            $I = fn (array $xs) => array_map(fn ($x) => ['t' => null, 'x' => $x], $xs);
+        @endphp
         <div class="grid g2" style="align-items:start">
-            <div class="card"><h3>Panel Clinics</h3><ol class="pol">
-                <li><b>Confirmed employees only</b>, for self only.</li>
-                <li>Maximum <b>RM{{ number_format($panelAll / 100) }} per year</b> for medical expenses at all HealthMetrics panel clinics. Any excess amount is borne by the employee.</li>
-                <li>The company pays <b>directly</b> for basic consultation and basic medication at panel clinics only.</li>
-                <li>Just show your <b>HealthMetrics App</b> at the panel clinic for treatment. With the app, the clinic does not charge you.</li>
-                <li>Without the app, the clinic charges you and there is <b>no reimbursement</b> from the company.</li></ol></div>
-            <div class="card"><h3>Dental &amp; Optical</h3><ol class="pol">
-                <li><b>All confirmed employees</b>, for self only.</li>
-                <li><b>RM{{ number_format($dentalAll / 100) }} per year</b> subsidy for any dental treatment or optical.</li>
-                <li><b>Pay and claim</b> basis. Any excess over RM{{ number_format($dentalAll / 100) }} is borne by the employee.</li>
-                <li>Submit the <b>original receipt</b> to the Human Resources Department for acknowledgement.</li>
-                <li>Submit the claim within <b>{{ $window }} days</b> after the date on the original receipt.</li></ol></div>
+            <div class="card"><livewire:policy-editor policy-key="benefits.panel" mode="list" heading="Panel Clinics" :vars="$pv" :default="$I([
+                '**Confirmed employees only**, for self only.',
+                'Maximum **{panel} per year** for medical expenses at all HealthMetrics panel clinics. Any excess amount is borne by the employee.',
+                'The company pays **directly** for basic consultation and basic medication at panel clinics only.',
+                'Just show your **HealthMetrics App** at the panel clinic for treatment. With the app, the clinic does not charge you.',
+                'Without the app, the clinic charges you and there is **no reimbursement** from the company.'])" /></div>
+            <div class="card"><livewire:policy-editor policy-key="benefits.dental" mode="list" heading="Dental & Optical" :vars="$pv" :default="$I([
+                '**All confirmed employees**, for self only.',
+                '**{dental} per year** subsidy for any dental treatment or optical.',
+                '**Pay and claim** basis. Any excess over {dental} is borne by the employee.',
+                'Submit the **original receipt** to the Human Resources Department for acknowledgement.',
+                'Submit the claim within **{window} days** after the date on the original receipt.'])" /></div>
         </div>
-        <div class="card" style="margin-top:var(--gap)"><h3>Special Attention</h3><ol class="pol">
-            <li>For employees who do not join for the full year as at 1 January, the annual limit is <b>prorated</b> by joining date.</li>
-            <li>The company does <b>not</b> cover any pregnancy-related check-up or medication.</li>
-            <li>The company does <b>not</b> cover any annual medical check-up.</li>
-            <li>Special prescriptions, vitamins, supplements, vaccinations and tests are <b>not eligible</b>.</li>
-            <li>Any further check-up or test needs an <b>official letter from the panel</b> for the Human Resources Manager's approval. Otherwise the employee covers the cost.</li>
-            <li>A medical certificate (MC) from a <b>panel</b> clinic is <b>acceptable</b> and must bear the employee's name.</li>
-            <li>An MC from a <b>non-panel</b> clinic is <b>not acceptable</b>.</li>
-            <li>The company reserves the right to verify the MC and the medical bill with the panel clinics.</li>
-            <li>Final warning or termination, and a recommendation to file a police report, if an employee abuses the medical benefits or the MC (tampering with an MC, producing a fake MC, buying a fake MC, and so on).</li></ol></div>
+        <div class="card" style="margin-top:var(--gap)"><livewire:policy-editor policy-key="benefits.special" mode="list" heading="Special Attention" :vars="$pv" :default="$I([
+            'For employees who do not join for the full year as at 1 January, the annual limit is **prorated** by joining date.',
+            'The company does **not** cover any pregnancy-related check-up or medication.',
+            'The company does **not** cover any annual medical check-up.',
+            'Special prescriptions, vitamins, supplements, vaccinations and tests are **not eligible**.',
+            'Any further check-up or test needs an **official letter from the panel** for the Human Resources Manager\'s approval. Otherwise the employee covers the cost.',
+            'A medical certificate (MC) from a **panel** clinic is **acceptable** and must bear the employee\'s name.',
+            'An MC from a **non-panel** clinic is **not acceptable**.',
+            'The company reserves the right to verify the MC and the medical bill with the panel clinics.',
+            'Final warning or termination, and a recommendation to file a police report, if an employee abuses the medical benefits or the MC (tampering with an MC, producing a fake MC, buying a fake MC, and so on).'])" /></div>
     @endif
 
     @if ($visitOpen)

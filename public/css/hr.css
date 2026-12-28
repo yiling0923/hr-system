@@ -1486,3 +1486,20 @@ table thead th{padding-left:10px!important;padding-right:10px!important}
 input[type=file]{font-size:13px;color:var(--muted);cursor:pointer}
 input[type=file]::file-selector-button{font:600 12.5px system-ui;padding:6px 14px;margin-right:10px;border:1px solid #9fb4e8;background:#2f6bff;color:#fff;border-radius:8px;cursor:pointer;transition:.12s}
 input[type=file]::file-selector-button:hover{background:#1f56e0;border-color:#1f56e0}
+
+/* editable policy wording (HR only) */
+.pe-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pe-edit{margin-top:6px}
+.pe-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}.pe-row input{flex:0 0 32%}.pe-row textarea{flex:1;min-height:44px}
+.pe-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.pe-text .pe-edit .pe-row{display:block}.pe-pen{width:24px;height:24px;vertical-align:middle;margin-left:6px}
+@media(max-width:860px){.pe-row{flex-wrap:wrap}.pe-row input{flex:1 1 100%}}
+
+.badge.b-white{background:#fff;color:#2f6bff}
+/* a note under a table gets room below it */
+.card:has(>.tw)>:last-child:not(.tw){padding-bottom:12px}
+.card:has(>.tw){padding-bottom:4px}
+/* top search bar: smaller corner radius */
+.srch{border-radius:8px}
+.pe-row input,.pe-row textarea{border:1px solid #9fb3dc;border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;background:#fff;color:var(--text);width:100%;box-sizing:border-box}
+.pe-row input:focus,.pe-row textarea:focus{outline:2px solid rgba(47,107,255,.25);border-color:#2f6bff}
