@@ -14,9 +14,8 @@
     </div>
 
     <div class="tabs">
-        @if ($canAll)<a class="{{ $tab === 'all' ? 'on' : '' }}" wire:click="setTab('all')">All Claims</a>@endif
-        <a class="{{ $tab === 'my' ? 'on' : '' }}" wire:click="setTab('my')">My Claims</a>
-        <a class="{{ $tab === 'review' ? 'on' : '' }}" wire:click="setTab('review')">To Action @if ($review->count())<span class="badge b-amber">{{ $review->count() }}</span>@endif</a>
+        @if ($canAll)<a class="{{ in_array($tab, ['all', 'review'], true) && $canAll ? 'on' : '' }}" wire:click="setTab('all')">All Claims</a>@endif
+        <a class="{{ $tab === 'my' || ($tab === 'review' && ! $canAll) ? 'on' : '' }}" wire:click="setTab('my')">My Claims</a>
         @if ($seesAll)<a class="{{ $tab === 'rules' ? 'on' : '' }}" wire:click="setTab('rules')">Rules</a>@endif
     </div>
 
@@ -38,31 +37,35 @@
 
     @if ($tab === 'rules' && $seesAll)
         <div class="card">
-            <div class="calbar" style="margin:0 12px 6px"><div><h3 style="margin:0">Claim Rules</h3><div class="muted small">Applies to everyone</div></div>@if ($isHr)<button type="button" class="btn pri" wire:click="openRules"><x-ic name="edit" :size="15" />Edit Rules</button>@endif</div>
+            <div class="calbar" style="margin:0 12px 6px"><div><h3 style="margin:0">Claim Rules</h3><div class="muted small">{{ $editNotes ? 'Editing the notes. Type {window} to show the claim days. Put **two stars** around a word to make it bold.' : 'Applies to everyone' }}</div></div>@if ($isHr)<span style="display:flex;gap:8px">@if ($editNotes)<button type="button" class="btn" wire:click="cancelNotes">Cancel</button><button type="button" class="btn pri" wire:click="saveNotes"><x-ic name="check" :size="15" />Save Notes</button>@else<button type="button" class="btn" wire:click="editAllNotes"><x-ic name="edit" :size="15" />Edit Notes</button><button type="button" class="btn pri" wire:click="openRules"><x-ic name="edit" :size="15" />Edit Limits</button>@endif</span>@endif</div>
             <div class="tw"><table class="rules-t">
                 <thead><tr><th>Rule</th><th>Setting</th><th>Notes</th></tr></thead>
                 <tbody>
                     <tr><td><b>Claim Types</b></td><td>{{ implode(' · ', $types) }}</td><td class="muted"></td></tr>
-                    <tr><td><b>Receipt</b></td><td>Required for every claim</td><td class="muted"><livewire:policy-editor policy-key="claims.receipt" mode="text" :vars="['window' => $window]" :default="[['t' => null, 'x' => 'PDF or photo, up to 10 MB']]" /></td></tr>
-                    <tr><td><b>Dental &amp; Optical</b></td><td>RM{{ number_format($dentalAll / 100) }} per confirmed employee per year (prorated for new joiners)</td><td class="muted"><livewire:policy-editor policy-key="claims.dental" mode="text" :vars="['window' => $window]" :default="[['t' => null, 'x' => 'Pay and claim, for self only. Submit within {window} days of the receipt date and hand the original receipt to HR. The excess is borne by the employee.']]" /></td></tr>
-                    <tr><td><b>Panel Clinics</b></td><td>RM{{ number_format($panelAll / 100) }} per confirmed employee per year</td><td class="muted"><livewire:policy-editor policy-key="claims.panel" mode="text" :vars="['window' => $window]" :default="[['t' => null, 'x' => 'Paid directly to the clinic through the HealthMetrics App, so it is not a claim. HR records the visits. See the Benefits page.']]" /></td></tr>
+                    <tr><td><b>Receipt</b></td><td>Required for every claim</td><td class="muted">@include('livewire.claims._note', ['k' => 'receipt'])</td></tr>
+                    <tr><td><b>Dental &amp; Optical</b></td><td>RM{{ number_format($dentalAll / 100) }} per confirmed employee per year (prorated for new joiners)</td><td class="muted">@include('livewire.claims._note', ['k' => 'dental'])</td></tr>
+                    <tr><td><b>Panel Clinics</b></td><td>RM{{ number_format($panelAll / 100) }} per confirmed employee per year</td><td class="muted">@include('livewire.claims._note', ['k' => 'panel'])</td></tr>
                     <tr><td><b>Other Types</b></td><td>No limit</td><td class="muted"></td></tr>
-                    <tr><td><b>Approval Route</b></td><td>Direct manager approves, then HR checks, then HR pays</td><td class="muted"><livewire:policy-editor policy-key="claims.route" mode="text" :vars="['window' => $window]" :default="[['t' => null, 'x' => 'Heads of Department go to the GM, the GM to the CEO. The CEO\'s claims go straight to HR. If the claimant is in HR, the manager\'s approval is enough: there is no separate HR check, and HR pays it as usual.']]" /></td></tr>
-                    <tr><td><b>Payment</b></td><td>Separate bank transfer</td><td class="muted"><livewire:policy-editor policy-key="claims.payment" mode="text" :vars="['window' => $window]" :default="[['t' => null, 'x' => 'HR marks it paid with a payment reference. It is not added to the payslip.']]" /></td></tr>
+                    <tr><td><b>Approval Route</b></td><td>Direct manager approves, then HR checks, then HR pays</td><td class="muted">@include('livewire.claims._note', ['k' => 'route'])</td></tr>
+                    <tr><td><b>Payment</b></td><td>Separate bank transfer</td><td class="muted">@include('livewire.claims._note', ['k' => 'payment'])</td></tr>
                 </tbody>
             </table></div>
         </div>
     @else
     <div class="card">
-        @if ($tab === 'all')
+        @if (in_array($tab, ['all', 'review'], true) && $canAll)
             <div class="tb">
                 <div class="sbx"><x-ic name="search" :size="17" /><input wire:model.live.debounce.250ms="search" placeholder="Search by name, ID or details…" autocomplete="off"></div>
                 <div class="tbf">
                     <select wire:model.live="status" class="{{ $status ? 'act' : '' }}"><option value="">All Statuses</option>@foreach ($statuses as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
                     <select wire:model.live="type" class="{{ $type ? 'act' : '' }}"><option value="">All Types</option>@foreach ($types as $t)<option>{{ $t }}</option>@endforeach</select>
-                    <span class="cnt">{{ $rows->count() }} Claims</span>
+                    @if ($review->count() || $tab === 'review')<button type="button" class="btn sm appr {{ $tab === 'review' ? 'on' : '' }}" wire:click="setTab('{{ $tab === 'review' ? ($canAll ? 'all' : 'my') : 'review' }}')"><x-ic name="check" :size="14" />To Action @if ($review->count())<span class="badge {{ $tab === 'review' ? 'b-white' : 'b-red' }}" style="margin-left:2px">{{ $review->count() }}</span>@endif</button>@endif
+                    <span class="cnt">{{ $tab === 'review' ? $review->count() : $rows->count() }} Claims</span>
                 </div>
             </div>
+        @endif
+        @if (! $canAll && in_array($tab, ['my', 'review'], true) && ($review->count() || $tab === 'review'))
+            <div class="tb"><div class="tbf" style="margin-left:auto">@if ($review->count() || $tab === 'review')<button type="button" class="btn sm appr {{ $tab === 'review' ? 'on' : '' }}" wire:click="setTab('{{ $tab === 'review' ? ($canAll ? 'all' : 'my') : 'review' }}')"><x-ic name="check" :size="14" />To Action @if ($review->count())<span class="badge {{ $tab === 'review' ? 'b-white' : 'b-red' }}" style="margin-left:2px">{{ $review->count() }}</span>@endif</button>@endif</div></div>
         @endif
         <div class="tw">
             <table class="cmp claims-t">

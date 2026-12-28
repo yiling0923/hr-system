@@ -269,6 +269,51 @@ class Index extends Component
         $this->viewId = $this->find($id)->id;
     }
 
+    public bool $editNotes = false;
+
+    /** @var array<string, string> */
+    public array $noteDraft = [];
+
+    public const NOTE_DEFAULTS = [
+        'receipt' => 'PDF or photo, up to 10 MB',
+        'dental' => 'Pay and claim, for self only. Submit within {window} days of the receipt date and hand the original receipt to HR. The excess is borne by the employee.',
+        'panel' => 'Paid directly to the clinic through the HealthMetrics App, so it is not a claim. HR records the visits. See the Benefits page.',
+        'route' => "Heads of Department go to the GM, the GM to the CEO. The CEO's claims go straight to HR. If the claimant is in HR, the manager's approval is enough: there is no separate HR check, and HR pays it as usual.",
+        'payment' => 'HR marks it paid with a payment reference. It is not added to the payslip.',
+    ];
+
+    public function editAllNotes(): void
+    {
+        abort_unless($this->me()->isHr(), 403);
+        foreach (self::NOTE_DEFAULTS as $k => $d) {
+            $this->noteDraft[$k] = \App\Support\PolicyText::items('claims.'.$k, [['t' => null, 'x' => $d]])[0]['x'];
+        }
+        $this->resetValidation();
+        $this->editNotes = true;
+    }
+
+    public function cancelNotes(): void
+    {
+        $this->editNotes = false;
+    }
+
+    public function saveNotes(): void
+    {
+        abort_unless($this->me()->isHr(), 403);
+        $this->validate(['noteDraft.*' => ['nullable', 'string', 'max:700']], ['noteDraft.*.max' => 'Keep each note under 700 characters.']);
+        foreach (self::NOTE_DEFAULTS as $k => $d) {
+            $x = trim((string) ($this->noteDraft[$k] ?? ''));
+            if ($x === '' || $x === $d) {
+                \App\Support\PolicyText::reset('claims.'.$k);
+            } else {
+                \App\Support\PolicyText::save('claims.'.$k, [['t' => null, 'x' => $x]]);
+            }
+        }
+        \App\Support\Audit::record('Policy Wording Edited', 'claims.notes', 'Claim rule notes changed by '.$this->me()->name);
+        $this->editNotes = false;
+        $this->dispatch('toast', message: 'Notes saved');
+    }
+
     public function openRules(): void
     {
         abort_unless($this->me()->isHr(), 403);
@@ -357,7 +402,7 @@ class Index extends Component
         return view('livewire.claims.index', [
             'stats' => $stats, 'viewing' => $this->viewId ? Claim::with(['employee', 'managerBy', 'checkedBy', 'paidBy', 'rejectedBy'])->find($this->viewId) : null,
             'seesAll' => $me->seesAll(), 'isHr' => $me->isHr(), 'panelAll' => Setting::int('panel_limit_sen'), 'dentalAll' => Setting::int('dental_limit_sen'), 'window' => Setting::int('claim_window_days'),
-            'me' => $me, 'mine' => $mine, 'review' => $review, 'rows' => $rows, 'canAll' => $me->seesAll() || $me->isHead(),
+            'me' => $me, 'noteDefaults' => self::NOTE_DEFAULTS, 'mine' => $mine, 'review' => $review, 'rows' => $rows, 'canAll' => $me->seesAll() || $me->isHead(),
             'types' => Claim::TYPES, 'statuses' => ['Pending Manager' => 'Pending Approval', 'Pending HR Check' => 'Pending HR Check', 'Awaiting Payment' => 'Approved — To Pay', 'Paid' => 'Paid', 'Rejected' => 'Rejected', 'Withdrawn' => 'Withdrawn'],
             'checking' => $this->checkId ? Claim::with('employee')->find($this->checkId) : null,
             'rejecting' => $this->rejectId ? Claim::with('employee')->find($this->rejectId) : null,

@@ -66,4 +66,21 @@ class PolicyEditorTest extends TestCase
         $this->as('rex@ln-worldwide.example');
         \Livewire\Livewire::test(\App\Livewire\AnnualTableEditor::class)->call('edit')->assertForbidden();
     }
+
+    public function test_hr_edits_all_claim_notes_in_one_go(): void
+    {
+        $this->as('ellie@ln-worldwide.example');
+        $c = \Livewire\Livewire::test(\App\Livewire\Claims\Index::class)->set('tab', 'rules')->call('editAllNotes');
+        $c->set('noteDraft.receipt', 'Receipts must be clear')->set('noteDraft.payment', 'Paid on the 5th')->call('saveNotes')->assertHasNoErrors();
+        $c->assertSee('Receipts must be clear')->assertSee('Paid on the 5th');
+        $this->assertDatabaseHas('audit_logs', ['action' => 'Policy Wording Edited', 'target' => 'claims.notes']);
+        $c->call('editAllNotes')->set('noteDraft.receipt', 'PDF or photo, up to 10 MB')->call('saveNotes');
+        $this->assertFalse(\App\Support\PolicyText::isCustom('claims.receipt'));
+    }
+
+    public function test_staff_cannot_edit_claim_notes(): void
+    {
+        $this->as('rex@ln-worldwide.example');
+        \Livewire\Livewire::test(\App\Livewire\Claims\Index::class)->call('editAllNotes')->assertForbidden();
+    }
 }

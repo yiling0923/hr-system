@@ -1504,3 +1504,11 @@ input[type=file]::file-selector-button:hover{background:#1f56e0;border-color:#1f
 .pe-row input,.pe-row textarea{border:1px solid #9fb3dc;border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;background:#fff;color:var(--text);width:100%;box-sizing:border-box}
 .pe-row input:focus,.pe-row textarea:focus{outline:2px solid rgba(47,107,255,.25);border-color:#2f6bff}
 .atd{width:64px!important;display:inline-block;border:1px solid #9fb3dc;border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;text-align:center}
+
+/* To Approve / To Action buttons: their own colour so they stand out from the filters */
+.btn.appr{background:#fff4e0;border-color:#f0b24a;color:#9a5b00;font-weight:600}
+.btn.appr:hover{background:#ffe9c2}
+.btn.appr.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.btn.appr svg{stroke:currentColor}
+.note-ta{width:100%;min-height:52px;border:1px solid #9fb3dc;border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;background:#fff;color:var(--text);box-sizing:border-box}
+.note-ta{min-height:76px}
