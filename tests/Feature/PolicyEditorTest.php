@@ -45,4 +45,25 @@ class PolicyEditorTest extends TestCase
     {
         $this->assertSame('&lt;script&gt;alert(1)&lt;/script&gt; <b>ok</b>', PolicyText::html('<script>alert(1)</script> **ok**'));
     }
+
+    public function test_hr_can_change_the_annual_leave_table_and_balances_follow(): void
+    {
+        $this->as('ellie@ln-worldwide.example');
+        $rex = Employee::where('name', 'Rex')->first();
+        $before = \App\Support\Leave::entitlement($rex, 'Annual', (int) today()->format('Y'));
+        $c = \Livewire\Livewire::test(\App\Livewire\AnnualTableEditor::class)->call('edit');
+        $band = \App\Support\Leave::band($rex);
+        $c->set("draft.$band.0", '30')->set("draft.$band.1", '30')->set("draft.$band.2", '30')->call('save')->assertHasNoErrors();
+        $this->assertSame(30.0, \App\Support\Leave::entitlement($rex, 'Annual', (int) today()->format('Y')));
+        $this->assertNotSame($before, 30.0);
+        $c->call('edit')->set("draft.$band.0", 'abc')->call('save')->assertHasErrors();
+        $c->call('restore');
+        $this->assertSame($before, \App\Support\Leave::entitlement($rex, 'Annual', (int) today()->format('Y')));
+    }
+
+    public function test_staff_cannot_change_the_annual_leave_table(): void
+    {
+        $this->as('rex@ln-worldwide.example');
+        \Livewire\Livewire::test(\App\Livewire\AnnualTableEditor::class)->call('edit')->assertForbidden();
+    }
 }

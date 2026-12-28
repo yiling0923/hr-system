@@ -1503,3 +1503,4 @@ input[type=file]::file-selector-button:hover{background:#1f56e0;border-color:#1f
 .srch{border-radius:8px}
 .pe-row input,.pe-row textarea{border:1px solid #9fb3dc;border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;background:#fff;color:var(--text);width:100%;box-sizing:border-box}
 .pe-row input:focus,.pe-row textarea:focus{outline:2px solid rgba(47,107,255,.25);border-color:#2f6bff}
+.atd{width:64px!important;display:inline-block;border:1px solid #9fb3dc;border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;text-align:center}

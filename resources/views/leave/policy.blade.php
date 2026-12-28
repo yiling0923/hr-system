@@ -25,18 +25,7 @@
     <div class="top"><div><h1>Leave Policy</h1><p class="sub">The company's annual leave rules, and what they mean for you.</p></div><a class="btn" href="{{ route('leave') }}"><x-ic name="back" :size="15" />Back To Leave</a></div>
 
     <div class="card" style="margin-bottom:var(--gap,14px)">
-        <h3>Annual Leave Days A Year</h3>
-        <div class="tw"><table class="rules-t">
-            <thead><tr><th>Year Of Service</th><th>Managerial</th><th>Senior</th><th>Junior</th></tr></thead>
-            <tbody>
-            @foreach (['2 Years & Below', '3 – 4 Years', '5 Years & Above'] as $i => $lab)
-                <tr><td><b>{{ $lab }}</b></td>
-                    @foreach (['Managerial', 'Senior', 'Junior'] as $b)
-                        <td>{{ \App\Support\Leave::ANNUAL[$b][$i] }} days</td>
-                    @endforeach</tr>
-            @endforeach
-            </tbody>
-        </table></div>
+        <livewire:annual-table-editor />
         @unless ($me->isSystem())
             <p class="small" style="margin:10px 0 0">You: <b>{{ $band }}</b>, year {{ $sy }} of service, so this year you get <b>{{ $f(\App\Support\Leave::entitlement($me, 'Annual', $yr)) }} days</b>@if (\App\Support\Leave::carried($me, $yr) > 0 && today()->format('md') <= '0331') plus <b>{{ $f(\App\Support\Leave::carried($me, $yr)) }} carried</b> until 31 March @endif. Days left now: <b>{{ $f(\App\Support\Leave::left($me, 'Annual') ?? 0) }}</b>.</p>
         @endunless

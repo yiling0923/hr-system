@@ -34,6 +34,22 @@ class Leave
     /** Annual leave days a year, by level and years of service (company policy). Columns: 2 years & below, 3-4 years, 5 years & above. */
     public const ANNUAL = ['Managerial' => [16, 18, 20], 'Senior' => [14, 16, 18], 'Junior' => [14, 14, 14]];
 
+    /** The table in use: the one HR saved on the Leave Policy page, else the built-in one. */
+    public static function annualTable(): array
+    {
+        $saved = json_decode((string) Setting::whereKey('leave.annual_table')->value('value'), true);
+        $out = self::ANNUAL;
+        foreach (self::ANNUAL as $band => $row) {
+            foreach ($row as $i => $v) {
+                if (isset($saved[$band][$i]) && is_numeric($saved[$band][$i])) {
+                    $out[$band][$i] = (float) $saved[$band][$i];
+                }
+            }
+        }
+
+        return $out;
+    }
+
     /** Most unused annual days that may roll into the next year, and the last day they can be used. */
     public const CARRY_MAX = 6;
 
@@ -70,7 +86,7 @@ class Leave
         }
         $year ??= (int) today()->format('Y');
         $n = self::serviceYear($e, $year);
-        $full = self::ANNUAL[self::band($e)][$n <= 2 ? 0 : ($n <= 4 ? 1 : 2)];
+        $full = self::annualTable()[self::band($e)][$n <= 2 ? 0 : ($n <= 4 ? 1 : 2)];
         if ($e->joined_on && $e->joined_on->year === $year && $e->joined_on->format('md') > '0101') {
             // before the 15th the joining month counts; from the 15th it does not
             $months = 12 - $e->joined_on->month + ($e->joined_on->day < 15 ? 1 : 0);

@@ -78,7 +78,7 @@
   function decorate(t) {
     var hr = t.tHead.rows[0]; if (dataRows(t).length < 2 && !GS[sig(t)]) return;
     [].forEach.call(hr.cells, function (th) {
-      if (th.dataset.gs || th.querySelector('input,button,[data-act]') || !th.textContent.trim()) return;
+      if (th.dataset.gs || th.hasAttribute('data-nosort') || th.querySelector('input,button,[data-act]') || !th.textContent.trim()) return;
       th.dataset.gs = '1'; th.classList.add('sth');
       th.insertAdjacentHTML('beforeend', '<span class="srt"><i></i><i></i></span>');
     });
