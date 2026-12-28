@@ -451,3 +451,28 @@ document.addEventListener('click', function (e) {
   window.addEventListener('beforeunload', function () { leave(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) document.body.classList.remove('pg-leaving'); });
 })();
+
+/* ---- check-in pop-up: live clock and the person's location ---- */
+window.ciLoc = function (serverMs, tzMin, need) {
+  var offset = serverMs - Date.now();
+  var D = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return {
+    need: need, st: 'finding', title: 'Finding your location…', sub: 'Allow location when your browser asks.', clock: '', date: '', lat: null, lng: null, acc: null, busy: false, t: null,
+    tick: function () { var d = new Date(Date.now() + offset + tzMin * 60000); this.clock = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()); this.date = D[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + M[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); },
+    start: function () {
+      var s = this; this.tick(); if (!this.t) this.t = setInterval(function () { s.tick(); }, 1000);
+      this.st = 'finding'; this.title = 'Finding your location…'; this.sub = 'Allow location when your browser asks.';
+      if (!navigator.geolocation) { this.st = 'error'; this.title = 'Location is not available'; this.sub = 'This browser cannot share a location.'; return; }
+      if (!window.isSecureContext) { this.st = 'error'; this.title = 'Location needs a secure page'; this.sub = 'Open the system with https or on localhost.'; return; }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        s.lat = pos.coords.latitude; s.lng = pos.coords.longitude; s.acc = Math.round(pos.coords.accuracy);
+        s.st = 'ok'; s.title = 'Location found'; s.sub = 'Accurate to about ' + s.acc + ' m.';
+      }, function (err) {
+        if (err && err.code === 1) { s.st = 'denied'; s.title = 'Location is blocked'; s.sub = 'Allow location for this site in the address bar, then press Try Again.'; }
+        else { s.st = 'error'; s.title = 'Could not find your location'; s.sub = 'Move to a spot with a better signal and press Try Again.'; }
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    },
+    go: function (wire) { var s = this; if (this.busy) return; this.busy = true; clearInterval(this.t); this.t = null; wire.checkIn(this.lat, this.lng, this.acc).finally(function () { s.busy = false; }); }
+  };
+};

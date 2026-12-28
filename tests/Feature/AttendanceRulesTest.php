@@ -269,4 +269,24 @@ class AttendanceRulesTest extends TestCase
         $this->assertSame(90, $t['deducted']);
         $this->assertSame(480 + 480 + 390, $t['minutes']);
     }
+
+    public function test_check_in_saves_the_location_and_can_require_it(): void
+    {
+        config(['hr.attendance.require_location' => true]);
+        $this->refuses(fn () => Attendance::checkIn($this->rex), 'attendance');                         // no location, refused
+        $this->refuses(fn () => Attendance::checkIn($this->rex, null, ['lat' => 'x', 'lng' => 1]), 'attendance');
+        $this->refuses(fn () => Attendance::checkIn($this->rex, null, ['lat' => 95, 'lng' => 101.7]), 'attendance');   // not on Earth
+        $r = Attendance::checkIn($this->rex, null, ['lat' => 3.139003, 'lng' => 101.686855, 'acc' => 18]);
+        $this->assertSame(3.139003, (float) $r->in_lat);
+        $this->assertSame(101.686855, (float) $r->in_lng);
+        $this->assertSame(18, $r->in_acc);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'Checked In']);
+    }
+
+    public function test_location_can_be_optional(): void
+    {
+        config(['hr.attendance.require_location' => false]);
+        $r = Attendance::checkIn($this->rex);
+        $this->assertNull($r->in_lat);
+    }
 }

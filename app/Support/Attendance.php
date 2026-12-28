@@ -134,7 +134,8 @@ class Attendance
             && ! AttendanceRecord::where('employee_id', $e->id)->whereDate('work_date', $now->startOfDay())->exists();
     }
 
-    public static function checkIn(Employee $e, $now = null): AttendanceRecord
+    /** @param array{lat?: float|int|string|null, lng?: float|int|string|null, acc?: int|string|null}|null $loc where the person is, from the browser */
+    public static function checkIn(Employee $e, $now = null, ?array $loc = null): AttendanceRecord
     {
         $now = CarbonImmutable::parse($now ?? now());
         if (! WorkCalendar::isWorkday($now)) {
@@ -146,9 +147,24 @@ class Attendance
         if (AttendanceRecord::where('employee_id', $e->id)->whereDate('work_date', $now->startOfDay())->exists()) {
             self::fail('attendance', 'You have already checked in today.');
         }
+        $lat = isset($loc['lat']) && is_numeric($loc['lat']) ? round((float) $loc['lat'], 6) : null;
+        $lng = isset($loc['lng']) && is_numeric($loc['lng']) ? round((float) $loc['lng'], 6) : null;
+        if ($lat !== null && ($lat < -90 || $lat > 90)) {
+            $lat = $lng = null;
+        }
+        if ($lng !== null && ($lng < -180 || $lng > 180)) {
+            $lat = $lng = null;
+        }
+        if ($lat === null || $lng === null) {
+            $lat = $lng = null;
+            if (config('hr.attendance.require_location')) {
+                self::fail('attendance', 'Allow your location to check in. Your browser asks for it when you press Check In; if you said No, allow it in the address bar and try again.');
+            }
+        }
         $time = $now->format('H:i');
-        $r = AttendanceRecord::create(['employee_id' => $e->id, 'work_date' => $now->startOfDay(), 'check_in' => $time, 'late' => self::minutes($time) > self::latest()]);
-        Audit::record('Checked In', $e->code, "{$e->name} at {$time}".($r->late ? ' (late)' : ''), $e);
+        $r = AttendanceRecord::create(['employee_id' => $e->id, 'work_date' => $now->startOfDay(), 'check_in' => $time, 'late' => self::minutes($time) > self::latest(),
+            'in_lat' => $lat, 'in_lng' => $lng, 'in_acc' => $lat !== null && isset($loc['acc']) && is_numeric($loc['acc']) ? max(0, min(99999, (int) $loc['acc'])) : null]);
+        Audit::record('Checked In', $e->code, "{$e->name} at {$time}".($r->late ? ' (late)' : '').($lat !== null ? ', location recorded' : ', no location'), $e);
 
         return $r;
     }

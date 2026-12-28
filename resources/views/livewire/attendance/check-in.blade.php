@@ -1,20 +1,33 @@
 <div style="display:flex;align-items:center">
     @if ($state === 'in')
-        <button type="button" class="btn pri sm" wire:click="checkIn" data-tip="Check in now"><x-ic name="clock" :size="15" />Check In</button>
+        <button type="button" class="btn pri sm" wire:click="openPopup" data-tip="Check in now"><x-ic name="clock" :size="15" />Check In</button>
     @elseif ($state === 'out')
         <button type="button" class="btn sm" wire:click="checkOut" data-tip="Checked in at {{ $rec->check_in }}. Click to check out"><x-ic name="clock" :size="15" />Check Out</button>
     @elseif ($state === 'done')
         <span class="badge b-green" data-tip="In {{ $rec->check_in }}, out {{ $rec->check_out }}">Done For Today</span>
     @endif
 
-    @if ($prompt && $state === 'in')
-        <div class="ov" wire:key="ci-prompt"><div class="mdl">
+    @if (($prompt || $popup) && $state === 'in')
+        <div class="ov" wire:key="ci-prompt"><div class="mdl ci" x-data="window.ciLoc({{ $nowMs }}, {{ $tzMin }}, {{ $needLoc ? 'true' : 'false' }})" x-init="start()">
             <div class="mh"><div class="mt"><h3>Check In</h3></div><button type="button" class="ibtn" wire:click="closePrompt"><x-ic name="x" /></button></div>
-            <div class="mb"><div style="text-align:center;padding:4px 0 8px">
-                <div style="font-size:40px;font-weight:700;letter-spacing:-1px">{{ $now }}</div>
-                <div class="muted small" style="margin:4px 0 18px">{{ $late ? 'Arrival is after '.config('hr.attendance.latest').', so this will be marked Late.' : 'Flexible hours: arrive '.config('hr.attendance.earliest').'–'.config('hr.attendance.latest').' and work 8 hours.' }}</div>
-                <button type="button" class="btn pri" style="width:100%;padding:12px" wire:click="checkIn"><x-ic name="clock" :size="16" />Check In Now</button>
-                <button type="button" class="btn" style="width:100%;margin-top:8px" wire:click="closePrompt">Later</button>
+            <div class="mb"><div class="ci-body">
+                <div class="ci-time" x-text="clock">{{ $now }}</div>
+                <div class="ci-date" x-text="date">{{ now()->format('l, j M Y') }}</div>
+                <div class="ci-note {{ $late ? 'late' : '' }}">{{ $late ? 'Arrival is after '.config('hr.attendance.latest').', so this will be marked Late.' : 'Flexible hours: arrive '.config('hr.attendance.earliest').'–'.config('hr.attendance.latest').' and work 8 hours.' }}</div>
+
+                <div class="ci-loc" :class="st">
+                    <span class="ci-ic"><x-ic name="pin" :size="18" /></span>
+                    <div class="ci-lt">
+                        <b x-text="title">Finding your location…</b>
+                        <small x-text="sub">Allow location when your browser asks.</small>
+                    </div>
+                    <button type="button" class="btn sm" x-show="st === 'denied' || st === 'error'" x-on:click="start()">Try Again</button>
+                </div>
+
+                <button type="button" class="btn pri ci-go" x-bind:disabled="busy || (need && st !== 'ok')" x-on:click="go($wire)"><x-ic name="clock" :size="16" /><span x-text="busy ? 'Checking in…' : (st === 'ok' || !need ? 'Check In Now' : 'Waiting For Location')">Check In Now</span></button>
+                <button type="button" class="btn ci-skip" x-show="!need && st !== 'ok' && st !== 'finding'" x-on:click="go($wire)">Check In Without Location</button>
+                <button type="button" class="btn ci-later" wire:click="closePrompt">Later</button>
+                <div class="ci-priv"><x-ic name="shield" :size="12" /> Your location is saved only with this check-in. HR, the GM and the CEO can see it.</div>
             </div></div>
         </div></div>
     @endif

@@ -18,7 +18,7 @@
                     @else so far · you can leave from <b>{{ $card['leaveFrom'] }}</b>@endif</div>
             @endif
         </div>
-        @if ($card['canIn'])<button type="button" class="btn pri" wire:click="checkIn"><x-ic name="clock" :size="15" />Check In</button>
+        @if ($card['canIn'])<button type="button" class="btn pri" wire:click="$dispatch('open-checkin')"><x-ic name="clock" :size="15" />Check In</button>
         @elseif ($card['canOut'])<button type="button" class="btn" wire:click="checkOut"><x-ic name="clock" :size="15" />Check Out</button>
         @elseif ($card['rec']?->check_out)<span class="badge b-green">Done For Today</span>@endif
     </div>
@@ -54,7 +54,7 @@
                                 <td><a class="who" href="{{ route('people.show', $e) }}"><x-avatar :employee="$e" /><b>{{ $e->name }}</b></a></td>
                                 <td>{{ $e->department->name }}</td>
                                 <td><span class="badge {{ $badge[$row['status']] ?? 'b-grey' }}">{{ $row['status'] }}</span></td>
-                                <td>{{ $r?->check_in ?? '—' }}</td>
+                                <td>{{ $r?->check_in ?? '—' }}@if ($canSeeWhere && $r?->in_lat !== null) <a class="pin" href="https://www.google.com/maps?q={{ $r->in_lat }},{{ $r->in_lng }}" target="_blank" rel="noopener" data-tip="Checked in here (about {{ $r->in_acc ?? '?' }} m). Open the map"><x-ic name="pin" :size="13" /></a>@elseif ($canSeeWhere && $r?->check_in) <span class="pin off" data-tip="No location was recorded"><x-ic name="pin" :size="13" /></span>@endif</td>
                                 <td>{{ $r?->check_out ?? '—' }}</td>
                                 <td data-sort="{{ $row['worked'] ?? '' }}">@if ($row['worked'] !== null){{ $hm($row['worked']) }}@if ($row['short'] > 0) <span class="badge b-amber">Short {{ $hm($row['short']) }}</span>@endif @elseif ($r?->check_in)<span class="muted">In progress</span>@else<span class="muted">—</span>@endif</td>
                                 <td><div class="acts">

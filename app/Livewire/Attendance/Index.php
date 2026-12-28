@@ -106,10 +106,10 @@ class Index extends Component
 
     // ---- my own check in / out ----
 
-    public function checkIn(): void
+    public function checkIn($lat = null, $lng = null, $acc = null): void
     {
         try {
-            $r = Attendance::checkIn($this->me());
+            $r = Attendance::checkIn($this->me(), null, ['lat' => $lat, 'lng' => $lng, 'acc' => $acc]);
         } catch (ValidationException $e) {
             $this->dispatch('toast', message: $e->errors()['attendance'][0], error: true);
 
@@ -343,7 +343,7 @@ class Index extends Component
         return view('livewire.attendance.index', [
             'me' => $me, 'card' => $card, 'rows' => $rows, 'tiles' => $tiles, 'monthDate' => $this->monthDate(), 'subject' => $subject, 'monthRows' => $monthRows, 'summary' => $summary, 'cells' => $cells, 'teamTotals' => $this->tab === 'team' ? collect($summary)->reduce(fn ($a, $r) => ['present' => $a['present'] + $r['t']['present'], 'late' => $a['late'] + $r['t']['late'], 'absent' => $a['absent'] + $r['t']['absent'], 'short' => $a['short'] + $r['t']['shortOpen'], 'leave' => $a['leave'] + $r['t']['leave']], ['present' => 0, 'late' => 0, 'absent' => 0, 'short' => 0, 'leave' => 0]) : null,
             'correctShort' => $this->correctionShort(),
-            'people' => $people, 'canTeam' => $this->canTeam(), 'isHr' => $me->isHr(), 'scoped' => $people->count() > 1,
+            'people' => $people, 'canTeam' => $this->canTeam(), 'canSeeWhere' => $me->seesAll(), 'isHr' => $me->isHr(), 'scoped' => $people->count() > 1,
             'departments' => $me->seesAll() ? Department::orderBy('name')->get() : collect(),
             'correctPerson' => $this->correctFor ? Employee::find($this->correctFor) : null,
             'decideRec' => $this->decideRecord ? AttendanceRecord::with('employee')->find($this->decideRecord) : null,

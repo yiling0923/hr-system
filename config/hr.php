@@ -27,6 +27,7 @@ return [
         'earliest' => '08:00',
         'latest' => '10:00',            // arriving after this is Late
         'required_minutes' => 480,
+        'require_location' => env('HR_REQUIRE_LOCATION', true),   // check-in needs the person's location (they must allow it in the browser)
     ],
 
     // Values HR can change on the Benefits page (amounts in whole sen). Saved changes are kept in the settings table.
